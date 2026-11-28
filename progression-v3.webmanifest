@@ -1,0 +1,14 @@
+{
+ "name": "Progression · Pau FC Academy",
+ "short_name": "Progression",
+ "start_url": "progression-v3.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0E2440",
+ "theme_color": "#0E2440",
+ "lang": "fr",
+ "icons": [
+  {"src": "progression-icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "progression-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+ ]
+}
