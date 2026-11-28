@@ -536,7 +536,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 :root{--n3bg:#0E2440;--n3card:#17304F;--n3card2:#1D3A5E;--n3line:#2A4A70;--n3mut:#AFC0D6;--n3y:#F2C200;--n3ok:#4CAF7D;--n3w:#F2994A}
 body.n3 header.top{display:none!important}
 body.n3 nav.tabs{display:none!important}
-body.n3 main.wrap{padding-bottom:110px}
+body.n3 main.wrap{padding-bottom:150px}
 #n3top{position:sticky;top:0;z-index:40;background:var(--n3bg);color:#fff;padding:10px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 #n3top .n3cat{display:flex;align-items:center;gap:8px;background:var(--n3card);border:0;color:#fff;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-weight:800;cursor:pointer}
 #n3top .n3cat i{min-width:30px;height:30px;padding:0 4px;border-radius:15px;background:var(--n3y);color:var(--n3bg);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
@@ -544,7 +544,7 @@ body.n3 main.wrap{padding-bottom:110px}
 #n3top .n3who{margin-left:auto;color:var(--n3mut);font-size:13px;text-align:right}
 #n3top .n3brand{display:none;font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:14px;margin-right:8px}
 #n3top .n3brand b{color:var(--n3y)}
-#n3nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(10,26,47,.97);border-top:1px solid var(--n3line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(10px + env(safe-area-inset-bottom,0px))}
+#n3nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:#0A1A2F;border-top:1px solid var(--n3line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(10px + env(safe-area-inset-bottom,0px))}
 #n3nav button{background:none;border:0;color:var(--n3mut);font:inherit;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer;position:relative}
 #n3nav svg{width:24px;height:24px}#n3nav button.on{color:var(--n3y)}
 #n3nav .dot{position:absolute;top:1px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:#E5605B;color:#fff;font-size:10.5px;display:grid;place-items:center;padding:0 4px}
@@ -596,6 +596,49 @@ body.n3 main.wrap{padding-bottom:110px}
 
 body.n3 .evseg,body.n3 .evsubh{display:none!important}
 body.n3 .jtodo{display:none!important}
+
+/* ===== vues nouvelles en sombre, comme la maquette ===== */
+body.n3.n3dark{background:#0E2440}body.n3.n3dark main.wrap{background:#0E2440}
+body.n3.n3dark #n3band{background:#17304F;color:#AFC0D6}body.n3.n3dark #n3band a{color:#F2C200}
+.n3dk{color:#fff;font-size:15px;padding-top:6px}
+.n3dk .eb{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#F2C200;font-weight:800;margin:14px 0 4px}
+.n3dk .h{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:32px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;line-height:1.05;margin:4px 0 2px}
+.n3dk .sub{color:#AFC0D6;font-size:14px;margin:4px 0 14px;line-height:1.45}
+.n3dk .cap{color:#AFC0D6;font-size:12px;margin:8px 0 0}
+.n3dk .hero{background:#F2C200;color:#0E2440;border-radius:20px;padding:16px;margin-bottom:12px}
+.n3dk .hero .eb{color:#0E2440;opacity:.75;margin-top:0}.n3dk .hero h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:28px;text-transform:uppercase;margin:4px 0;line-height:1.05}.n3dk .hero p{margin:4px 0 12px;font-weight:600;font-size:14px}
+.n3dk .hero.soft{background:#17304F;color:#fff}.n3dk .hero.soft .eb{color:#F2C200;opacity:1}.n3dk .hero.soft p{color:#DCE5F1}
+.n3dk .btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.n3dk .btn.dkb{background:#0E2440;color:#fff}.n3dk .btn.yb{background:#F2C200;color:#0E2440}
+.n3dk .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.n3dk .kpi div{background:#17304F;border-radius:14px;padding:12px 8px;text-align:center}.n3dk .kpi b{display:block;font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:30px;color:#F2C200;line-height:1}.n3dk .kpi small{display:block;font-size:12px;color:#AFC0D6;margin-top:4px;line-height:1.3}
+.n3dk .card{background:#17304F;border:0!important;box-shadow:none!important;border-radius:18px;padding:14px;margin-bottom:12px;color:#fff}
+.n3dk .gi{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #2A4A70;font-size:14.5px;line-height:1.4}.n3dk .card .eb+.gi{border-top:0}
+.n3dk .gi small{display:block;color:#AFC0D6;font-size:12.5px}
+.n3dk .gt{flex:0 0 84px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:8px;padding:4px 6px;text-align:center}.n3dk .gt.ok{background:rgba(76,175,125,.2);color:#8FE0B5}.n3dk .gt.w{background:rgba(242,194,0,.18);color:#F2C200}.n3dk .gt.b{background:rgba(144,202,249,.18);color:#BFE0FF}
+.n3dk .pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:#1D3A5E;color:#DCE5F1;white-space:nowrap}.n3dk .pill.ok{background:rgba(76,175,125,.2);color:#8FE0B5}.n3dk .pill.w{background:rgba(242,153,74,.2);color:#FFC48E}
+.n3dk .rg{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.n3dk .rg b{font-size:17px}.n3dk .rg small{color:#AFC0D6;font-size:13px}.n3dk .rg .go{color:#AFC0D6;font-size:20px;text-align:right}
+.n3dk .rgm{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:10px}.n3dk .rgm div{background:#1D3A5E;border-radius:10px;padding:8px 4px;text-align:center;font-size:11.5px;color:#AFC0D6}.n3dk .rgm div b{display:block;font-size:17px;color:#fff;margin-bottom:2px}.n3dk .rgm div.w b{color:#FFC48E}
+.n3dk .tap{cursor:pointer}
+.n3dk .pg{overflow-x:auto;margin:0 -14px;padding:0 14px}.n3dk table{border-collapse:collapse;width:100%;font-size:12.5px}.n3dk th{color:#AFC0D6;font-size:11px;text-transform:uppercase;text-align:left;padding:6px}.n3dk td{border-top:1px solid #2A4A70;padding:8px 6px;vertical-align:top;min-width:96px;color:#DCE5F1}.n3dk td.c{font-weight:800;min-width:60px;color:#fff}.n3dk td.now{background:rgba(242,194,0,.12);color:#fff;font-weight:700}
+@media (min-width:900px){.n3dk{max-width:1100px;margin:0 auto}.n3dk .kpi b{font-size:34px}#view-groupes .n3dk{display:block}}
+.n3dk .pnow{background:rgba(242,194,0,.14);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:10px 12px;margin:10px 0 4px;border-left:4px solid #F2C200}
+.n3dk .pnow+.gi{border-top:0}
+@media (min-width:900px){.n3dk .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.n3dk .pgrid .card{margin:0}#view-groupes .n3dk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#view-groupes .n3dk>.h,#view-groupes .n3dk>.sub{grid-column:1/-1}#view-groupes .n3dk .card{margin:0}}
+
+/* accueil et Plus de l'éducateur, en sombre */
+body.n3dark .n3v{color:#fff}
+body.n3dark .n3v .n3eb{color:#F2C200}body.n3dark .n3v .n3h{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:32px;letter-spacing:.02em}
+body.n3dark .n3v .n3sub{color:#AFC0D6}
+body.n3dark .n3v .n3card{background:#17304F;border:0;color:#fff}
+body.n3dark .n3v .n3row .ic{background:#1D3A5E}body.n3dark .n3v .n3row small{color:#AFC0D6}body.n3dark .n3v .n3row .go{color:#AFC0D6}
+body.n3dark .n3v .n3week div{background:#17304F;border-color:#17304F;color:#AFC0D6}body.n3dark .n3v .n3week div b{color:#fff}
+body.n3dark .n3v .n3week div.td{border-color:#F2C200;box-shadow:none}body.n3dark .n3v .n3week div.vac{background:#0E2440;border-color:#2A4A70}
+body.n3dark .n3v .n3hero.soft{background:#17304F;border:0;color:#fff}
+body.n3dark .n3v .n3hero .n3btn.gh{background:rgba(14,36,64,.12);color:#0E2440}
+body.n3dark .n3v .n3hero h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:28px}
+body.n3dark .n3v .n3bar{background:#1D3A5E}
+#n3band.ed{background:#F2C200!important;color:#0E2440!important;font-weight:700}#n3band.ed a{color:#0E2440!important;font-weight:900}
+body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4408,7 +4451,7 @@ function navOf(id){if(["view-fiche","view-bilan"].includes(id))return "joueurs";
   const m={"view-home":"home","view-seance":"seance","view-plus":"plus","view-club":"club","view-groupes":"groupes","view-valider":"valider","view-educ":isRtj()&&MODE==="club"?"educ":"plus","view-pol":"pol"};return m[id]||"home"}
 function build(){if(document.getElementById("n3top"))return;document.body.classList.add("n3");
   const top=document.createElement("div");top.id="n3top";document.body.insertBefore(top,document.body.firstChild);
-  const band=document.createElement("div");band.id="n3band";band.innerHTML=`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`;top.after(band);
+  const band=document.createElement("div");band.id="n3band";band.innerHTML=`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`;top.after(band);band.addEventListener("click",e=>{if(e.target.closest("[data-club]")){e.preventDefault();setMode("club");go("view-club")}});
   const nav=document.createElement("nav");nav.id="n3nav";band.after(nav);
   const main=document.querySelector("main.wrap");N3V.forEach(id=>{if(!document.getElementById(id)){const s=document.createElement("section");s.className="view n3v";s.id=id;s.setAttribute("role","tabpanel");main.appendChild(s)}});
   const seg=document.createElement("div");seg.id="n3seg";main.insertBefore(seg,main.firstChild);
@@ -4423,10 +4466,11 @@ function catSheet(){const allowed=CATS.filter(c=>isRtj()||!lock||lock.includes(c
   document.body.appendChild(sh);sh.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;set("cat",cat);if(isRtj())setMode("groupe");sh.remove();go(navOf(get("tab","view-home"))==="home"||MODE==="groupe"&&N3V.includes(get("tab",""))&&!["view-home","view-seance","view-plus"].includes(get("tab",""))?"view-home":get("tab","view-home"));return}
     if(e.target.closest("[data-clubv]")){setMode("club");sh.remove();go("view-club");return}if(e.target===sh)sh.remove()})}
 function chrome(){const id=get("tab","view-home");const club=isRtj()&&MODE==="club";
-  document.getElementById("n3top").innerHTML=`<span class="n3brand">Pau FC · <b>Progression</b></span><button class="n3cat${club?" rtj":""}"><i>${club?"RTJ":esc3(cat)}</i>${club?"Le club":esc3(players(cat).length+" joueurs")} ▾</button>${isRtj()&&!club?`<button class="n3cat rtj" data-club style="padding:6px 12px"><i style="min-width:0;width:auto;padding:0 8px;background:#fff">‹ Club</i></button>`:""}<span class="n3who">${esc3(get("who",""))}${isRtj()?" · RTJ":""}</span>`;
+  document.getElementById("n3top").innerHTML=`<span class="n3brand">Pau FC · <b>Progression</b></span><button class="n3cat${club?" rtj":""}"><i>${club?"RTJ":esc3(cat)}</i>${club?"Le club":esc3(players(cat).length+" joueurs")} ▾</button><span class="n3who">${esc3(get("who",""))}${isRtj()?" · RTJ":""}</span>`;
   const pv=pend().length;
   document.getElementById("n3nav").innerHTML=navItems().map(([k,l,v])=>`<button data-n="${k}" data-v="${v}" class="${navOf(id)===k?"on":""}">${svg(k)}${l}${k==="valider"&&pv?`<span class="dot">${pv}</span>`:""}</button>`).join("");
   const seg=document.getElementById("n3seg");seg.innerHTML=EVAL.some(e=>e[0]===id)?EVAL.filter(e=>document.getElementById(e[0])&&!(e[0]==="view-match"&&typeof MT_NOMATCH!=="undefined"&&MT_NOMATCH.includes(cat))).map(([v,l])=>`<button data-v="${v}" class="${v===id?"on":""}">${l}</button>`).join(""):"";seg.hidden=!seg.innerHTML;
+  const bd=document.getElementById("n3band");if(bd){const g=isRtj()&&!club;bd.classList.toggle("ed",g);bd.innerHTML=g?`Tu vois l'appli comme l'éducateur ${esc3(cat)} · <a href="#" data-club>revenir à la vue club</a>`:`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`}
   const ok=(get("who","")||"").trim().toLowerCase();if(ok&&!N3_ALLOW.includes(ok)){location.replace("progression-rtj-v2.html"+location.search)}}
 /* ---------- écrans ---------- */
 function week(c,t){let h="";for(let k=0;k<7;k++){const d=addD(t,k);const dd=new Date(d+"T12:00:00");const vac=typeof prVac==="function"&&prVac(d);const m=calOf(c,d).length||satMatch(c,d);const s=sched(c,d);
@@ -4435,45 +4479,53 @@ function vHome(){pull([cat]);const c=cat,t=today(),P=perNow(t),th=themeOf(c,P.n)
   let next=null;for(let k=1;k<=21;k++){const d=addD(t,k);if(sched(c,d)){next=d;break}}
   const thL=`Période ${P.n}${th?" · "+esc3(th):""}`;let hero="",h1="",eb="";
   if(match){const m=cal[0];eb="Aujourd'hui · jour de match";h1=m?"Match aujourd'hui":"Jour de match ?";
-    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${m?esc3(String(m.date).slice(11,16).replace(":","h"))+" · "+esc3(m.dom)+" – "+esc3(m.ext)+(m.ville?" · "+esc3(m.ville):""):"Pas encore au calendrier du club"}</div><h2>Après le match</h2><p>Remplis la fiche match : composition, minutes, notes. Les présences du match ne comptent pas dans l'assiduité.</p><button class="n3btn" data-go="view-match">⚽ Fiche match</button>${sc?`<button class="n3btn gh" data-go="view-pres">C'était un entraînement ? Présences</button>`:""}</div>`}
+    hero=`<div class="n3hero">${m?`<div class="n3eb" style="margin:0;color:#5A4600">${esc3(String(m.date).slice(11,16).replace(":","h"))} · ${esc3(m.dom)} – ${esc3(m.ext)}</div>`:""}<h2>${m?"Jour de match":"Match aujourd'hui ?"}</h2><p>Remplis la fiche match : composition, minutes, notes.</p><button class="n3btn" data-go="view-match">⚽ Fiche match</button>${sc?`<button class="n3btn gh" data-go="view-pres">Pas de match : présences</button>`:""}</div>`}
   else if(sc){eb="Aujourd'hui · jour de séance";h1="Séance aujourd'hui";const done=presDone(c,t);
-    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${thL}</div><h2>Ta séance du jour</h2><p>Prépare-la avec l'assistant ou rouvre celle d'hier, puis note les présences.</p><button class="n3btn" data-go="view-seance">🎤 Séance avec l'assistant</button><button class="n3btn ${done?"gh":"y"}" data-go="view-pres">${done?"✓ Présences notées":"✅ Noter les présences"}</button></div>`}
+    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${thL}</div><h2>Ta séance du jour</h2><button class="n3btn" data-go="view-seance">🎤 Séance avec l'assistant</button><button class="n3btn ${done?"gh":"y"}" data-go="view-pres">${done?"✓ Présences notées":"✅ Noter les présences"}</button></div>`}
   else if(next){const tm=next===addD(t,1);eb="Aujourd'hui · pas de séance";h1=tm?"Séance demain":"Prochaine séance";
-    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${dLong(next)} · ${thL}</div><h2>${tm?"Séance de demain à préparer":"Prochaine séance "+dLong(next)}</h2><p>L'assistant te propose une séance sur le thème de la période, en une phrase ou au micro.</p><button class="n3btn" data-go="view-seance">🎤 Préparer avec l'assistant</button></div>`}
-  else{eb="Aujourd'hui";h1="Pas de séance prévue";hero=`<div class="n3hero soft"><h2>Vacances ou calendrier à venir</h2><p>Aucune séance dans les 3 prochaines semaines.</p></div>`}
+    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${tm?"":dLong(next).replace(/\.$/,"")+" · "}${thL}</div><h2>${tm?"Séance demain":"Prochaine séance"}</h2><button class="n3btn" data-go="view-seance">🎤 Préparer avec l'assistant</button></div>`}
+  else{eb="Aujourd'hui";h1="Pas de séance prévue";hero=`<div class="n3hero soft"><h2>Vacances ou calendrier à venir</h2></div>`}
   /* rappels */
-  const R=[];const st=starStat(c,P.n);if(st.tot)R.push([`★`,`Étoiles P${P.n} · ${st.f}/${st.tot} enfants notés`,`Fin de période le ${dLong(P.to)}`,"view-eval",st.f/st.tot]);
-  if(!isRtj()&&st.toSend)R.push(["📤",`${st.toSend} fiche${st.toSend>1?"s":""} complète${st.toSend>1?"s":""} à envoyer au RTJ`,"Dans Évaluer › Étoiles","view-eval"]);
-  if(isRtj()){const n=pend().length;if(n)R.push(["✔",`${n} fiche${n>1?"s":""} à valider (tous groupes)`,"Vue club › À valider","view-valider"])}
+  const R=[];const st=starStat(c,P.n);const [wn,wt]=weekOfPer(P,t);if(st.tot&&st.f<st.tot&&(st.f||wn>wt/2))R.push([`★`,`Étoiles P${P.n} · ${st.f}/${st.tot} enfants notés`,`À finir avant le ${dLong(P.to).replace(/\.$/,"")}`,"view-eval",st.f/st.tot]);
+  if(!isRtj()&&st.toSend)R.push(["📤",`${st.toSend} fiche${st.toSend>1?"s":""} complète${st.toSend>1?"s":""} à envoyer au RTJ`,"","view-eval"]);
+  
   const miss=[];for(let k=1;k<=7;k++){const d=addD(t,-k);if(sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!presDone(c,d))miss.push(d)}
-  if(miss.length)R.push(["✅",`Présences pas notées : ${miss.map(d=>dLong(d).split(" ").slice(0,2).join(" ")).join(", ")}`,"Touche pour les noter","view-pres"]);
-  document.getElementById("view-home").innerHTML=`<div class="n3eb">${eb}</div><div class="n3h">${h1}</div><p class="n3sub">${thL}</p>${week(c,t)}${hero}
-   ${R.length?`<div class="n3eb">À faire</div>`+R.slice(0,4).map(r=>`<div class="n3card tap" data-go="${r[3]}"><div class="n3row"><div class="ic">${r[0]}</div><div><b>${esc3(r[1])}</b><small>${esc3(r[2])}</small></div><span class="go">›</span></div>${r[4]!=null?`<div class="n3bar"><i style="width:${Math.round(r[4]*100)}%"></i></div>`:""}</div>`).join(""):""}`}
+  if(miss.length)R.push(["✅",`Présences pas notées : ${miss.map(d=>dLong(d).split(" ").slice(0,2).join(" ")).join(", ")}`,"","view-pres"]);
+  const fn=(get("who","")||"").split(" ")[0];document.getElementById("view-home").innerHTML=`<div class="n3eb">${dLong(t).replace(/\.$/,"")}</div><div class="n3h">Bonjour ${esc3(fn)}</div>${week(c,t)}${hero}
+   ${R.length?`<div class="n3eb">À faire</div>`+R.slice(0,4).map(r=>`<div class="n3card tap" data-go="${r[3]}"><div class="n3row"><div class="ic">${r[0]}</div><div><b>${esc3(r[1])}</b>${r[2]?`<small>${esc3(r[2])}</small>`:""}</div><span class="go">›</span></div>${r[4]!=null?`<div class="n3bar"><i style="width:${Math.round(r[4]*100)}%"></i></div>`:""}</div>`).join(""):""}`}
 function vSeance(){const v=document.getElementById("view-seance");if(v.querySelector("iframe"))return;v.innerHTML=`<iframe class="n3frame" src="assistant-guide.html" title="Assistant séance" allow="microphone"></iframe>`}
 function vPlus(){const r=isRtj();document.getElementById("view-plus").innerHTML=`<div class="n3h" style="margin-top:14px">Plus</div>
-  ${[["👪","Rencontres famille","Carnets de décembre (P1 + P2) et d'avril","view-carnet"],["📝","Entretiens","Rencontres individuelles avec les familles","view-ent"],r?["🧑‍🏫","Éducateurs","Codes, catégories, évaluation","view-educ"]:null,["📅","Thèmes de la saison","Le thème de chaque période","view-pol"],["📚","Bibliothèque d'ateliers","Dans l'assistant séance (bouton 📚)","view-seance"]].filter(Boolean).map(x=>`<div class="n3card tap" data-go="${x[3]}"><div class="n3row"><div class="ic">${x[0]}</div><div><b>${x[1]}</b><small>${x[2]}</small></div><span class="go">›</span></div></div>`).join("")}
-  <div class="n3card tap" onclick="location.href='progression-rtj-v2.html'+location.search"><div class="n3row"><div class="ic">↩</div><div><b>Revenir à la version actuelle</b><small>L'ancienne présentation, mêmes données</small></div><span class="go">›</span></div></div>
+  ${[["👪","Rencontres famille","Carnets de décembre (P1 + P2) et d'avril","view-carnet"],["📝","Entretiens","","view-ent"],r?["🧑‍🏫","Éducateurs","","view-educ"]:null,["📅","Thèmes de la saison","","view-pol"]].filter(Boolean).map(x=>`<div class="n3card tap" data-go="${x[3]}"><div class="n3row"><div class="ic">${x[0]}</div><div><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:""}</div><span class="go">›</span></div></div>`).join("")}
   <div class="n3card tap" onclick="logout()"><div class="n3row"><div class="ic">⎋</div><div><b>Se déconnecter</b><small>${esc3(get("who",""))}</small></div></div></div>`}
 function weekKey(t){const d=new Date(t+"T12:00:00");const day=(d.getDay()+6)%7;return addD(t,-day)}
 function presWeek(c,t){const mon=weekKey(t);let n=0,ok=0;for(let k=0;k<7;k++){const d=addD(mon,k);if(d>t)break;if(sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length){n++;if(presDone(c,d))ok++}}return {n,ok}}
-function vClub(){pull(CATS.filter(c=>(players(c)||[]).length&&PR_SCHED[c]));const t=today(),P=perNow(t);const pv=pend();const byC={};pv.forEach(x=>{byC[x.c]=(byC[x.c]||0)+1});
-  const act=CATS.filter(c=>(players(c)||[]).length);let pN=0,pOk=0,sF=0,sT=0;act.forEach(c=>{const w=presWeek(c,t);pN+=w.n;pOk+=w.ok;const s=starStat(c,P.n);sF+=s.f;sT+=s.tot});
-  const sat=addD(t,(6-new Date(t+"T12:00:00").getDay()+7)%7),sun=addD(sat,1);const wk=(CAL||[]).filter(r=>{const d=String(r.date).slice(0,10);return (d===sat||d===sun)&&/_U1[3579]_|fal_/.test(r.team)});
-  const look=[];act.forEach(c=>{const s=starStat(c,P.n);if(s.tot&&s.f===0)look.push(["w","Étoiles",`${c} : aucun enfant noté en P${P.n}`]);const w=presWeek(c,t);if(w.n&&w.ok<w.n)look.push(["b","Présences",`${c} : ${w.n-w.ok} séance${w.n-w.ok>1?"s":""} sans présences notées cette semaine`])});
-  document.getElementById("view-club").innerHTML=`<div class="n3eb">Le club · période ${P.n}</div><div class="n3h">Bonjour ${esc3(get("who",""))}</div><p class="n3sub">${act.length} groupes · ${act.reduce((a,c)=>a+players(c).length,0)} joueurs</p>
-   ${pv.length?`<div class="n3hero tap" data-go="view-valider"><div class="n3eb" style="margin:0;color:#5A4600">À valider</div><h2>${pv.length} fiche${pv.length>1?"s":""} envoyée${pv.length>1?"s":""}</h2><p>${Object.entries(byC).map(([c,n])=>`${c} (${n})`).join(" · ")}</p><button class="n3btn">Valider les fiches</button></div>`:`<div class="n3hero soft"><h2>Rien à valider</h2><p>Toutes les fiches envoyées sont validées.</p></div>`}
-   <div class="n3kpi"><div><b>${pN?Math.round(pOk/pN*100):"—"}${pN?" %":""}</b><small>présences notées par les éducateurs cette semaine</small></div><div><b>${sT?Math.round(sF/sT*100):0} %</b><small>étoiles P${P.n} saisies</small></div><div><b>${wk.length}</b><small>matchs ce week-end</small></div></div>
-   ${look.length?`<div class="n3card"><div class="n3eb" style="margin:0 0 6px">À regarder</div>${look.slice(0,8).map(l=>`<div class="n3row" style="padding:6px 0"><span class="pill ${l[0]==="w"?"w":""}">${l[1]}</span><div>${esc3(l[2])}</div></div>`).join("")}</div>`:""}
-   ${wk.length?`<div class="n3card"><div class="n3eb" style="margin:0 0 6px">Ce week-end (calendrier du club)</div>${wk.slice(0,14).map(r=>`<div class="n3row" style="padding:5px 0"><span class="pill">${JOURS[new Date(String(r.date).slice(0,10)+"T12:00:00").getDay()]} ${String(r.date).slice(11,16).replace(":","h")}</span><div>${esc3(r.dom)} – ${esc3(r.ext)}<small style="display:block;color:#4A5D78">${esc3(r.cp||"")}</small></div></div>`).join("")}</div>`:""}`}
-function vGroupes(){pull(CATS.filter(c=>(players(c)||[]).length&&PR_SCHED[c]));const t=today(),P=perNow(t),pv=pend();document.getElementById("view-groupes").innerHTML=`<div class="n3h" style="margin-top:14px">Les groupes</div><p class="n3sub">Toucher un groupe ouvre son bilan, comme l'éducateur le voit.</p><div class="n3grid">${CATS.filter(c=>(players(c)||[]).length).map(c=>{const s=starStat(c,P.n),w=presWeek(c,t),n=pv.filter(x=>x.c===c).length;
-   return `<div class="n3card tap" data-go="view-bilan" data-cat="${c}" data-bctx="joueurs"><div class="n3row"><div class="ic" style="font-weight:900;font-size:14px">${c}</div><div><b>${players(c).length} joueurs</b><small>${esc3(themeOf(c,P.n))}</small></div>${n?`<span class="pill w" style="margin-left:auto">${n} à valider</span>`:""}</div>
-    <div class="n3kpi" style="margin:8px 0 0"><div><b style="font-size:17px">${s.f}/${s.tot}</b><small>étoiles P${P.n}</small></div><div><b style="font-size:17px">${w.n?w.ok+"/"+w.n:"—"}</b><small>présences notées</small></div><div><b style="font-size:17px">${s.toSend}</b><small>fiches à envoyer</small></div></div></div>`}).join("")}</div>`}
+function teamLabel(t){const m=String(t).match(/_U(\d+)(F?)_(\d+)/);if(m)return `U${m[1]}${m[2]?" F":""}`;if(/^fal_U11/.test(t))return "U10/U11"+(t.endsWith("_2")?" niv. 2":t.endsWith("_3")?" niv. 3":"");if(/^fal_U9/.test(t))return "U9";if(/^fal_U7/.test(t))return "U7/U8";if(/SEM/.test(t))return "Seniors";if(/SEF/.test(t))return "Seniors F";return ""}
+function weekOfPer(P,t){const a=new Date(P.from+"T12:00:00"),b=new Date(P.to+"T12:00:00"),c=new Date(t+"T12:00:00");const tot=Math.max(1,Math.ceil((b-a)/6048e5));const n=Math.min(tot,Math.max(1,Math.floor((c-a)/6048e5)+1));return [n,tot]}
+const dk=(h)=>`<div class="n3dk">${h}</div>`;
+function miss7(c,t){let n=0;for(let k=1;k<=7;k++){const d=addD(t,-k);if(sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!presDone(c,d))n++}return n}
+function vClub(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filter(c=>PR_SCHED[c]));const t=today(),P=perNow(t);const pv=pend();const byC={};pv.forEach(x=>{byC[x.c]=(byC[x.c]||0)+1});
+  const noStar=[],noPres=[],toSend=[];act.forEach(c=>{const m=miss7(c,t);if(m)noPres.push(`${c} (${m})`);const s=starStat(c,P.n);if(s.tot&&!s.f)noStar.push(c);if(s.toSend)toSend.push(`${c} (${s.toSend})`)});
+  const oldest=pv.length?Math.floor((Date.now()-Math.min(...pv.map(x=>x.r.ts||Date.now())))/864e5):0;
+  const sat=addD(t,(6-new Date(t+"T12:00:00").getDay()+7)%7),sun=addD(sat,1);const wk=(CAL||[]).filter(r=>{const d=String(r.date).slice(0,10);return (d===sat||d===sun)&&teamLabel(r.team)&&!/Seniors/.test(teamLabel(r.team))}).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const [wn,wt]=weekOfPer(P,t);const look=[];
+  if(noStar.length&&wn>wt/2)look.push(["Étoiles",noStar.length===act.length?`Aucun groupe n'a commencé la période ${P.n} (fin le ${dLong(P.to).replace(/\.$/,"")})`:`Pas commencées en P${P.n} : ${noStar.join(", ")}`,"w"]);
+  if(toSend.length)look.push(["Envoi",`Fiches complètes pas envoyées : ${toSend.join(", ")}`,"b"]);
+  if(noPres.length)look.push(["Présences",`Séances sans présences notées (7 derniers jours) : ${noPres.join(", ")}`,"b"]);
+  document.getElementById("view-club").innerHTML=dk(`<div class="eb">Période ${P.n} · semaine ${wn} sur ${wt}</div><div class="h">Bonjour ${esc3(get("who",""))}</div>
+   ${pv.length?`<div class="hero tap" data-go="view-valider"><div class="eb">À valider</div><h2>${pv.length} fiche${pv.length>1?"s":""} envoyée${pv.length>1?"s":""}</h2><p>${Object.entries(byC).map(([c,n])=>`${c} (${n})`).join(" · ")}${oldest>0?` · la plus ancienne attend depuis ${oldest} jour${oldest>1?"s":""}`:""}</p><button class="btn dkb">Valider les fiches</button></div>`:`<div class="hero soft"><div class="eb">À valider</div><h2>Rien en attente</h2><p>Toutes les fiches envoyées sont validées.</p></div>`}
+   ${look.length?`<div class="card"><div class="eb">À regarder</div>${look.map(l=>`<div class="gi"><span class="gt ${l[2]}">${l[0]}</span><div>${esc3(l[1])}</div></div>`).join("")}</div>`:""}
+   ${wk.length?`<div class="card"><div class="eb">Ce week-end</div>${wk.slice(0,12).map(r=>`<div class="gi"><span class="gt b">${JOURS[new Date(String(r.date).slice(0,10)+"T12:00:00").getDay()]} ${r.heureOk===false?"":String(r.date).slice(11,16).replace(":","h")}</span><div><b>${esc3(teamLabel(r.team))}</b> · ${esc3(r.dom)} – ${esc3(r.ext)}</div></div>`).join("")}</div>`:""}`)}
+function vGroupes(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filter(c=>PR_SCHED[c]));const t=today(),P=perNow(t),pv=pend();
+  document.getElementById("view-groupes").innerHTML=dk(`<div class="h">Les groupes</div><p class="sub">Touche un groupe pour voir l'appli comme son éducateur.</p>${act.map(c=>{const s=starStat(c,P.n),m=miss7(c,t),n=pv.filter(x=>x.c===c).length;
+   return `<div class="card tap" data-go="view-home" data-cat="${c}"><div class="rg"><b>${c} · ${players(c).length} joueurs</b>${n?`<span class="pill w">${n} à valider</span>`:`<span class="go">›</span>`}</div>
+    <div class="rgm"><div><b>${s.f}/${s.tot}</b>étoiles P${P.n}</div><div class="${m?"w":""}"><b>${m?m:"✓"}</b>${m?"présences pas notées":"présences à jour"}</div>${s.toSend?`<div class="w"><b>${s.toSend}</b>fiches à envoyer</div>`:""}</div></div>`}).join("")}`)}
 function vValider(){const pv=pend();const g={};pv.forEach(x=>{const k=x.c+"|"+x.n;(g[k]=g[k]||[]).push(x)});
-  document.getElementById("view-valider").innerHTML=`<div class="n3h" style="margin-top:14px">À valider</div><p class="n3sub">Les fiches envoyées par les éducateurs, groupe par groupe. « Ouvrir » t'amène sur les étoiles du groupe, où tu valides fiche par fiche ou tout le groupe.</p>
-   ${Object.keys(g).length?Object.entries(g).map(([k,L])=>{const [c,n]=k.split("|");const old=Math.min(...L.map(x=>x.r.ts||Date.now()));const days=Math.floor((Date.now()-old)/864e5);return `<div class="n3card"><div class="n3row"><div class="ic" style="font-weight:900;font-size:14px">${c}</div><div><b>Période ${n} · ${L.length} fiche${L.length>1?"s":""}</b><small>${days>0?"la plus ancienne attend depuis "+days+" jour"+(days>1?"s":""):"envoyées aujourd'hui"}</small></div><button class="n3btn y" style="margin-left:auto" data-go="view-eval" data-cat="${c}">Ouvrir</button></div></div>`}).join(""):`<div class="n3hero soft"><h2>Rien à valider</h2></div>`}`}
-function vPol(){const P=perNow();document.getElementById("view-pol").innerHTML=`<div class="n3h" style="margin-top:14px">Politique sportive</div><p class="n3sub">Thèmes proposés au RTJ (document « Thèmes de la saison par catégorie »), en attente de sa validation. La colonne jaune est la période en cours. Ils guident l'accueil et l'assistant séance.</p>
-  <div class="n3card n3scroll"><table class="n3t"><tr><th></th>${[1,2,3,4,5].map(n=>`<th>P${n}</th>`).join("")}</tr>${Object.entries(PTH).map(([g,L])=>`<tr><td><b>${PGL[g]}</b></td>${L.map((x,i)=>`<td class="${i+1===P.n?"now":""}">${esc3(x)}</td>`).join("")}</tr>`).join("")}</table></div>
-  <div class="n3card"><div class="n3eb" style="margin:0 0 6px">Saison 2026-2027</div>${PERIODS.filter(p=>p.n>=1&&p.n<=5).map(p=>`<div class="n3row" style="padding:5px 0"><span class="pill ${p.n===P.n?"w":p.n<P.n?"ok":""}">P${p.n}</span><div>${dLong(p.from)} → ${dLong(p.to)}</div></div>`).join("")}</div>`}
+  document.getElementById("view-valider").innerHTML=dk(`<div class="h">À valider</div>
+   ${Object.keys(g).length?Object.entries(g).map(([k,L])=>{const [c,n]=k.split("|");const old=Math.min(...L.map(x=>x.r.ts||Date.now()));const days=Math.floor((Date.now()-old)/864e5);const by=[...new Set(L.map(x=>x.r.by).filter(Boolean))].join(", ");
+     return `<div class="card"><div class="rg"><b>${c} · période ${n}</b><span class="pill ${days>7?"w":""}">${days>0?days+" j":"aujourd'hui"}</span><small>${L.length} fiche${L.length>1?"s":""}${by?" · "+esc3(by):""}</small></div><button class="btn yb" style="margin-top:10px" data-go="view-eval" data-cat="${c}">Ouvrir les fiches ${c}</button></div>`}).join(""):`<div class="hero soft"><h2>Rien à valider</h2><p>Toutes les fiches envoyées sont validées.</p></div>`}`)}
+function vPol(){const P=perNow();document.getElementById("view-pol").innerHTML=dk(`<div class="h">Politique sportive</div><p class="sub">Période ${P.n} en cours, jusqu'au ${dLong(P.to).replace(/\.$/,"")}. Le thème en jaune guide l'accueil et l'assistant des éducateurs.</p>
+  <div class="pgrid">${Object.entries(PTH).map(([g,L])=>`<div class="card"><div class="rg"><b>${PGL[g]}</b></div><div class="pnow">${esc3(L[P.n-1]||"")}</div>${L.map((x,i)=>i+1===P.n?"":`<div class="gi"><span class="gt ${i+1<P.n?"ok":"b"}">P${i+1}</span><div>${esc3(x)}</div></div>`).join("")}</div>`).join("")}</div>
+  `)}
 const RENDER={"view-home":vHome,"view-seance":vSeance,"view-plus":vPlus,"view-club":vClub,"view-groupes":vGroupes,"view-valider":vValider,"view-pol":vPol};
 function n3render(id){try{(RENDER[id]||(()=>{}))()}catch(e){console.error("n3",e)}}
 function n3safe(){try{const id=get("tab","view-home");if(N3V.includes(id)&&id!=="view-seance")n3render(id)}catch(e){}}
@@ -4483,6 +4535,7 @@ const CLUBV=["view-club","view-groupes","view-valider","view-educ","view-pol"];
 render=function(){build();let id=get("tab","view-home");
   if(isRtj()&&MODE==="club"&&!CLUBV.includes(id)){id="view-club";set("tab",id);document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id))}
   if(!isRtj()&&CLUBV.slice(0,3).includes(id)){id="view-home";set("tab",id);document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id))}
+  document.body.classList.toggle("n3dark",N3V.includes(id));
   if(N3V.includes(id)){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));try{renderWho()}catch(e){}chrome();n3render(id);window.scrollTo(0,0);return}
   _render();chrome()};
 window.n3go=go;
