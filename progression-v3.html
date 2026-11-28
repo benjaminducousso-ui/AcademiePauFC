@@ -686,6 +686,8 @@ body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
 .n3dk .j3lv{display:flex;justify-content:space-between;margin-top:6px;font-size:13px}.n3dk .j3lv b{color:#DCE5F1}.n3dk .j3crit:not(.on) .j3lv b{color:#8FA3BD;font-weight:600}.n3dk .j3lv small{color:#8FA3BD}
 .n3dk .j3ta{width:100%;box-sizing:border-box;background:#0E2440;color:#fff;border:1.5px solid #2A4A70;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:vertical}
 #view-noter .n3dk{max-width:760px;margin:0 auto}
+.n3dk .rg small.lo{color:#FFC48E}.n3dk .rg small.hi{color:#8FE0B5}.n3dk .rg>small{grid-column:1/-1}
+.n3dk .j3prep{display:inline-block;margin-top:8px;border:0;border-radius:10px;background:#F2C200;color:#0E2440;font:inherit;font-weight:800;font-size:13px;padding:8px 12px;cursor:pointer}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4539,8 +4541,8 @@ function vHome(){pull([cat]);const c=cat,t=today(),P=perNow(t),th=themeOf(c,P.n)
   const miss=[];for(let k=1;k<=7;k++){const d=addD(t,-k);if(sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!presDone(c,d))miss.push(d)}
   if(miss.length)R.push(["✅",`Présences pas notées : ${miss.map(d=>dLong(d).split(" ").slice(0,2).join(" ")).join(", ")}`,"","view-pres"]);
   const fn=(get("who","")||"").split(" ")[0];document.getElementById("view-home").innerHTML=`<div class="n3eb">${dLong(t).replace(/\.$/,"")}</div><div class="n3h">Bonjour ${esc3(fn)}</div>${week(c,t)}${hero}
-   ${R.length?`<div class="n3eb">À faire</div>`+R.slice(0,4).map(r=>`<div class="n3card tap" data-go="${r[3]}"><div class="n3row"><div class="ic">${r[0]}</div><div><b>${esc3(r[1])}</b>${r[2]?`<small>${esc3(r[2])}</small>`:""}</div><span class="go">›</span></div>${r[4]!=null?`<div class="n3bar"><i style="width:${Math.round(r[4]*100)}%"></i></div>`:""}</div>`).join(""):""}`}
-function vSeance(){const v=document.getElementById("view-seance");if(v.querySelector("iframe"))return;v.innerHTML=`<iframe class="n3frame" src="assistant-guide.html" title="Assistant séance" allow="microphone"></iframe>`}
+   ${(()=>{try{const C=conseils();const o=C.out.find(x=>x.k==="prio");if(!o)return "";return `<div class="n3eb">Pour ton groupe</div><div class="n3card"><div class="n3row"><div class="ic">🎯</div><div><b>${esc3(o.h)}</b><small>${esc3(o.s)}</small></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="n3btn y" data-prep="${C.out.indexOf(o)}">🎤 Préparer une séance là-dessus</button><button class="n3btn gh" data-hbil>Bilan du groupe</button></div></div>`}catch(e){return ""}})()}${R.length?`<div class="n3eb">À faire</div>`+R.slice(0,4).map(r=>`<div class="n3card tap" data-go="${r[3]}"><div class="n3row"><div class="ic">${r[0]}</div><div><b>${esc3(r[1])}</b>${r[2]?`<small>${esc3(r[2])}</small>`:""}</div><span class="go">›</span></div>${r[4]!=null?`<div class="n3bar"><i style="width:${Math.round(r[4]*100)}%"></i></div>`:""}</div>`).join(""):""}`;try{const hv=document.getElementById("view-home");bindPrep(hv);const hb=hv.querySelector("[data-hbil]");if(hb)hb.onclick=()=>{JV="bilan";JB="etoiles";go("view-joueurs")}}catch(e){}}
+function vSeance(){const v=document.getElementById("view-seance");const q=SPROMPT;SPROMPT=null;const f=v.querySelector("iframe");const src="assistant-guide.html"+(q?"#q="+encodeURIComponent(q):"");if(f){if(q)f.src=src;return}v.innerHTML=`<iframe class="n3frame" src="${src}" title="Assistant séance" allow="microphone"></iframe>`}
 function vPlus(){const r=isRtj();document.getElementById("view-plus").innerHTML=`<div class="n3h" style="margin-top:14px">Plus</div>
   ${[["📝","Rencontres famille","Préparer et remplir avec l'enfant","view-ent"],["📄","Fiches pour les familles","À imprimer après la rencontre","view-carnet"],r?["🧑‍🏫","Éducateurs","","view-educ"]:null,["📅","Thèmes de la saison","","view-pol"]].filter(Boolean).map(x=>`<div class="n3card tap" data-go="${x[3]}"><div class="n3row"><div class="ic">${x[0]}</div><div><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:""}</div><span class="go">›</span></div></div>`).join("")}
   <div class="n3card tap" onclick="logout()"><div class="n3row"><div class="ic">⎋</div><div><b>Se déconnecter</b><small>${esc3(get("who",""))}</small></div></div></div>`}
@@ -4564,7 +4566,8 @@ function vClub(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filt
    ${wk.length?`<div class="card"><div class="eb">Ce week-end</div>${wk.slice(0,12).map(r=>`<div class="gi"><span class="gt b">${JOURS[new Date(String(r.date).slice(0,10)+"T12:00:00").getDay()]} ${r.heureOk===false?"":String(r.date).slice(11,16).replace(":","h")}</span><div><b>${esc3(teamLabel(r.team))}</b> · ${esc3(r.dom)} – ${esc3(r.ext)}</div></div>`).join("")}</div>`:""}`)}
 function vGroupes(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filter(c=>PR_SCHED[c]));const t=today(),P=perNow(t),pv=pend();
   document.getElementById("view-groupes").innerHTML=dk(`<div class="h">Les groupes</div><p class="sub">Touche un groupe pour voir l'appli comme son éducateur.</p>${act.map(c=>{const s=starStat(c,P.n),m=miss7(c,t),n=pv.filter(x=>x.c===c).length;
-   return `<div class="card tap" data-go="view-home" data-cat="${c}"><div class="rg"><b>${c} · ${players(c).length} joueurs</b>${n?`<span class="pill w">${n} à valider</span>`:`<span class="go">›</span>`}</div>
+   const lp=lastPerC(c);const q=(()=>{if(!lp)return "";const G=catFam(c,lp),GR=gridFam(c,lp);if(G.avg==null)return "";const d=G.avg-(GR.cats.length>1?GR.avg:clubAvg(lp));const lo=G.fam.map((v,k)=>[k,v-(GR.fam[k]||0)]).filter(x=>G.fam[x[0]]!=null).sort((x,y)=>x[1]-y[1])[0];return `<small class="${d<-.15?"lo":d>.15?"hi":""}">★ ${fr1(G.avg)} en P${lp} · ${GR.cats.length>1?"moyenne "+GR.lab:"club"} ${fr1(GR.cats.length>1?GR.avg:clubAvg(lp))}${lo&&GR.cats.length>1?" · à travailler : "+esc3(G.D[lo[0]].name):""}</small>`})();
+   return `<div class="card tap" data-go="view-home" data-cat="${c}"><div class="rg"><b>${c} · ${players(c).length} joueurs</b>${n?`<span class="pill w">${n} à valider</span>`:`<span class="go">›</span>`}${q}</div>
     <div class="rgm"><div><b>${s.f}/${s.tot}</b>étoiles P${P.n}</div><div class="${m?"w":""}"><b>${m?m:"✓"}</b>${m?"présences pas notées":"présences à jour"}</div>${s.toSend?`<div class="w"><b>${s.toSend}</b>fiches à envoyer</div>`:""}</div></div>`}).join("")}`)}
 function vValider(){const pv=pend();const g={};pv.forEach(x=>{const k=x.c+"|"+x.n;(g[k]=g[k]||[]).push(x)});
   document.getElementById("view-valider").innerHTML=dk(`<div class="h">À valider</div>
@@ -4589,13 +4592,13 @@ function pctOf(S,p){const r=S.rows.find(x=>x.p===p);return r&&r.pct!=null?Math.r
 function testInfo(){const L=players(cat)||[];let T=[];try{T=TESTS()}catch(e){}const Ps=TEST_PERIODS.filter(k=>T.some(t=>L.some(x=>tVal(x,k,t.id)!=null)));const P0=Ps.length?Ps[Ps.length-1]:null;
   if(P0!=null)T=T.filter(t=>L.some(x=>tVal(x,P0,t.id)!=null));return {T,P0,L,val:(p,t)=>P0==null?null:tVal(p,P0,t.id)}}
 const MTP={};function mtLoad(){const k=cat;if(MTP[k]||typeof mtPull!=="function")return;MTP[k]=1;Promise.all((typeof mtBand==="function"?mtBand(k):[k]).map(c=>Promise.resolve(mtPull(c)).catch(()=>{}))).then(()=>n3safe())}
-const bars=(rows,ref)=>rows.map(([lab,v,g,max])=>`<div class="j3cr"><span>${esc3(lab)}</span><div class="j3tr"><i style="width:${Math.max(0,Math.min(100,(v||0)/(max||4)*100))}%"></i>${g!=null?`<em style="left:calc(${Math.min(100,g/(max||4)*100)}% - 1px)"></em>`:""}</div><b>${fr1(v)}${g!=null?`<small>gr. ${fr1(g)}</small>`:""}</b></div>`).join("");
+const bars=(rows,ref,gl)=>rows.map(([lab,v,g,max])=>`<div class="j3cr"><span>${esc3(lab)}</span><div class="j3tr"><i style="width:${Math.max(0,Math.min(100,(v||0)/(max||4)*100))}%"></i>${g!=null?`<em style="left:calc(${Math.min(100,g/(max||4)*100)}% - 1px)"></em>`:""}</div><b>${fr1(v)}${g!=null?`<small>${gl||"gr."} ${fr1(g)}</small>`:""}</b></div>`).join("");
 const seg=(items,on,attr)=>`<div class="j3seg">${items.map(([k,l])=>`<button data-${attr}="${k}" class="${k===on?"on":""}">${l}</button>`).join("")}</div>`;
 function vJoueurs(){mtLoad();pull([cat]);const v=document.getElementById("view-joueurs");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
   if(JV==="fiche"&&JP&&L.includes(JP))return vFiche(v,L);
   const n=lastPer(),S=pmS(),TI=testInfo();
   const head=`<div class="h">${esc3(cat)} · ${L.length} joueurs</div>${seg([["list","Joueurs"],["bilan","Bilan du groupe"]],JV==="bilan"?"bilan":"list","jv")}`;
-  if(JV==="bilan"){v.innerHTML=dk(head+bilanHtml(L,S,TI));bindJ(v,L);return}
+  if(JV==="bilan"){v.innerHTML=dk(head+bilanHtml(L,S,TI));bindJ(v,L);bindPrep(v);return}
   v.innerHTML=dk(head+`<div class="card j3list">${L.map(p=>{const a=fjAvg(p,n),pc=pctOf(S,p),r=S.rows.find(x=>x.p===p)||{};const nt=TI.P0==null?0:TI.T.filter(t=>TI.val(p,t)!=null).length;
      const d=[a!=null?"g":"",TI.P0==null?"":nt===TI.T.length?"g":nt?"j":"",r.n?"g":""];
      return `<div class="j3pr tap" data-jp="${esc3(p)}"><div class="j3av${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><b>${esc3(shn(p))}</b><small>${a!=null?fr1(a)+" ★":"pas noté"} · ${pc!=null?pc+" % présent":"présences —"} · ${r.n||0} match${(r.n||0)>1?"s":""}</small></div><div class="j3dots" title="étoiles · tests · matchs">${d.map(c=>`<i class="${c}"></i>`).join("")}</div></div>`}).join("")}</div>
@@ -4631,7 +4634,7 @@ function vFiche(v,L){const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),T
 function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;const F=L.filter(p=>!gk(p));const ref=F.find(p=>fjAvg(p,n)!=null)||F[0];
   const D=ref?fjCrit(ref,n):[];const famG=D.map((d,k)=>mean(F.map(x=>fjDom(x,n)[k])));const crit=D.flatMap((d,k)=>d.lines.map((l,j)=>[l.short||l.name,mean(F.map(x=>{const c=fjCrit(x,n)[k];return c&&c.lines[j]?c.lines[j].v||null:null}))]));
   const gAvg=mean(F.map(x=>fjAvg(x,n)));const full=TI.P0==null?0:L.filter(p=>TI.T.every(t=>TI.val(p,t)!=null)).length;const gp=mean(S.rows.map(x=>x.pct));
-  const per=`<div class="j3per">${[1,2,3,4,5].map(k=>`<button data-jbp="${k}" class="${k===n?"on":""}" ${k>nmax?"disabled":""}>P${k}</button>`).join("")}</div>`;
+  const GRn=gridFam(cat,n);const per=`<div class="j3per">${[1,2,3,4,5].map(k=>`<button data-jbp="${k}" class="${k===n?"on":""}" ${k>nmax?"disabled":""}>P${k}</button>`).join("")}</div>`;
   /* ce que montre le groupe */
   const G=[];const fs=D.map((d,k)=>[d.name,famG[k]]).filter(x=>x[1]!=null);
   if(fs.length){const top=fs.slice().sort((a,b)=>b[1]-a[1])[0],low=fs.slice().sort((a,b)=>a[1]-b[1])[0];const cs=crit.filter(x=>x[1]!=null);const lowC=cs.slice().sort((a,b)=>a[1]-b[1]).slice(0,2),topC=cs.slice().sort((a,b)=>b[1]-a[1])[0];
@@ -4647,8 +4650,8 @@ function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;
     if(best){const u=best.o.d.unit==="s"?" s":"";G.push(["w","Pied gauche",`${tname(best.o.g)} : ${fr2(best.mg)}${u} à gauche, ${fr2(best.md)}${u} à droite`,"Le pied gauche est nettement en retrait"])}}
   const look=G.length?`<div class="card"><div class="eb" style="margin-top:0">Ce que montre le groupe · P${n}</div>${G.map(g=>`<div class="gi"><span class="gt ${g[0]}">${g[1]}</span><div><b>${esc3(g[2])}</b>${g[3]?`<small>${esc3(g[3])}</small>`:""}</div></div>`).join("")}${grp}</div>`:"";
   let body="";const cls=(x,g,hi)=>x==null||g==null?"":(hi?x>=g:x<=g)?"g":"o";
-  if(JB==="etoiles")body=D.length&&gAvg!=null?`<div class="card"><div class="eb" style="margin-top:0">Moyenne du groupe par thème · P${n}</div><p class="cap">Sur 4 étoiles${L.length>F.length?" · gardiens à part":""}</p>${bars(D.map((d,k)=>[d.name,famG[k],null]))}
-     <details class="j3d"><summary>Voir tous les critères</summary>${bars(crit.map(c=>[c[0],c[1],null]))}</details>
+  if(JB==="etoiles")body=D.length&&gAvg!=null?`<div class="card"><div class="eb" style="margin-top:0">Moyenne du groupe par thème · P${n}</div><p class="cap">Sur 4 étoiles${L.length>F.length?" · gardiens à part":""}${GRn.cats.length>1?` · trait blanc : moyenne ${GRn.lab} (mêmes critères)`:""}</p>${bars(D.map((d,k)=>[d.name,famG[k],GRn.cats.length>1?GRn.fam[k]:null]),null,GRn.lab)}
+     <details class="j3d"><summary>Voir tous les critères</summary>${bars(crit.map((c,i)=>[c[0],c[1],GRn.cats.length>1&&GRn.crit[i]?GRn.crit[i][1]:null]),null,GRn.lab)}</details>
      <details class="j3d"><summary>Voir le tableau des joueurs</summary><div class="j3tbl"><table><tr><th>Joueur</th>${D.map(d=>`<th>${esc3(d.name.split(" ")[0])}</th>`).join("")}<th>Moy.</th></tr><tr class="avg"><td>Moyenne du groupe</td>${famG.map(x=>`<td>${fr1(x)}</td>`).join("")}<td>${fr1(gAvg)}</td></tr>${F.map(p=>{const f=fjDom(p,n),m=fjAvg(p,n);return `<tr><td class="n">${esc3(shn(p))}</td>${f.map((x,k)=>`<td class="${cls(x,famG[k],true)}">${fr1(x)}</td>`).join("")}<td class="${cls(m,gAvg,true)}">${fr1(m)}</td></tr>`}).join("")}</table></div></details></div>`:`<div class="card"><p class="sub">Pas encore d'étoiles en période ${n}.</p></div>`;
   if(JB==="tests")body=TI.P0==null?`<div class="card"><p class="sub">Pas encore de tests techniques.</p></div>`:`<div class="card"><div class="eb" style="margin-top:0">Tests de ${TP_NAME[TI.P0]||"la période"}</div><div class="j3tbl"><table><tr><th>Test</th><th>Moyenne</th><th>Meilleur</th><th>Passés</th></tr>${TI.T.map(t=>{const vs=L.map(p=>TI.val(p,t)).filter(x=>x!=null);if(!vs.length)return `<tr><td class="n">${esc3(tname(t))}</td><td class="mu" colspan="3">pas encore passé</td></tr>`;const u=t.unit==="s"?" s":"";return `<tr><td class="n">${esc3(tname(t))}</td><td>${fr2(mean(vs))}${u}</td><td class="g">${fr2(t.lower?Math.min(...vs):Math.max(...vs))}${u}</td><td class="${vs.length<L.length?"o":""}">${vs.length}/${L.length}</td></tr>`}).join("")}</table></div>
      <details class="j3d"><summary>Voir tous les résultats</summary><p class="cap">Vert : 3 premiers · orange : 3 derniers</p><div class="j3tbl"><table><tr><th>Joueur</th>${TI.T.map(t=>`<th>${esc3(tname(t))}</th>`).join("")}</tr>${L.map(p=>`<tr><td class="n">${esc3(shn(p))}</td>${TI.T.map(t=>{const x=TI.val(p,t);if(x==null)return `<td class="mu">—</td>`;const vs=L.map(q=>TI.val(q,t)).filter(y=>y!=null);const r=1+vs.filter(y=>t.lower?y<x:y>x).length;return `<td class="${r<=3?"g":r>vs.length-3?"o":""}">${fr2(x)}</td>`}).join("")}</tr>`).join("")}</table></div></details></div>`;
@@ -4657,8 +4660,8 @@ function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;
      <details class="j3d"><summary>Voir les matchs</summary>${M.map(f=>{const J=(f.j||[]).filter(y=>y.note);return `<div class="gi"><span class="gt b">${esc3(String(f.date||"").slice(0,10).split("-").reverse().slice(0,2).join("/"))}</span><div><b>${esc3(f.adv||"")}</b><small>${(f.j||[]).length} joueurs · moyenne du groupe ${fr1(mean(J.map(y=>y.note)))}/5</small></div></div>`}).join("")}</details></div>`:`<div class="card"><p class="sub">Pas encore de fiche de match.</p></div>`}
   if(JB==="pres"){const R=S.rows.filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
     body=R.length?`<div class="card"><div class="eb" style="margin-top:0">Assiduité · entraînements</div><p class="cap">${S.ns||0} séances notées · blessures et jours de match non comptés · <b style="color:#F2C200">moyenne du groupe ${Math.round(gp*100)} %</b></p>${R.map(x=>`<div class="j3cr"><span>${esc3(shn(x.p))}</span><div class="j3tr"><i style="width:${Math.round(x.pct*100)}%;background:${x.pct<.6?"#E5605B":x.pct<.8?"#F2994A":"#4CAF7D"}"></i></div><b>${Math.round(x.pct*100)} %<small>${x.tp}/${x.ns}${x.bl?` · ${x.bl} bl.`:""}</small></b></div>`).join("")}</div>`:`<div class="card"><p class="sub">Pas encore de présences notées.</p></div>`}
-  return `${per}<div class="kpi"><div><b>${fr1(gAvg)}</b><small>étoiles P${n} · moyenne</small></div><div><b>${TI.P0==null?"—":full+"/"+L.length}</b><small>tests complets</small></div><div><b>${gp!=null?Math.round(gp*100)+" %":"—"}</b><small>assiduité</small></div></div>
-   ${look}${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}`}
+  return `${per}<div class="kpi"><div><b>${fr1(gAvg)}</b><small>étoiles P${n}${GRn.cats.length>1&&GRn.avg!=null?` · ${GRn.lab} ${fr1(GRn.avg)}`:" · moyenne"}</small></div><div><b>${TI.P0==null?"—":full+"/"+L.length}</b><small>tests complets</small></div><div><b>${gp!=null?Math.round(gp*100)+" %":"—"}</b><small>assiduité</small></div></div>
+   ${n===nmax?conseilsHtml():look}${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}`}
 /* --- l'appel du jour --- */
 let AP3=null;
 function appelDate(){const t=today();if(sched(cat,t))return t;for(let k=1;k<=10;k++){const d=addD(t,-k);if(sched(cat,d)&&!satMatch(cat,d))return d}return t}
@@ -4746,6 +4749,43 @@ function vNoter(){const v=document.getElementById("view-noter");const L=(players
     const nx=typeof halfNext==="function"?halfNext(cur,k):(cur===k?0:k);if(nx)R.f[id]=nx;else delete R.f[id];push(cat,p,n);const y=scrollY;vNoter();scrollTo(0,y)});
   const ta=v.querySelector("[data-nnote]");if(ta){let h;ta.oninput=()=>{clearTimeout(h);h=setTimeout(()=>{const R=rec(cat,p,n);R.note=ta.value.trim();push(cat,p,n)},700)};ta.onblur=()=>{clearTimeout(h);const R=rec(cat,p,n);const t=ta.value.trim();if((R.note||"")!==t){R.note=t;push(cat,p,n)}}}
   const vb=v.querySelector("[data-nval]");if(vb)vb.onclick=()=>{validate(cat,p,n,true);toast(`Appréciation de ${pre(p)} validée`);vNoter()}}
+
+/* ---------- Comparaisons et conseils pour faire progresser le groupe ---------- */
+const sig=c=>{try{return domains(c).map(d=>d.lines.map(l=>l.id).join(",")).join("|")}catch(e){return c}};
+const gridCats=c=>{const s=sig(c);return CATS.filter(x=>sig(x)===s)};
+function catFam(c,n){/* moyennes officielles (fiche du référent), joueurs de champ */const D=domains(c);const P=(players(c)||[]).filter(p=>{try{return !isGK(c,p)}catch(e){return true}});
+  const R=P.map(p=>store.evals[key(c,p,n)]).filter(r=>r&&r.f&&Object.values(r.f).some(Boolean));
+  const fam=D.map(d=>mean(R.flatMap(r=>d.lines.map(l=>r.f[l.id]||null))));const crit=D.flatMap(d=>d.lines.map(l=>[l.short||l.name,mean(R.map(r=>r.f[l.id]||null))]));
+  return {D,fam,crit,avg:mean(R.flatMap(r=>Object.values(r.f).filter(Boolean))),N:R.length}}
+function gridFam(c,n){const cs=gridCats(c);const D=domains(c);const R=[];cs.forEach(x=>(players(x)||[]).forEach(p=>{try{if(isGK(x,p))return}catch(e){}const r=store.evals[key(x,p,n)];if(r&&r.f&&Object.values(r.f).some(Boolean))R.push(r)}));
+  return {cats:cs,lab:cs.length>1?cs[0]+"-"+cs[cs.length-1].slice(1):cs[0],fam:D.map(d=>mean(R.flatMap(r=>d.lines.map(l=>r.f[l.id]||null)))),crit:D.flatMap(d=>d.lines.map(l=>[l.short||l.name,mean(R.map(r=>r.f[l.id]||null))])),avg:mean(R.flatMap(r=>Object.values(r.f).filter(Boolean))),N:R.length}}
+function clubAvg(n){const R=[];CATS.forEach(c=>(players(c)||[]).forEach(p=>{const r=store.evals[key(c,p,n)];if(r&&r.f)Object.values(r.f).filter(Boolean).forEach(v=>R.push(v))}));return mean(R)}
+function lastPerC(c){for(let n=5;n>=1;n--){if((players(c)||[]).some(p=>{const r=store.evals[key(c,p,n)];return r&&r.f&&Object.values(r.f).some(Boolean)}))return n}return null}
+/* une séance préparée par l'assistant, sur un point précis */
+let SPROMPT=null;function prepSeance(txt){SPROMPT=txt;go("view-seance")}
+function conseils(){const c=cat,n=lastPer(),L=players(c)||[];const G=catFam(c,n),GR=gridFam(c,n),S=pmS(),TI=testInfo();const th=themeOf(c,perNow(today()).n);const out=[];
+  if(G.N>=3){const ix=G.fam.map((v,k)=>[k,v,GR.fam[k]]).filter(x=>x[1]!=null);
+    const low=ix.slice().sort((a,b)=>(a[1]-(GR.cats.length>1&&a[2]!=null?a[2]:0))-(b[1]-(GR.cats.length>1&&b[2]!=null?b[2]:0))||a[1]-b[1])[0];
+    if(low){const d=G.D[low[0]];const cr=d.lines.map(l=>[l.short||l.name,mean(L.filter(p=>!gk(p)).map(p=>{const r=store.evals[key(c,p,n)];return r&&r.f?r.f[l.id]||null:null}))]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]).slice(0,2);
+      out.push({k:"prio",t:"Priorité du groupe",h:`${d.name} · ${fr1(low[1])} ★`,s:`${GR.cats.length>1&&low[2]!=null?`moyenne ${GR.lab} : ${fr1(low[2])} · `:""}à travailler d'abord : ${cr.map(x=>`${x[0]} (${fr1(x[1])})`).join(", ")}`,
+        q:`${c}, séance pour faire progresser le groupe en ${d.name.toLowerCase()} : ${cr.map(x=>x[0].toLowerCase()).join(" et ")}${th?`, en lien avec le thème de la période (${th.toLowerCase()})`:""}`})}
+    const top=ix.slice().sort((a,b)=>b[1]-a[1])[0];if(top&&(!low||top[0]!==low[0]))out.push({k:"fort",t:"Point d'appui",h:`${G.D[top[0]].name} · ${fr1(top[1])} ★`,s:`Le groupe s'appuie dessus : ${GR.cats.length>1&&top[2]!=null?`moyenne ${GR.lab} ${fr1(top[2])}`:"son meilleur thème"}`})}
+  if(TI.P0!=null){const sc=TI.T.map(t=>({t,vs:L.map(p=>[p,TI.val(p,t)]).filter(x=>x[1]!=null)})).filter(x=>x.vs.length>=6);
+    if(sc.length){const x=sc[0];const s=x.vs.slice().sort((a,b)=>x.t.lower?a[1]-b[1]:b[1]-a[1]);const k=Math.ceil(s.length/3);const Gs=[s.slice(0,k),s.slice(k,2*k),s.slice(2*k)].filter(g=>g.length);
+      out.push({k:"niv",t:"Travailler par niveaux",h:`${tname(x.t)} : ${Gs.length} groupes`,s:Gs.map((g,i)=>`G${i+1} : ${g.map(y=>pre(y[0])).join(", ")}`).join(" · "),q:`${c}, séance avec des ateliers par niveaux (${Gs.length} groupes) sur ${tname(x.t).toLowerCase()}`})}}
+  /* enfants à accompagner */
+  const acc=[];const F=L.filter(p=>!gk(p));
+  F.forEach(p=>{const why=[];const d=fjDom(p,n);const below=d.filter((v,k)=>v!=null&&G.fam[k]!=null&&v<G.fam[k]-.3).length;if(below>=3)why.push("en dessous du groupe sur "+below+" thèmes");
+    if(n>1){const a=fjAvg(p,n),b=fjAvg(p,n-1);if(a!=null&&b!=null&&a<b-.4)why.push("étoiles en baisse ("+fr1(b)+" → "+fr1(a)+")")}
+    const r=S.rows.find(x=>x.p===p);if(r&&r.flagP)why.push("assiduité "+Math.round(r.pct*100)+" %");if(why.length)acc.push([p,why])});
+  if(acc.length)out.push({k:"acc",t:"Enfants à accompagner",h:acc.slice(0,4).map(x=>pre(x[0])).join(", ")+(acc.length>4?"…":""),s:acc.slice(0,4).map(x=>`${pre(x[0])} : ${x[1].join(", ")}`).join(" · ")});
+  const best=F.map(p=>[p,fjAvg(p,n)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(best.length>=3&&G.avg!=null&&best[2][1]>G.avg+.3)out.push({k:"top",t:"Les plus avancés",h:best.map(x=>pre(x[0])).join(", "),s:"À mettre en difficulté : contraintes en plus, rôle de capitaine d'atelier"});
+  return {n,out,G,GR}}
+const CI={prio:"w",fort:"ok",niv:"b",acc:"w",top:"ok"};
+function conseilsHtml(max){const C=conseils();if(!C.out.length)return "";const L=C.out.slice(0,max||9);
+  return `<div class="card"><div class="eb" style="margin-top:0">Pour faire progresser le groupe · P${C.n}</div>${L.map((o,i)=>`<div class="gi"><span class="gt ${CI[o.k]}">${o.t}</span><div><b>${esc3(o.h)}</b><small>${esc3(o.s)}</small>${o.q?`<button class="j3prep" data-prep="${i}">🎤 Préparer une séance là-dessus</button>`:""}</div></div>`).join("")}</div>`}
+function bindPrep(v){const C=conseils();v.querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>prepSeance(C.out[+b.dataset.prep].q))}
 
 const RENDER={"view-noter":vNoter,"view-evaluer":vEvaluer,"view-joueurs":vJoueurs,"view-appel":vAppel,"view-home":vHome,"view-seance":vSeance,"view-plus":vPlus,"view-club":vClub,"view-groupes":vGroupes,"view-valider":vValider,"view-pol":vPol};
 function n3render(id){try{(RENDER[id]||(()=>{}))()}catch(e){console.error("n3",e)}}
