@@ -639,6 +639,40 @@ body.n3dark .n3v .n3hero h2{font-family:"Barlow Condensed","Arial Narrow",Arial,
 body.n3dark .n3v .n3bar{background:#1D3A5E}
 #n3band.ed{background:#F2C200!important;color:#0E2440!important;font-weight:700}#n3band.ed a{color:#0E2440!important;font-weight:900}
 body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
+/* ===== Joueurs, fiche, bilan, appel (maquette) ===== */
+.n3dk .j3seg{display:flex;gap:4px;background:#17304F;border-radius:14px;padding:4px;margin:10px 0 12px}
+.n3dk .j3seg button{flex:1;border:0;background:transparent;color:#AFC0D6;font:inherit;font-weight:800;font-size:14px;padding:10px 6px;border-radius:10px;cursor:pointer}
+.n3dk .j3seg button.on{background:#F2C200;color:#0E2440}
+.n3dk .j3list{padding:4px 14px}
+.n3dk .j3pr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #2A4A70}.n3dk .j3pr:first-child{border-top:0}
+.n3dk .j3pr b{display:block;font-size:16px}.n3dk .j3pr small{color:#AFC0D6;font-size:12.5px}
+.n3dk .j3av{width:40px;height:40px;border-radius:50%;background:#1D3A5E;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+.n3dk .j3av.gk{background:#2E5E4E}.n3dk .j3av.big{width:58px;height:58px;font-size:19px}
+.n3dk .j3dots{margin-left:auto;display:flex;gap:5px}.n3dk .j3dots i{width:10px;height:10px;border-radius:50%;background:#2A4A70}.n3dk .j3dots i.g{background:#4CAF7D}.n3dk .j3dots i.j{background:#F2C200}
+.n3dk .j3fh{display:flex;align-items:center;gap:8px;margin:8px 0 10px}.n3dk .j3fh>span:first-of-type{flex:1}
+.n3dk .j3back,.n3dk .j3nb{border:0;background:#17304F;color:#fff;font:inherit;font-weight:800;border-radius:12px;padding:10px 14px;cursor:pointer}
+.n3dk .j3cnt{color:#AFC0D6;font-weight:700;min-width:44px;text-align:center}
+.n3dk .j3id{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.n3dk .j3l{margin:6px 0 4px;padding-left:18px;line-height:1.45}.n3dk .j3l li{margin:4px 0}.n3dk .j3l small{display:block;color:#AFC0D6;font-size:12px}
+.n3dk .j3cr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.n3dk .j3cr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n3dk .j3tr{position:relative;height:9px;background:#0E2440;border-radius:5px}.n3dk .j3tr i{position:absolute;left:0;top:0;bottom:0;background:#F2C200;border-radius:5px}
+.n3dk .j3tr em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:1px}
+.n3dk .j3cr b{min-width:46px;text-align:right}.n3dk .j3cr b small{display:block;font-weight:600;color:#AFC0D6;font-size:11px}
+.n3dk .j3d{margin-top:10px;border-top:1px solid #2A4A70;padding-top:8px}.n3dk .j3d summary{cursor:pointer;font-weight:800;color:#F2C200;padding:6px 0}
+.n3dk .j3tbl{overflow-x:auto;margin:6px -14px 0;padding:0 14px}.n3dk .j3tbl table{border-collapse:collapse;width:100%;font-size:13px}
+.n3dk .j3tbl th{color:#AFC0D6;font-size:11px;text-transform:uppercase;text-align:left;padding:6px;white-space:nowrap}.n3dk .j3tbl td{border-top:1px solid #2A4A70;padding:8px 6px;white-space:nowrap}
+.n3dk .j3tbl td.n{font-weight:700;color:#fff}.n3dk .j3tbl td.g{color:#8FE0B5;font-weight:800}.n3dk .j3tbl td.o{color:#FFC48E;font-weight:800}.n3dk .j3tbl td.mu{color:#8FA3BD}.n3dk .j3tbl tr.avg td{color:#F2C200;font-weight:800}
+.n3dk .j3per{display:flex;gap:6px;margin:0 0 10px}.n3dk .j3per button{flex:1;border:1.5px solid #2A4A70;background:#17304F;color:#DCE5F1;border-radius:10px;padding:8px 0;font:inherit;font-weight:800;cursor:pointer}
+.n3dk .j3per button.on{background:#F2C200;border-color:#F2C200;color:#0E2440}.n3dk .j3per button:disabled{opacity:.35;cursor:default}
+.n3dk .j3row2{display:flex;gap:8px;margin-top:8px}.n3dk .btn.dkc{background:#17304F;color:#fff}
+.n3dk .btn.yb{margin-top:12px}
+.n3dk .j3call{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.n3dk .j3call button{border:0;background:#17304F;color:#fff;border-radius:14px;min-height:62px;padding:8px 6px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.n3dk .j3call button small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.n3dk .j3call button.nex{background:#5A2A33;color:#FFB4B4}.n3dk .j3call button.exc{background:#4A3B1F;color:#FFD48E}.n3dk .j3call button.bl{background:#1F3F5A;color:#9FD4FF}
+.n3dk .j3sum{text-align:center;font-weight:800;color:#DCE5F1;margin:4px 0 0}
+@media (min-width:900px){.n3dk .j3call{grid-template-columns:repeat(5,1fr)}#view-joueurs .n3dk,#view-appel .n3dk{max-width:900px;margin:0 auto}}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4410,7 +4444,7 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
 /* ===== Progression v3 : nouvelle navigation mobile + ordinateur (test Benjamin + Kylian, 28/11/2026) ===== */
 (function(){
 const N3_ALLOW=["ben","benjamin","kyllian","kylian"];
-const N3V=["view-home","view-seance","view-plus","view-club","view-groupes","view-valider","view-pol"];
+const N3V=["view-home","view-seance","view-plus","view-joueurs","view-appel","view-club","view-groupes","view-valider","view-pol"];
 const EVAL=[["view-eval","★ Étoiles"],["view-defis","⏱ Tests"],["view-match","⚽ Matchs"],["view-pres","✅ Présences"]];
 const PTH={u7:["Motricité et découverte du ballon","Garder son ballon face à un adversaire","Viser et marquer","Jouer avec un partenaire","Défendre son but et jouer"],
  u89:["Conduite et dribble, agrandir l'espace","Trouver son partenaire","Le duel : attaquer et défendre en 1 contre 1","Construire depuis son but, défendre l'axe","Finir l'action : 2 contre 1"],
@@ -4446,8 +4480,8 @@ function pend(){try{return pendingVal()}catch(e){return []}}
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',seance:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',joueurs:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>',evaluer:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',plus:'<path d="M4 7h16M4 12h16M4 17h16"/>',club:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',groupes:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',valider:'<path d="M4 12l5 5L20 6"/>',educ:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',pol:'<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 function navItems(){if(isRtj()&&MODE==="club")return [["club","Club","view-club"],["groupes","Groupes","view-groupes"],["valider","À valider","view-valider"],["educ","Éducateurs","view-educ"],["pol","Politique","view-pol"]];
-  return [["home","Aujourd'hui","view-home"],["seance","Séance","view-seance"],["joueurs","Joueurs","view-fiche"],["evaluer","Évaluer","view-eval"],["plus","Plus","view-plus"]]}
-function navOf(id){if(["view-fiche","view-bilan"].includes(id))return "joueurs";if(EVAL.some(e=>e[0]===id))return "evaluer";if(["view-carnet","view-ent"].includes(id))return "plus";
+  return [["home","Aujourd'hui","view-home"],["seance","Séance","view-seance"],["joueurs","Joueurs","view-joueurs"],["evaluer","Évaluer","view-eval"],["plus","Plus","view-plus"]]}
+function navOf(id){if(["view-joueurs","view-fiche","view-bilan"].includes(id))return "joueurs";if(id==="view-appel")return "home";if(EVAL.some(e=>e[0]===id))return "evaluer";if(["view-carnet","view-ent"].includes(id))return "plus";
   const m={"view-home":"home","view-seance":"seance","view-plus":"plus","view-club":"club","view-groupes":"groupes","view-valider":"valider","view-educ":isRtj()&&MODE==="club"?"educ":"plus","view-pol":"pol"};return m[id]||"home"}
 function build(){if(document.getElementById("n3top"))return;document.body.classList.add("n3");
   const top=document.createElement("div");top.id="n3top";document.body.insertBefore(top,document.body.firstChild);
@@ -4455,7 +4489,7 @@ function build(){if(document.getElementById("n3top"))return;document.body.classL
   const nav=document.createElement("nav");nav.id="n3nav";band.after(nav);
   const main=document.querySelector("main.wrap");N3V.forEach(id=>{if(!document.getElementById(id)){const s=document.createElement("section");s.className="view n3v";s.id=id;s.setAttribute("role","tabpanel");main.appendChild(s)}});
   const seg=document.createElement("div");seg.id="n3seg";main.insertBefore(seg,main.firstChild);
-  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;go(b.dataset.v)});
+  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;if(b.dataset.v==="view-joueurs")JV="list";go(b.dataset.v)});
   top.addEventListener("click",e=>{if(e.target.closest(".n3cat"))catSheet();if(e.target.closest("[data-club]")){setMode("club");go("view-club")}});
   seg.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)});
   document.addEventListener("click",e=>{const g=e.target.closest(".n3v [data-go]");if(g){const c=g.dataset.cat;if(c){cat=c;set("cat",c);if(isRtj())setMode("groupe")}if(g.dataset.bctx&&typeof setB==="function")setB(g.dataset.bctx);go(g.dataset.go)}});
@@ -4479,9 +4513,9 @@ function vHome(){pull([cat]);const c=cat,t=today(),P=perNow(t),th=themeOf(c,P.n)
   let next=null;for(let k=1;k<=21;k++){const d=addD(t,k);if(sched(c,d)){next=d;break}}
   const thL=`Période ${P.n}${th?" · "+esc3(th):""}`;let hero="",h1="",eb="";
   if(match){const m=cal[0];eb="Aujourd'hui · jour de match";h1=m?"Match aujourd'hui":"Jour de match ?";
-    hero=`<div class="n3hero">${m?`<div class="n3eb" style="margin:0;color:#5A4600">${esc3(String(m.date).slice(11,16).replace(":","h"))} · ${esc3(m.dom)} – ${esc3(m.ext)}</div>`:""}<h2>${m?"Jour de match":"Match aujourd'hui ?"}</h2><p>Remplis la fiche match : composition, minutes, notes.</p><button class="n3btn" data-go="view-match">⚽ Fiche match</button>${sc?`<button class="n3btn gh" data-go="view-pres">Pas de match : présences</button>`:""}</div>`}
+    hero=`<div class="n3hero">${m?`<div class="n3eb" style="margin:0;color:#5A4600">${esc3(String(m.date).slice(11,16).replace(":","h"))} · ${esc3(m.dom)} – ${esc3(m.ext)}</div>`:""}<h2>${m?"Jour de match":"Match aujourd'hui ?"}</h2><p>Remplis la fiche match : composition, minutes, notes.</p><button class="n3btn" data-go="view-match">⚽ Fiche match</button>${sc?`<button class="n3btn gh" data-go="view-appel">Pas de match : présences</button>`:""}</div>`}
   else if(sc){eb="Aujourd'hui · jour de séance";h1="Séance aujourd'hui";const done=presDone(c,t);
-    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${thL}</div><h2>Ta séance du jour</h2><button class="n3btn" data-go="view-seance">🎤 Séance avec l'assistant</button><button class="n3btn ${done?"gh":"y"}" data-go="view-pres">${done?"✓ Présences notées":"✅ Noter les présences"}</button></div>`}
+    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${thL}</div><h2>Ta séance du jour</h2><button class="n3btn" data-go="view-seance">🎤 Séance avec l'assistant</button><button class="n3btn ${done?"gh":"y"}" data-go="view-appel">${done?"✓ Présences notées":"✅ Noter les présences"}</button></div>`}
   else if(next){const tm=next===addD(t,1);eb="Aujourd'hui · pas de séance";h1=tm?"Séance demain":"Prochaine séance";
     hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${tm?"":dLong(next).replace(/\.$/,"")+" · "}${thL}</div><h2>${tm?"Séance demain":"Prochaine séance"}</h2><button class="n3btn" data-go="view-seance">🎤 Préparer avec l'assistant</button></div>`}
   else{eb="Aujourd'hui";h1="Pas de séance prévue";hero=`<div class="n3hero soft"><h2>Vacances ou calendrier à venir</h2></div>`}
@@ -4526,7 +4560,110 @@ function vValider(){const pv=pend();const g={};pv.forEach(x=>{const k=x.c+"|"+x.
 function vPol(){const P=perNow();document.getElementById("view-pol").innerHTML=dk(`<div class="h">Politique sportive</div><p class="sub">Période ${P.n} en cours, jusqu'au ${dLong(P.to).replace(/\.$/,"")}. Le thème en jaune guide l'accueil et l'assistant des éducateurs.</p>
   <div class="pgrid">${Object.entries(PTH).map(([g,L])=>`<div class="card"><div class="rg"><b>${PGL[g]}</b></div><div class="pnow">${esc3(L[P.n-1]||"")}</div>${L.map((x,i)=>i+1===P.n?"":`<div class="gi"><span class="gt ${i+1<P.n?"ok":"b"}">P${i+1}</span><div>${esc3(x)}</div></div>`).join("")}</div>`).join("")}</div>
   `)}
-const RENDER={"view-home":vHome,"view-seance":vSeance,"view-plus":vPlus,"view-club":vClub,"view-groupes":vGroupes,"view-valider":vValider,"view-pol":vPol};
+/* ---------- Joueurs, fiche, bilan du groupe et appel : comme la maquette (28/11 soir) ---------- */
+const fr1=x=>x==null||isNaN(x)?"—":String(Math.round(x*10)/10).replace(".",",");
+const fr2=x=>x==null||isNaN(x)?"—":String(Math.round(x*100)/100).replace(".",",");
+const mean=a=>{a=a.filter(v=>v!=null&&!isNaN(v));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const pre=p=>{try{return prenom(p)}catch(e){return String(p).split(" ")[0]}};
+const shn=p=>{try{const pr=prenom(p),nom=String(p).replace(pr,"").trim();return pr+(nom?" "+nom[0].toUpperCase()+".":"")}catch(e){return p}};
+const ini3=p=>{try{return initials(p)}catch(e){return String(p).slice(0,2).toUpperCase()}};
+const tname=t=>{try{return short(t)}catch(e){return t.name||t.id}};
+const gk=p=>{try{return isGK(cat,p)}catch(e){return false}};
+let JV="list",JP=null,JF="etoiles",JB="etoiles",JBP=null;
+function lastPer(){for(let n=5;n>=1;n--){if((players(cat)||[]).some(p=>fjAvg(p,n)!=null))return n}return 1}
+function pmS(){try{return pmStats(cat)}catch(e){return {rows:[],F:[]}}}
+function pctOf(S,p){const r=S.rows.find(x=>x.p===p);return r&&r.pct!=null?Math.round(r.pct*100):null}
+function testInfo(){const L=players(cat)||[];let T=[];try{T=TESTS()}catch(e){}const Ps=TEST_PERIODS.filter(k=>T.some(t=>L.some(x=>tVal(x,k,t.id)!=null)));const P0=Ps.length?Ps[Ps.length-1]:null;
+  if(P0!=null)T=T.filter(t=>L.some(x=>tVal(x,P0,t.id)!=null));return {T,P0,L,val:(p,t)=>P0==null?null:tVal(p,P0,t.id)}}
+const MTP={};function mtLoad(){const k=cat;if(MTP[k]||typeof mtPull!=="function")return;MTP[k]=1;Promise.all((typeof mtBand==="function"?mtBand(k):[k]).map(c=>Promise.resolve(mtPull(c)).catch(()=>{}))).then(()=>n3safe())}
+const bars=(rows,ref)=>rows.map(([lab,v,g,max])=>`<div class="j3cr"><span>${esc3(lab)}</span><div class="j3tr"><i style="width:${Math.max(0,Math.min(100,(v||0)/(max||4)*100))}%"></i>${g!=null?`<em style="left:calc(${Math.min(100,g/(max||4)*100)}% - 1px)"></em>`:""}</div><b>${fr1(v)}${g!=null?`<small>gr. ${fr1(g)}</small>`:""}</b></div>`).join("");
+const seg=(items,on,attr)=>`<div class="j3seg">${items.map(([k,l])=>`<button data-${attr}="${k}" class="${k===on?"on":""}">${l}</button>`).join("")}</div>`;
+function vJoueurs(){mtLoad();pull([cat]);const v=document.getElementById("view-joueurs");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
+  if(JV==="fiche"&&JP&&L.includes(JP))return vFiche(v,L);
+  const n=lastPer(),S=pmS(),TI=testInfo();
+  const head=`<div class="h">${esc3(cat)} · ${L.length} joueurs</div>${seg([["list","Joueurs"],["bilan","Bilan du groupe"]],JV==="bilan"?"bilan":"list","jv")}`;
+  if(JV==="bilan"){v.innerHTML=dk(head+bilanHtml(L,S,TI));bindJ(v,L);return}
+  v.innerHTML=dk(head+`<div class="card j3list">${L.map(p=>{const a=fjAvg(p,n),pc=pctOf(S,p),r=S.rows.find(x=>x.p===p)||{};const nt=TI.P0==null?0:TI.T.filter(t=>TI.val(p,t)!=null).length;
+     const d=[a!=null?"g":"",TI.P0==null?"":nt===TI.T.length?"g":nt?"j":"",r.n?"g":""];
+     return `<div class="j3pr tap" data-jp="${esc3(p)}"><div class="j3av${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><b>${esc3(shn(p))}</b><small>${a!=null?fr1(a)+" ★":"pas noté"} · ${pc!=null?pc+" % présent":"présences —"} · ${r.n||0} match${(r.n||0)>1?"s":""}</small></div><div class="j3dots" title="étoiles · tests · matchs">${d.map(c=>`<i class="${c}"></i>`).join("")}</div></div>`}).join("")}</div>
+   <p class="cap">Les trois points : étoiles P${n} · tests · matchs. Vert : fait, jaune : en partie.</p>`);
+  bindJ(v,L)}
+function bindJ(v,L){v.querySelectorAll("[data-jv]").forEach(b=>b.onclick=()=>{JV=b.dataset.jv;vJoueurs();scrollTo(0,0)});
+  v.querySelectorAll("[data-jp]").forEach(b=>b.onclick=()=>{JP=b.dataset.jp;JV="fiche";JF="etoiles";vJoueurs();scrollTo(0,0)});
+  v.querySelectorAll("[data-jb]").forEach(b=>b.onclick=()=>{JB=b.dataset.jb;vJoueurs()});
+  v.querySelectorAll("[data-jbp]").forEach(b=>b.onclick=()=>{JBP=+b.dataset.jbp;vJoueurs()})}
+/* --- fiche joueur plein écran --- */
+function vFiche(v,L){const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),TS=fjTests(p),MT_=fjMatchs(p),RG=fjRegards(p,AP,TS,MT_),S=pmS();const r=evR(cat,p,n)||{};
+  const pc=pctOf(S,p),gpc=mean(S.rows.map(x=>x.pct)),rk=mean(TS.items.filter(x=>x.rank!=null).map(x=>x.rank));const miss=TS.items.filter(x=>x.v==null).length;const nm=(S.rows.find(x=>x.p===p)||{}).n||0;
+  const li=o=>`<li>${esc3(o.t)}${o.ev?`<small>${esc3(o.ev)}</small>`:""}</li>`;
+  let body="";
+  if(JF==="etoiles")body=AP.avg!=null?`<div class="card"><div class="eb">Période ${n} · par thème</div><p class="cap">Barre : ses étoiles · trait blanc et « gr. » : moyenne du groupe</p>${bars(AP.D.map((d,k)=>[d.name,AP.val[k],AP.med[k]]))}<details class="j3d"><summary>Voir tous les critères</summary>${bars(AP.D.flatMap(d=>d.lines.map(l=>[l.short||l.name,l.v,l.g])))}</details></div>`:`<div class="card"><p class="sub">Pas encore noté en période ${n}.</p></div>`;
+  if(JF==="tests")body=TS.P0==null?`<div class="card"><p class="sub">Pas encore de tests techniques.</p></div>`:`<div class="card"><div class="eb">Tests de ${TP_NAME[TS.P0]||"la période"}</div><p class="cap">Vert : mieux que la moyenne du groupe · orange : en dessous</p><div class="j3tbl"><table><tr><th>Test</th><th>Résultat</th><th>Groupe</th><th>Rang</th></tr>${TS.items.map(x=>{const u=x.t.unit==="s"?" s":"";if(x.v==null)return `<tr><td class="n">${esc3(x.short)}</td><td class="mu" colspan="3">à rattraper</td></tr>`;const ok=x.t.lower?x.v<=x.mean:x.v>=x.mean;return `<tr><td class="n">${esc3(x.short)}</td><td class="${ok?"g":"o"}">${fr2(x.v)}${u}</td><td class="mu">${fr2(x.mean)}${u}</td><td>${x.rank}ᵉ/${x.N||"—"}</td></tr>`}).join("")}</table></div></div>`;
+  if(JF==="matchs")body=`<div class="card"><div class="eb">Matchs · moyenne ${fr1(MT_.avg)}/5 (groupe ${fr1(MT_.gavg)})</div>${MT_.rows.slice().reverse().map(q=>{const nt=q.x.note;return `<div class="gi"><span class="gt ${nt==null?"b":q.med!=null&&nt>=q.med?"ok":"w"}">${nt!=null?fr1(nt)+"/5":"—"}</span><div><b>${esc3(String(q.f.date||"").slice(0,10).split("-").reverse().slice(0,2).join("/"))} · ${esc3(q.f.adv||"")}</b><small>${q.x.m?q.x.m+" min de jeu · ":""}moyenne du groupe ${fr1(q.med)}/5${q.x.o?` · « ${esc3(q.x.o)} »`:""}</small></div></div>`}).join("")||`<p class="sub">Aucun match noté.</p>`}</div>`;
+  if(JF==="saison")body=`<div class="card"><div class="eb">Évolution des étoiles</div>${(typeof evoSvg==="function"&&evoSvg(p))||`<p class="sub">La courbe se remplit à chaque période notée.</p>`}</div>`;
+  v.innerHTML=dk(`<div class="j3fh"><button class="j3back" data-jv="list">‹ Joueurs</button><span></span><button class="j3nb" data-fj="-1">‹</button><span class="j3cnt">${i+1}/${L.length}</span><button class="j3nb" data-fj="1">›</button></div>
+   <div class="j3id"><div class="j3av big${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><div class="h" style="font-size:28px">${esc3(shn(p))}</div><p class="sub" style="margin:2px 0 0">${esc3(cat)}${gk(p)?" · gardien":""} · ${nm} match${nm>1?"s":""} · ${TS.P0==null?"pas de tests":miss?miss+" test"+(miss>1?"s":"")+" à rattraper":"tests complets"}</p></div></div>
+   <div class="kpi"><div><b>${fr1(AP.avg)}</b><small>étoiles P${n} (groupe ${fr1(AP.gavg)})</small></div><div><b>${rk!=null?Math.round(rk)+"ᵉ":"—"}</b><small>rang moyen aux tests</small></div><div><b>${pc!=null?pc+" %":"—"}</b><small>assiduité (groupe ${gpc!=null?Math.round(gpc*100)+" %":"—"})</small></div></div>
+   ${RG.FX.length||RG.WX.length||r.note?`<div class="card">${RG.FX.length?`<div class="eb" style="margin-top:0">Points forts</div><ul class="j3l">${RG.FX.map(li).join("")}</ul>`:""}${RG.WX.length?`<div class="eb">À travailler</div><ul class="j3l">${RG.WX.map(li).join("")}</ul>`:""}${r.note?`<div class="eb">Le mot de l'éducateur · P${n}</div><p class="sub" style="margin:4px 0 0;color:#DCE5F1">« ${esc3(r.note)} »</p>`:""}</div>`:""}
+   ${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["saison","Saison"]],JF,"jf")}${body}
+   <button class="btn yb" data-jnote>Noter ${esc3(pre(p))} ›</button>
+   <div class="j3row2">${typeof canProf==="function"&&canProf()?`<button class="btn dkc" data-jprof>✎ Profil</button>`:""}<button class="btn dkc" data-jpdf>📄 Fiche complète PDF</button></div>`);
+  bindJ(v,L);
+  v.querySelectorAll("[data-fj]").forEach(b=>b.onclick=()=>{const k=(i+(+b.dataset.fj)+L.length)%L.length;JP=L[k];vJoueurs()});
+  v.querySelectorAll("[data-jf]").forEach(b=>b.onclick=()=>{JF=b.dataset.jf;vJoueurs()});
+  const nb=v.querySelector("[data-jnote]");if(nb)nb.onclick=()=>{store.sel[cat]=p;try{save()}catch(e){}try{evMode="saisie";set("evMode",evMode)}catch(e){}go("view-eval")};
+  const pf=v.querySelector("[data-jprof]");if(pf)pf.onclick=()=>profSheet(p);
+  const pd=v.querySelector("[data-jpdf]");if(pd)pd.onclick=()=>{try{fjPDF([p])}catch(e){toast("PDF impossible : "+e.message)}}}
+/* --- bilan du groupe --- */
+function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;const F=L.filter(p=>!gk(p));const ref=F.find(p=>fjAvg(p,n)!=null)||F[0];
+  const D=ref?fjCrit(ref,n):[];const famG=D.map((d,k)=>mean(F.map(x=>fjDom(x,n)[k])));const crit=D.flatMap((d,k)=>d.lines.map((l,j)=>[l.short||l.name,mean(F.map(x=>{const c=fjCrit(x,n)[k];return c&&c.lines[j]?c.lines[j].v||null:null}))]));
+  const gAvg=mean(F.map(x=>fjAvg(x,n)));const full=TI.P0==null?0:L.filter(p=>TI.T.every(t=>TI.val(p,t)!=null)).length;const gp=mean(S.rows.map(x=>x.pct));
+  const per=`<div class="j3per">${[1,2,3,4,5].map(k=>`<button data-jbp="${k}" class="${k===n?"on":""}" ${k>nmax?"disabled":""}>P${k}</button>`).join("")}</div>`;
+  /* ce que montre le groupe */
+  const G=[];const fs=D.map((d,k)=>[d.name,famG[k]]).filter(x=>x[1]!=null);
+  if(fs.length){const top=fs.slice().sort((a,b)=>b[1]-a[1])[0],low=fs.slice().sort((a,b)=>a[1]-b[1])[0];const cs=crit.filter(x=>x[1]!=null);const lowC=cs.slice().sort((a,b)=>a[1]-b[1]).slice(0,2),topC=cs.slice().sort((a,b)=>b[1]-a[1])[0];
+    G.push(["ok","Point fort",`${top[0]} (${fr1(top[1])} ★)`,topC?`Critère le mieux noté : ${topC[0]} (${fr1(topC[1])})`:""]);
+    if(low[0]!==top[0])G.push(["w","Tout le groupe",`${low[0]} (${fr1(low[1])} ★)`,lowC.map(c=>`${c[0]} : ${fr1(c[1])}`).join(" · ")])}
+  let grp="";
+  if(TI.P0!=null){const sc=TI.T.map(t=>{const vs=L.map(p=>[p,TI.val(p,t)]).filter(x=>x[1]!=null);return {t,vs}}).filter(x=>x.vs.length>=6);
+    if(sc.length){const x=sc[0];const s=x.vs.slice().sort((a,b)=>x.t.lower?a[1]-b[1]:b[1]-a[1]);const k=Math.ceil(s.length/3);const Gs=[s.slice(0,k),s.slice(k,2*k),s.slice(2*k)].filter(g=>g.length);const u=x.t.unit==="s"?" s":"";
+      G.push(["b","Par niveaux",tname(x.t),`De ${fr2(s[s.length-1][1])} à ${fr2(s[0][1])}${u} : ${Gs.length} groupes conseillés`]);
+      grp=`<details class="j3d"><summary>Voir les groupes de travail (${esc3(tname(x.t))})</summary>${Gs.map((g,i)=>`<div class="gi"><span class="gt b">Groupe ${i+1}</span><div><b>${fr2(g[0][1])} à ${fr2(g[g.length-1][1])}${u}</b><small>${g.map(y=>esc3(shn(y[0]))).join(" · ")}</small></div></div>`).join("")}</details>`}
+    const by={};TI.T.forEach(t=>{const m=String(t.id).match(/^(.*?)([dg])$/);if(m)(by[m[1]]=by[m[1]]||{})[m[2]]=t});
+    let best=null;Object.values(by).forEach(o=>{if(!o.d||!o.g)return;const md=mean(L.map(p=>TI.val(p,o.d))),mg=mean(L.map(p=>TI.val(p,o.g)));if(md==null||mg==null)return;const gap=o.d.lower?(mg-md)/md:(md-mg)/Math.max(md,.01);if(gap>0.15&&(!best||gap>best.gap))best={o,md,mg,gap}});
+    if(best){const u=best.o.d.unit==="s"?" s":"";G.push(["w","Pied gauche",`${tname(best.o.g)} : ${fr2(best.mg)}${u} à gauche, ${fr2(best.md)}${u} à droite`,"Le pied gauche est nettement en retrait"])}}
+  const look=G.length?`<div class="card"><div class="eb" style="margin-top:0">Ce que montre le groupe · P${n}</div>${G.map(g=>`<div class="gi"><span class="gt ${g[0]}">${g[1]}</span><div><b>${esc3(g[2])}</b>${g[3]?`<small>${esc3(g[3])}</small>`:""}</div></div>`).join("")}${grp}</div>`:"";
+  let body="";const cls=(x,g,hi)=>x==null||g==null?"":(hi?x>=g:x<=g)?"g":"o";
+  if(JB==="etoiles")body=D.length&&gAvg!=null?`<div class="card"><div class="eb" style="margin-top:0">Moyenne du groupe par thème · P${n}</div><p class="cap">Sur 4 étoiles${L.length>F.length?" · gardiens à part":""}</p>${bars(D.map((d,k)=>[d.name,famG[k],null]))}
+     <details class="j3d"><summary>Voir tous les critères</summary>${bars(crit.map(c=>[c[0],c[1],null]))}</details>
+     <details class="j3d"><summary>Voir le tableau des joueurs</summary><div class="j3tbl"><table><tr><th>Joueur</th>${D.map(d=>`<th>${esc3(d.name.split(" ")[0])}</th>`).join("")}<th>Moy.</th></tr><tr class="avg"><td>Moyenne du groupe</td>${famG.map(x=>`<td>${fr1(x)}</td>`).join("")}<td>${fr1(gAvg)}</td></tr>${F.map(p=>{const f=fjDom(p,n),m=fjAvg(p,n);return `<tr><td class="n">${esc3(shn(p))}</td>${f.map((x,k)=>`<td class="${cls(x,famG[k],true)}">${fr1(x)}</td>`).join("")}<td class="${cls(m,gAvg,true)}">${fr1(m)}</td></tr>`}).join("")}</table></div></details></div>`:`<div class="card"><p class="sub">Pas encore d'étoiles en période ${n}.</p></div>`;
+  if(JB==="tests")body=TI.P0==null?`<div class="card"><p class="sub">Pas encore de tests techniques.</p></div>`:`<div class="card"><div class="eb" style="margin-top:0">Tests de ${TP_NAME[TI.P0]||"la période"}</div><div class="j3tbl"><table><tr><th>Test</th><th>Moyenne</th><th>Meilleur</th><th>Passés</th></tr>${TI.T.map(t=>{const vs=L.map(p=>TI.val(p,t)).filter(x=>x!=null);if(!vs.length)return `<tr><td class="n">${esc3(tname(t))}</td><td class="mu" colspan="3">pas encore passé</td></tr>`;const u=t.unit==="s"?" s":"";return `<tr><td class="n">${esc3(tname(t))}</td><td>${fr2(mean(vs))}${u}</td><td class="g">${fr2(t.lower?Math.min(...vs):Math.max(...vs))}${u}</td><td class="${vs.length<L.length?"o":""}">${vs.length}/${L.length}</td></tr>`}).join("")}</table></div>
+     <details class="j3d"><summary>Voir tous les résultats</summary><p class="cap">Vert : 3 premiers · orange : 3 derniers</p><div class="j3tbl"><table><tr><th>Joueur</th>${TI.T.map(t=>`<th>${esc3(tname(t))}</th>`).join("")}</tr>${L.map(p=>`<tr><td class="n">${esc3(shn(p))}</td>${TI.T.map(t=>{const x=TI.val(p,t);if(x==null)return `<td class="mu">—</td>`;const vs=L.map(q=>TI.val(q,t)).filter(y=>y!=null);const r=1+vs.filter(y=>t.lower?y<x:y>x).length;return `<td class="${r<=3?"g":r>vs.length-3?"o":""}">${fr2(x)}</td>`}).join("")}</tr>`).join("")}</table></div></details></div>`;
+  if(JB==="matchs"){const gm=mean(S.rows.map(x=>x.navg));const M=(S.F||[]).filter(x=>x.t===cat||x.t===S.mx).map(x=>x.f).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    body=M.length?`<div class="card"><div class="eb" style="margin-top:0">Notes de match · ${M.length} fiche${M.length>1?"s":""}</div><p class="cap">Note sur 5 · vert : au-dessus de la moyenne du groupe (${fr1(gm)}) · orange : en dessous</p><div class="j3tbl"><table><tr><th>Joueur</th><th>Matchs</th><th>Min.</th><th>Moy.</th></tr><tr class="avg"><td>Moyenne du groupe</td><td>${fr1(mean(S.rows.map(x=>x.n)))}</td><td>${Math.round(mean(S.rows.map(x=>x.min))||0)}</td><td>${fr1(gm)}</td></tr>${S.rows.map(x=>`<tr><td class="n">${esc3(shn(x.p))}</td><td>${x.n}</td><td>${x.min}</td><td class="${cls(x.navg,gm,true)}">${fr1(x.navg)}</td></tr>`).join("")}</table></div>
+     <details class="j3d"><summary>Voir les matchs</summary>${M.map(f=>{const J=(f.j||[]).filter(y=>y.note);return `<div class="gi"><span class="gt b">${esc3(String(f.date||"").slice(0,10).split("-").reverse().slice(0,2).join("/"))}</span><div><b>${esc3(f.adv||"")}</b><small>${(f.j||[]).length} joueurs · moyenne du groupe ${fr1(mean(J.map(y=>y.note)))}/5</small></div></div>`}).join("")}</details></div>`:`<div class="card"><p class="sub">Pas encore de fiche de match.</p></div>`}
+  if(JB==="pres"){const R=S.rows.filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
+    body=R.length?`<div class="card"><div class="eb" style="margin-top:0">Assiduité · entraînements</div><p class="cap">${S.ns||0} séances notées · blessures et jours de match non comptés · <b style="color:#F2C200">moyenne du groupe ${Math.round(gp*100)} %</b></p>${R.map(x=>`<div class="j3cr"><span>${esc3(shn(x.p))}</span><div class="j3tr"><i style="width:${Math.round(x.pct*100)}%;background:${x.pct<.6?"#E5605B":x.pct<.8?"#F2994A":"#4CAF7D"}"></i></div><b>${Math.round(x.pct*100)} %<small>${x.tp}/${x.ns}${x.bl?` · ${x.bl} bl.`:""}</small></b></div>`).join("")}</div>`:`<div class="card"><p class="sub">Pas encore de présences notées.</p></div>`}
+  return `${per}<div class="kpi"><div><b>${fr1(gAvg)}</b><small>étoiles P${n} · moyenne</small></div><div><b>${TI.P0==null?"—":full+"/"+L.length}</b><small>tests complets</small></div><div><b>${gp!=null?Math.round(gp*100)+" %":"—"}</b><small>assiduité</small></div></div>
+   ${look}${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}`}
+/* --- l'appel du jour --- */
+let AP3=null;
+function appelDate(){const t=today();if(sched(cat,t))return t;for(let k=1;k<=10;k++){const d=addD(t,-k);if(sched(cat,d)&&!satMatch(cat,d))return d}return t}
+function vAppel(){const v=document.getElementById("view-appel");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
+  if(!AP3||AP3.c!==cat){const d=appelDate();let A={};try{A=prAll(cat)||{}}catch(e){}AP3={c:cat,d,abs:Object.assign({},(A[d]&&A[d].abs)||{}),done:!!A[d]}}
+  const LAB={nex:"absent",exc:"excusé",bl:"blessé"},NX={undefined:"nex",nex:"exc",exc:"bl",bl:undefined};
+  const a=Object.values(AP3.abs);const na=a.filter(x=>x==="nex"||x==="exc").length,nb=a.filter(x=>x==="bl").length;
+  v.innerHTML=dk(`<div class="eb">${AP3.d===today()?"Séance d'aujourd'hui":"Séance du "+dLong(AP3.d).replace(/\.$/,"")} · ${esc3(cat)}</div><div class="h">Présences</div>
+   <p class="sub">Tout le monde est présent. Touche un enfant : absent, puis excusé, puis blessé.</p>
+   <div class="j3call">${L.map(p=>{const k=AP3.abs[p];return `<button data-ap="${esc3(p)}" class="${k||""}">${esc3(pre(p))}${k?`<small>${LAB[k]}</small>`:""}</button>`}).join("")}</div>
+   <div class="j3sum">${L.length-na-nb} présent${L.length-na-nb>1?"s":""}${na?` · ${na} absent${na>1?"s":""}`:""}${nb?` · ${nb} blessé${nb>1?"s":""}`:""}</div>
+   <button class="btn yb" data-apsave>${AP3.done?"Mettre à jour les présences":"Enregistrer les présences"}</button>
+   <button class="btn dkc" data-apother style="margin-top:8px">Une autre séance ›</button>`);
+  v.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const p=b.dataset.ap;const n=NX[AP3.abs[p]];if(n)AP3.abs[p]=n;else delete AP3.abs[p];vAppel()});
+  v.querySelector("[data-apsave]").onclick=()=>{const c=AP3.c,d=AP3.d,abs=Object.assign({},AP3.abs);presSave(c,d,abs).then(ok=>{toast(ok?"Présences enregistrées":"Présences gardées sur ce téléphone : l'envoi au club sera retenté");AP3=null;go("view-home")})};
+  v.querySelector("[data-apother]").onclick=()=>{AP3=null;go("view-pres")}}
+
+const RENDER={"view-joueurs":vJoueurs,"view-appel":vAppel,"view-home":vHome,"view-seance":vSeance,"view-plus":vPlus,"view-club":vClub,"view-groupes":vGroupes,"view-valider":vValider,"view-pol":vPol};
 function n3render(id){try{(RENDER[id]||(()=>{}))()}catch(e){console.error("n3",e)}}
 function n3safe(){try{const id=get("tab","view-home");if(N3V.includes(id)&&id!=="view-seance")n3render(id)}catch(e){}}
 /* ---------- branchement sur l'outil ---------- */
