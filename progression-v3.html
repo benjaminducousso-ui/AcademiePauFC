@@ -656,7 +656,7 @@ body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
 .n3dk .j3l{margin:6px 0 4px;padding-left:18px;line-height:1.45}.n3dk .j3l li{margin:4px 0}.n3dk .j3l small{display:block;color:#AFC0D6;font-size:12px}
 .n3dk .j3cr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
 .n3dk .j3cr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.n3dk .j3tr{position:relative;height:9px;background:#0E2440;border-radius:5px}.n3dk .j3tr i{position:absolute;left:0;top:0;bottom:0;background:#F2C200;border-radius:5px}
+.n3dk .j3tr{position:relative;height:9px;background:rgba(255,255,255,.09);border-radius:5px}.n3dk .j3tr i{position:absolute;left:0;top:0;bottom:0;background:#F2C200;border-radius:5px}
 .n3dk .j3tr em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;border-radius:1px}
 .n3dk .j3cr b{min-width:46px;text-align:right}.n3dk .j3cr b small{display:block;font-weight:600;color:#AFC0D6;font-size:11px}
 .n3dk .j3d{margin-top:10px;border-top:1px solid #2A4A70;padding-top:8px}.n3dk .j3d summary{cursor:pointer;font-weight:800;color:#F2C200;padding:6px 0}
@@ -673,6 +673,19 @@ body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
 .n3dk .j3call button.nex{background:#5A2A33;color:#FFB4B4}.n3dk .j3call button.exc{background:#4A3B1F;color:#FFD48E}.n3dk .j3call button.bl{background:#1F3F5A;color:#9FD4FF}
 .n3dk .j3sum{text-align:center;font-weight:800;color:#DCE5F1;margin:4px 0 0}
 @media (min-width:900px){.n3dk .j3call{grid-template-columns:repeat(5,1fr)}#view-joueurs .n3dk,#view-appel .n3dk{max-width:900px;margin:0 auto}}
+.n3dk .j3tbl tr.tap{cursor:pointer}.n3dk .j3tbl td.st{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.n3dk .j3tbl td.st.mu{color:#8FA3BD}.n3dk .j3tbl td.st.y{color:#F2C200}.n3dk .j3tbl td.st.b{color:#9FD4FF}.n3dk .j3tbl td.st.g{color:#8FE0B5}
+#view-evaluer .n3dk{max-width:900px;margin:0 auto}
+.n3dk .j3crit{padding:12px 0;border-top:1px solid #2A4A70}.n3dk .card .rg+.j3crit{margin-top:8px}
+.n3dk .j3q{font-size:15px;line-height:1.35;margin-bottom:8px}
+.n3dk .j3st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.n3dk .j3st button{border:0;border-radius:12px;background:#0E2440;color:#3B5A80;font-size:26px;line-height:1;padding:10px 0;cursor:pointer}
+.n3dk .j3st button.on{background:rgba(242,194,0,.16);color:#F2C200}
+.n3dk .j3st button.half{background:linear-gradient(90deg,rgba(242,194,0,.16) 50%,#0E2440 50%);color:#F2C200}
+.n3dk .j3st button:disabled{opacity:.5;cursor:default}
+.n3dk .j3lv{display:flex;justify-content:space-between;margin-top:6px;font-size:13px}.n3dk .j3lv b{color:#DCE5F1}.n3dk .j3crit:not(.on) .j3lv b{color:#8FA3BD;font-weight:600}.n3dk .j3lv small{color:#8FA3BD}
+.n3dk .j3ta{width:100%;box-sizing:border-box;background:#0E2440;color:#fff;border:1.5px solid #2A4A70;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:vertical}
+#view-noter .n3dk{max-width:760px;margin:0 auto}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4444,7 +4457,7 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
 /* ===== Progression v3 : nouvelle navigation mobile + ordinateur (test Benjamin + Kylian, 28/11/2026) ===== */
 (function(){
 const N3_ALLOW=["ben","benjamin","kyllian","kylian"];
-const N3V=["view-home","view-seance","view-plus","view-joueurs","view-appel","view-club","view-groupes","view-valider","view-pol"];
+const N3V=["view-home","view-seance","view-plus","view-joueurs","view-appel","view-evaluer","view-noter","view-club","view-groupes","view-valider","view-pol"];
 const EVAL=[["view-eval","★ Étoiles"],["view-defis","⏱ Tests"],["view-match","⚽ Matchs"],["view-pres","✅ Présences"]];
 const PTH={u7:["Motricité et découverte du ballon","Garder son ballon face à un adversaire","Viser et marquer","Jouer avec un partenaire","Défendre son but et jouer"],
  u89:["Conduite et dribble, agrandir l'espace","Trouver son partenaire","Le duel : attaquer et défendre en 1 contre 1","Construire depuis son but, défendre l'axe","Finir l'action : 2 contre 1"],
@@ -4480,8 +4493,8 @@ function pend(){try{return pendingVal()}catch(e){return []}}
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',seance:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',joueurs:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>',evaluer:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',plus:'<path d="M4 7h16M4 12h16M4 17h16"/>',club:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',groupes:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',valider:'<path d="M4 12l5 5L20 6"/>',educ:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',pol:'<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 function navItems(){if(isRtj()&&MODE==="club")return [["club","Club","view-club"],["groupes","Groupes","view-groupes"],["valider","À valider","view-valider"],["educ","Éducateurs","view-educ"],["pol","Politique","view-pol"]];
-  return [["home","Aujourd'hui","view-home"],["seance","Séance","view-seance"],["joueurs","Joueurs","view-joueurs"],["evaluer","Évaluer","view-eval"],["plus","Plus","view-plus"]]}
-function navOf(id){if(["view-joueurs","view-fiche","view-bilan"].includes(id))return "joueurs";if(id==="view-appel")return "home";if(EVAL.some(e=>e[0]===id))return "evaluer";if(["view-carnet","view-ent"].includes(id))return "plus";
+  return [["home","Aujourd'hui","view-home"],["seance","Séance","view-seance"],["joueurs","Joueurs","view-joueurs"],["evaluer","Évaluer","view-evaluer"],["plus","Plus","view-plus"]]}
+function navOf(id){if(["view-joueurs","view-fiche","view-bilan"].includes(id))return "joueurs";if(id==="view-appel")return "home";if(id==="view-evaluer"||id==="view-noter")return "evaluer";if(EVAL.some(e=>e[0]===id))return "evaluer";if(["view-carnet","view-ent"].includes(id))return "plus";
   const m={"view-home":"home","view-seance":"seance","view-plus":"plus","view-club":"club","view-groupes":"groupes","view-valider":"valider","view-educ":isRtj()&&MODE==="club"?"educ":"plus","view-pol":"pol"};return m[id]||"home"}
 function build(){if(document.getElementById("n3top"))return;document.body.classList.add("n3");
   const top=document.createElement("div");top.id="n3top";document.body.insertBefore(top,document.body.firstChild);
@@ -4503,7 +4516,7 @@ function chrome(){const id=get("tab","view-home");const club=isRtj()&&MODE==="cl
   document.getElementById("n3top").innerHTML=`<span class="n3brand">Pau FC · <b>Progression</b></span><button class="n3cat${club?" rtj":""}"><i>${club?"RTJ":esc3(cat)}</i>${club?"Le club":esc3(players(cat).length+" joueurs")} ▾</button><span class="n3who">${esc3(get("who",""))}${isRtj()?" · RTJ":""}</span>`;
   const pv=pend().length;
   document.getElementById("n3nav").innerHTML=navItems().map(([k,l,v])=>`<button data-n="${k}" data-v="${v}" class="${navOf(id)===k?"on":""}">${svg(k)}${l}${k==="valider"&&pv?`<span class="dot">${pv}</span>`:""}</button>`).join("");
-  const seg=document.getElementById("n3seg");seg.innerHTML=EVAL.some(e=>e[0]===id)?EVAL.filter(e=>document.getElementById(e[0])&&!(e[0]==="view-match"&&typeof MT_NOMATCH!=="undefined"&&MT_NOMATCH.includes(cat))).map(([v,l])=>`<button data-v="${v}" class="${v===id?"on":""}">${l}</button>`).join(""):"";seg.hidden=!seg.innerHTML;
+  const seg=document.getElementById("n3seg");seg.innerHTML=EVAL.some(e=>e[0]===id)?`<button data-v="view-evaluer">‹ Évaluer</button>`:"";seg.hidden=!seg.innerHTML;
   const bd=document.getElementById("n3band");if(bd){const g=isRtj()&&!club;bd.classList.toggle("ed",g);bd.innerHTML=g?`Tu vois l'appli comme l'éducateur ${esc3(cat)} · <a href="#" data-club>revenir à la vue club</a>`:`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`}
   const ok=(get("who","")||"").trim().toLowerCase();if(ok&&!N3_ALLOW.includes(ok)){location.replace("progression-rtj-v2.html"+location.search)}}
 /* ---------- écrans ---------- */
@@ -4611,7 +4624,7 @@ function vFiche(v,L){const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),T
   bindJ(v,L);
   v.querySelectorAll("[data-fj]").forEach(b=>b.onclick=()=>{const k=(i+(+b.dataset.fj)+L.length)%L.length;JP=L[k];vJoueurs()});
   v.querySelectorAll("[data-jf]").forEach(b=>b.onclick=()=>{JF=b.dataset.jf;vJoueurs()});
-  const nb=v.querySelector("[data-jnote]");if(nb)nb.onclick=()=>{store.sel[cat]=p;try{save()}catch(e){}try{evMode="saisie";set("evMode",evMode)}catch(e){}go("view-eval")};
+  const nb=v.querySelector("[data-jnote]");if(nb)nb.onclick=()=>openNoter(p);
   const pf=v.querySelector("[data-jprof]");if(pf)pf.onclick=()=>profSheet(p);
   const pd=v.querySelector("[data-jpdf]");if(pd)pd.onclick=()=>{try{fjPDF([p])}catch(e){toast("PDF impossible : "+e.message)}}}
 /* --- bilan du groupe --- */
@@ -4663,7 +4676,78 @@ function vAppel(){const v=document.getElementById("view-appel");const L=(players
   v.querySelector("[data-apsave]").onclick=()=>{const c=AP3.c,d=AP3.d,abs=Object.assign({},AP3.abs);presSave(c,d,abs).then(ok=>{toast(ok?"Présences enregistrées":"Présences gardées sur ce téléphone : l'envoi au club sera retenté");AP3=null;go("view-home")})};
   v.querySelector("[data-apother]").onclick=()=>{AP3=null;go("view-pres")}}
 
-const RENDER={"view-joueurs":vJoueurs,"view-appel":vAppel,"view-home":vHome,"view-seance":vSeance,"view-plus":vPlus,"view-club":vClub,"view-groupes":vGroupes,"view-valider":vValider,"view-pol":vPol};
+/* ---------- Évaluer : comme la maquette ---------- */
+let EV3="etoiles",n3EvN=null;
+function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-evaluer");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));const t=today();
+  const noT=typeof V2_NO_TESTS!=="undefined"&&V2_NO_TESTS.includes(cat),noM=typeof MT_NOMATCH!=="undefined"&&MT_NOMATCH.includes(cat);
+  const segs=[["etoiles","Étoiles"],noT?null:["tests","Tests"],noM?null:["matchs","Matchs"],["pres","Présences"]].filter(Boolean);if(!segs.some(s=>s[0]===EV3))EV3="etoiles";
+  let body="";
+  if(EV3==="etoiles"){const P=perNow(t);let dp=null;try{dp=defPer();if(dp&&typeof dp==="object")dp=dp.n}catch(e){}dp=+dp||null;const open=dp===P.n;const n=open?P.n:(dp||P.n);const prev=n>1?n-1:null;
+    const st=p=>{const r=evR(cat,p,n);if(!r||!filled(r))return ["à noter","mu"];try{if(isVal(r))return ["validée","g"];if(isSent(r))return ["envoyée","b"]}catch(e){}return ["notée","y"]};
+    n3EvN=n;const nf=L.filter(p=>filled(evR(cat,p,n))).length;const draft=L.filter(p=>{const r=evR(cat,p,n);try{return r&&filled(r)&&!isSent(r)&&!isVal(r)}catch(e){return false}}).length;
+    const F=L.filter(p=>!gk(p));const ref=F.find(p=>prev&&fjAvg(p,prev)!=null);const D=ref?fjCrit(ref,prev):[];const famG=D.map((d,k)=>mean(F.map(x=>fjDom(x,prev)[k])));
+    const cls=(x,g)=>x==null||g==null?"":x>=g?"g":"o";
+    const pv=pend().filter(x=>x.c===cat).length;
+    body=`${!open&&P.n!==n?`<div class="card"><div class="eb" style="margin-top:0">Période ${P.n} · ${esc3(themeOf(cat,P.n))}</div><p class="sub" style="margin:4px 0 0">La saisie des étoiles de la période ${P.n} ouvre le ${(()=>{try{return openFrom(P)}catch(e){return "2 semaines avant la fin"}})()}.</p></div>`:""}
+     <div class="card tap" data-evgo><div class="rg"><b>Période ${n} · ${nf}/${L.length} enfants notés</b><span class="pill ${draft?"w":nf===L.length?"ok":""}">${draft?draft+" en brouillon":nf===L.length?"complet":"en cours"}</span><small>Touche un enfant pour le noter</small></div><div class="j3tr" style="margin-top:10px"><i style="width:${L.length?Math.round(nf/L.length*100):0}%"></i></div></div>
+     <div class="card"><div class="j3tbl"><table><tr><th>Joueur</th><th>P${n}</th>${D.map(d=>`<th>${esc3(d.name.split(" ")[0])} P${prev}</th>`).join("")}</tr>${D.length?`<tr class="avg"><td>Moyenne du groupe</td><td></td>${famG.map(x=>`<td>${fr1(x)}</td>`).join("")}</tr>`:""}${L.map(p=>{const f=prev?fjDom(p,prev):[];const s=st(p);return `<tr class="tap" data-evp="${esc3(p)}"><td class="n">${esc3(shn(p))}</td><td class="st ${s[1]}">${s[0]}</td>${D.map((d,k)=>`<td class="${gk(p)?"mu":cls(f[k],famG[k])}">${gk(p)?"":fr1(f[k])}</td>`).join("")}</tr>`}).join("")}</table></div>${D.length?`<p class="cap">Les colonnes rappellent les étoiles de la période ${prev} : vert au-dessus de la moyenne du groupe, orange en dessous.</p>`:""}</div>
+     ${!isRtj()&&draft?`<button class="btn yb" data-evsend="${n}">📤 Envoyer au RTJ (${draft})</button>`:""}${isRtj()&&pv?`<button class="btn yb" data-evgo>Valider les fiches envoyées (${pv})</button>`:""}`}
+  if(EV3==="tests"){const TI=testInfo();const miss=TI.P0==null?[]:L.filter(p=>TI.T.some(t=>TI.val(p,t)==null));
+    body=`<div class="hero"><div class="eb">Tests techniques${TI.P0!=null?" · "+(TP_NAME[TI.P0]||""):""}</div><h2>${TI.P0==null?"Pas encore de tests":miss.length?miss.length+" à rattraper":"Tout le groupe est passé"}</h2>${miss.length?`<p>${miss.slice(0,8).map(p=>esc3(pre(p))).join(", ")}${miss.length>8?"…":""}</p>`:"<p></p>"}<button class="btn dkb" data-evapp>Ouvrir l'appli Tests</button></div>
+     ${TI.P0!=null?`<div class="card tap" data-evres><div class="rg"><b>Résultats du groupe</b><span class="go">›</span><small>Moyennes, meilleurs résultats et groupes de niveau</small></div></div>`:""}`}
+  if(EV3==="matchs"){const S=pmS();const M=(S.F||[]).filter(x=>x.t===cat||x.t===S.mx).map(x=>x.f).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    body=`<button class="btn yb" style="margin-top:0" data-evmnew>+ Nouvelle fiche match</button>
+     ${M.slice(0,12).map(f=>{const J=(f.j||[]).filter(y=>y.note);const miss=(f.j||[]).filter(y=>y.p&&!y.note).length;return `<div class="card tap" data-evm style="margin-top:12px"><div class="rg"><b>${esc3(String(f.date||"").slice(0,10).split("-").reverse().slice(0,2).join("/"))} · ${esc3(f.adv||"")}</b>${miss?`<span class="pill w">${miss} à noter</span>`:`<span class="go">›</span>`}<small>${(f.j||[]).length} joueurs${J.length?" · moyenne "+fr1(mean(J.map(y=>y.note)))+"/5":""}</small></div></div>`}).join("")||`<div class="card" style="margin-top:12px"><p class="sub" style="margin:0">Pas encore de fiche de match.</p></div>`}`}
+  if(EV3==="pres"){const S=pmS();const gp=mean(S.rows.map(x=>x.pct));const m7=miss7(cat,t);const d=appelDate();const done=presDone(cat,d);
+    body=`<div class="card tap" data-evcall><div class="rg"><b>${done?"✓ Présences notées":"Noter les présences"}</b><span class="go">›</span><small>${d===t?"aujourd'hui":dLong(d).replace(/\.$/,"")}</small></div></div>
+     ${m7?`<div class="card tap" data-evpres><div class="rg"><b>${m7} séance${m7>1?"s":""} sans présences cette semaine</b><span class="go">›</span><small>À rattraper</small></div></div>`:""}
+     <div class="card tap" data-evass><div class="rg"><b>Assiduité du groupe · ${gp!=null?Math.round(gp*100)+" %":"—"}</b><span class="go">›</span><small>Entraînements seulement · détail par enfant</small></div></div>
+     <button class="btn dkc" data-evpres style="margin-top:4px">Toutes les séances ›</button>`}
+  v.innerHTML=dk(`<div class="h">Évaluer</div>${seg(segs,EV3,"ev3")}${body}`);
+  v.querySelectorAll("[data-ev3]").forEach(b=>b.onclick=()=>{EV3=b.dataset.ev3;vEvaluer()});
+  v.querySelectorAll("[data-evp]").forEach(r=>r.onclick=()=>openNoter(r.dataset.evp,n3EvN));
+  v.querySelectorAll("[data-evgo]").forEach(b=>b.onclick=()=>openNoter(null,n3EvN));
+  const sd=v.querySelector("[data-evsend]");if(sd)sd.onclick=()=>{const k=sendGroup(+sd.dataset.evsend);toast(`${k} fiche${k>1?"s":""} envoyée${k>1?"s":""} au RTJ ✓`);vEvaluer()};
+  const ap=v.querySelector("[data-evapp]");if(ap)ap.onclick=()=>{try{openTestsApp()}catch(e){go("view-defis")}};
+  const rs=v.querySelector("[data-evres]");if(rs)rs.onclick=()=>{JV="bilan";JB="tests";go("view-joueurs")};
+  const mn=v.querySelector("[data-evmnew]");if(mn)mn.onclick=()=>{go("view-match");try{MT.player=null;MT.edit=mtNew();renderMatch()}catch(e){}};
+  v.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{try{MT.edit=null;MT.player=null}catch(e){}go("view-match")});
+  v.querySelectorAll("[data-evcall]").forEach(b=>b.onclick=()=>{AP3=null;go("view-appel")});
+  v.querySelectorAll("[data-evpres]").forEach(b=>b.onclick=()=>go("view-pres"));
+  v.querySelectorAll("[data-evass]").forEach(b=>b.onclick=()=>{JV="bilan";JB="pres";go("view-joueurs")})}
+
+/* ---------- Noter un enfant : un écran, une fiche ---------- */
+let NP=null,NPER=null;
+function noterPer(){const P=perNow(today());let dp=null;try{dp=defPer();if(dp&&typeof dp==="object")dp=dp.n}catch(e){}return +dp||P.n}
+function openNoter(p,n){NP=p;NPER=n||noterPer();go("view-noter")}
+const LEG=()=>{try{return STAR_LEGEND}catch(e){return [{name:"Je découvre"},{name:"Je progresse"},{name:"Je sais faire"},{name:"Je maîtrise"}]}};
+function vNoter(){const v=document.getElementById("view-noter");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
+  if(!NP||!L.includes(NP)){const n0=NPER||noterPer();NP=(isRtj()&&L.find(p=>{try{return needsVal(evR(cat,p,n0))}catch(e){return false}}))||L.find(p=>!filled(evR(cat,p,n0)))||L[0]}const n=NPER||noterPer();const p=NP,i=L.indexOf(p);
+  let can=false;try{can=canEditP(n)}catch(e){}
+  const r=evR(cat,p,n)||{};const D=domains(cat,p);const lines=D.flatMap(d=>d.lines);const nf=lines.filter(l=>r.f&&r.f[l.id]).length;
+  const pv=n>1?evR(cat,p,n-1):null;const lg=LEG();
+  const lvl=x=>{if(!x)return "à observer";const a=lg[Math.floor(x)-1];return (x%1?String(x).replace(".",",")+" · ":"")+(a?a.name:"")};
+  let stTag="";try{stTag=!filled(r)?"":isVal(r)?`<span class="pill ok">validée par le RTJ</span>`:isSent(r)?`<span class="pill">envoyée au RTJ</span>`:filled(r)?`<span class="pill w">brouillon</span>`:""}catch(e){}
+  const row=l=>{const x=r.f?r.f[l.id]||0:0;const pvx=pv&&pv.f?pv.f[l.id]:0;return `<div class="j3crit${x?" on":""}"><div class="j3q">${esc3(l.name)}</div>
+    <div class="j3st" data-l="${esc3(l.id)}">${[1,2,3,4].map(k=>`<button class="${x>=k?"on":x===k-.5?"half":""}" data-k="${k}" ${can?"":"disabled"} aria-label="${k} sur 4">★</button>`).join("")}</div>
+    <div class="j3lv"><b>${esc3(lvl(x))}</b>${pvx?`<small>P${n-1} : ${String(pvx).replace(".",",")}</small>`:""}</div></div>`};
+  v.innerHTML=dk(`<div class="j3fh"><button class="j3back" data-nback>‹ Évaluer</button><span></span><button class="j3nb" data-nj="-1">‹</button><span class="j3cnt">${i+1}/${L.length}</span><button class="j3nb" data-nj="1">›</button></div>
+   <div class="j3id"><div class="j3av big${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><div class="h" style="font-size:28px">${esc3(shn(p))}</div><p class="sub" style="margin:2px 0 0">Période ${n}${gk(p)?" · grille des gardiens":""} · ${nf}/${lines.length} critères ${stTag}</p></div></div>
+   <div class="j3tr" style="margin:0 0 12px"><i style="width:${lines.length?Math.round(nf/lines.length*100):0}%"></i></div>
+   ${can?"":`<div class="card"><p class="sub" style="margin:0">${(()=>{try{return "La saisie de la période "+n+" ouvre le "+openFrom(PERIODS[n-1])+"."}catch(e){return "Saisie fermée pour cette période."}})()}</p></div>`}
+   <details class="j3d" style="margin:0 0 10px;border:0;padding:0"><summary>Ce que veut dire chaque niveau</summary>${lg.map((l,k)=>`<div class="gi"><span class="gt w">${"★".repeat(k+1)}</span><div><b>${esc3(l.name)}</b>${l.desc?`<small>${esc3(l.desc)}</small>`:""}</div></div>`).join("")}<p class="cap">Demi-étoile : touche deux fois la même étoile. Une 3e fois efface.</p></details>
+   ${D.map(d=>{const dn=d.lines.filter(l=>r.f&&r.f[l.id]).length;return `<div class="card"><div class="rg"><b>${esc3(d.name)}</b><span class="pill ${dn===d.lines.length?"ok":""}">${dn}/${d.lines.length}</span></div>${d.lines.map(row).join("")}</div>`}).join("")}
+   <div class="card"><div class="eb" style="margin-top:0">Le mot de l'éducateur</div><textarea class="j3ta" data-nnote rows="3" placeholder="Un mot pour ${esc3(pre(p))} (repris dans sa fiche)" ${can?"":"disabled"}>${esc3(r.note||"")}</textarea></div>
+   ${isRtj()&&(()=>{try{return isSent(r)&&!isVal(r)&&filled(r)}catch(e){return false}})()?`<button class="btn yb" data-nval>✓ Valider ${esc3(pre(p))}</button>`:""}
+   <button class="btn ${isRtj()?"dkc":"yb"}" data-nj="1">Enfant suivant ›</button>`);
+  v.querySelector("[data-nback]").onclick=()=>{NP=null;go("view-evaluer")};
+  v.querySelectorAll("[data-nj]").forEach(b=>b.onclick=()=>{NP=L[(i+(+b.dataset.nj)+L.length)%L.length];vNoter();scrollTo(0,0)});
+  v.querySelectorAll(".j3st button").forEach(b=>b.onclick=()=>{const id=b.closest("[data-l]").dataset.l,k=+b.dataset.k;const R=rec(cat,p,n);R.f=R.f||{};const cur=R.f[id]||0;
+    const nx=typeof halfNext==="function"?halfNext(cur,k):(cur===k?0:k);if(nx)R.f[id]=nx;else delete R.f[id];push(cat,p,n);const y=scrollY;vNoter();scrollTo(0,y)});
+  const ta=v.querySelector("[data-nnote]");if(ta){let h;ta.oninput=()=>{clearTimeout(h);h=setTimeout(()=>{const R=rec(cat,p,n);R.note=ta.value.trim();push(cat,p,n)},700)};ta.onblur=()=>{clearTimeout(h);const R=rec(cat,p,n);const t=ta.value.trim();if((R.note||"")!==t){R.note=t;push(cat,p,n)}}}
+  const vb=v.querySelector("[data-nval]");if(vb)vb.onclick=()=>{validate(cat,p,n,true);toast(`Appréciation de ${pre(p)} validée`);vNoter()}}
+
+const RENDER={"view-noter":vNoter,"view-evaluer":vEvaluer,"view-joueurs":vJoueurs,"view-appel":vAppel,"view-home":vHome,"view-seance":vSeance,"view-plus":vPlus,"view-club":vClub,"view-groupes":vGroupes,"view-valider":vValider,"view-pol":vPol};
 function n3render(id){try{(RENDER[id]||(()=>{}))()}catch(e){console.error("n3",e)}}
 function n3safe(){try{const id=get("tab","view-home");if(N3V.includes(id)&&id!=="view-seance")n3render(id)}catch(e){}}
 /* ---------- branchement sur l'outil ---------- */
