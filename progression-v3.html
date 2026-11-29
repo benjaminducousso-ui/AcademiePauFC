@@ -762,6 +762,32 @@ body.n3 #n3sheet .n3btn.gh{background:#1D3A5E!important;color:#fff!important}
 .n3dk .j3leg i{display:inline-block}.n3dk .j3leg i.tk{width:2px;height:10px;background:#5C7BA3}.n3dk .j3leg i.av{width:2px;height:14px;background:#fff}.n3dk .j3leg i.me{width:12px;height:12px;border-radius:50%;background:#F2C200}
 body.n3 .n3dk .hero h2,body.n3 .n3dk .hero h3{color:#0E2440}
 body.n3 .n3dk .hero.soft h2,body.n3 .n3dk .hero.soft h3{color:#fff}
+.n3dk .j3plist{background:#17304F;border-radius:16px;overflow:hidden;margin:6px 0 10px}
+.n3dk .j3plist button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #2A4A70;color:#F3F6FA;padding:12px 14px;font:inherit;text-align:left;cursor:pointer}
+.n3dk .j3plist button:last-child{border-bottom:0}
+.n3dk .j3plist button span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#1F5A4A;color:#5FD39A;flex:none}
+.n3dk .j3plist button.miss span{background:#5A3A1A;color:#FFB65C}
+.n3dk .j3plist button b{flex:1;font-weight:700}
+.n3dk .j3plist button small{color:#AFC0D6;font-size:13px}.n3dk .j3plist button.miss small{color:#FFB65C}
+.n3dk .j3plist button i{color:#8FA3BD;font-style:normal}
+.n3dk .j3pother{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#F2C200;font-weight:700;font-size:14px;padding:6px 2px 10px}
+.n3dk .j3pother input{max-width:150px}
+/* 29/11 : tableau du groupe au style de la nouvelle appli */
+body.n3 #bilanPer{position:static;background:#17304F;border-radius:14px;padding:4px;margin:4px 0 10px;gap:4px;flex-wrap:nowrap;display:flex}
+body.n3 #bilanPer .btn{flex:1;border:0;background:transparent;color:#AFC0D6;font-weight:800;border-radius:10px;padding:9px 6px;min-width:0;box-shadow:none;opacity:1}
+body.n3 #bilanPer .btn small{display:none}
+body.n3 #bilanPer .btn.lk{color:#6F86A3}
+body.n3 #bilanPer .btn[aria-pressed="true"]{background:#F2C200;color:#0E2440}
+body.n3 #view-bilan .apseg .jseg{background:#17304F;border-radius:14px;padding:4px;display:inline-flex;gap:4px;border:0}
+body.n3 #view-bilan .apseg .jseg button{border:0;border-radius:10px;padding:8px 14px;font-weight:800}
+body.n3 #view-bilan .sgmleg{background:transparent;color:#AFC0D6;padding:4px 2px;font-size:13px}
+body.n3 #view-bilan .sgmleg .up{color:#5FD39A}body.n3 #view-bilan .sgmleg .dn{color:#FF8A8A}
+body.n3 #view-bilan table.sgt th:first-child,body.n3 #view-bilan table.sgt td:first-child{position:sticky;left:0;z-index:2;background:#17304F;box-shadow:6px 0 8px -6px rgba(0,0,0,.5)}
+@media (min-width:900px){body.n3 #view-bilan .scrollhint{display:none}}
+body.n3 #view-bilan .apseg .jseg button{background:transparent;color:#AFC0D6}
+body.n3 #view-bilan .apseg .jseg button[aria-selected="true"]{background:#F2C200!important;color:#0E2440!important}
+body.n3 #bilanPer .btn,body.n3 #bilanPer .btn.lk{background:transparent!important;border:0!important;justify-content:center;text-align:center}
+body.n3 #bilanPer .btn[aria-pressed="true"]{background:#F2C200!important;color:#0E2440!important}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4578,6 +4604,9 @@ function navItems(){if(isRtj()&&MODE==="club")return [["club","Club","view-club"
 function navOf(id){if(["view-joueurs","view-fiche","view-bilan"].includes(id))return "joueurs";if(id==="view-appel")return "home";if(id==="view-evaluer"||id==="view-noter"||id==="view-mfiche")return "evaluer";if(id==="view-renc")return "plus";if(id==="view-compo")return "home";if(EVAL.some(e=>e[0]===id))return "evaluer";if(["view-carnet","view-ent"].includes(id))return "plus";
   const m={"view-home":"home","view-seance":"seance","view-plus":"plus","view-club":"club","view-groupes":"groupes","view-valider":"valider","view-educ":isRtj()&&MODE==="club"?"educ":"plus","view-pol":"pol"};return m[id]||"home"}
 function build(){if(document.getElementById("n3top"))return;document.body.classList.add("n3");
+  /* 29/11 : tableau du groupe allégé — légende des niveaux fermée par défaut (le choix de chacun reste mémorisé), explication de la moyenne en une ligne */
+  try{if(get("lvh",null)==null)set("lvh",false)}catch(e){}
+  try{const vb=document.getElementById("view-bilan");if(vb){const tidy=()=>{vb.querySelectorAll(".sgmleg:not([data-n3])").forEach(m=>{const g=(m.querySelector("b+b")||{}).textContent||"";m.dataset.n3="1";m.innerHTML=`<span class="up">▲</span> au-dessus · <span class="dn">▼</span> en dessous de la moyenne du groupe${g?` (<b>${g}</b>)`:""}`})};new MutationObserver(tidy).observe(vb,{childList:true,subtree:true});tidy()}}catch(e){}
   const top=document.createElement("div");top.id="n3top";document.body.insertBefore(top,document.body.firstChild);
   const band=document.createElement("div");band.id="n3band";band.hidden=true;top.after(band);band.addEventListener("click",e=>{if(e.target.closest("[data-club]")){e.preventDefault();setMode("club");go("view-club")}});
   const nav=document.createElement("nav");nav.id="n3nav";band.after(nav);
@@ -4802,9 +4831,16 @@ function vAppel(){const v=document.getElementById("view-appel");const L=(players
    <button class="btn yb" data-apsave>${AP3.done?"Mettre à jour les présences":"Enregistrer les présences"}</button>
    <button class="btn dkc" data-apother style="margin-top:8px">Une autre séance ›</button>`);
   v.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const p=b.dataset.ap;const n=NX[AP3.abs[p]];if(n)AP3.abs[p]=n;else delete AP3.abs[p];vAppel()});
-  v.querySelector("[data-apsave]").onclick=()=>{const c=AP3.c,d=AP3.d,abs=Object.assign({},AP3.abs);presSave(c,d,abs).then(ok=>{toast(ok?"Présences enregistrées":"Présences gardées sur ce téléphone : l'envoi au club sera retenté");AP3=null;go("view-home")})};
-  v.querySelector("[data-apother]").onclick=()=>{AP3=null;go("view-pres")}}
+  v.querySelector("[data-apsave]").onclick=()=>{const c=AP3.c,d=AP3.d,abs=Object.assign({},AP3.abs);const bk=AP3.back;presSave(c,d,abs).then(ok=>{toast(ok?"Présences enregistrées":"Présences gardées sur ce téléphone : l'envoi au club sera retenté");AP3=null;if(bk){EV3="pres";go("view-evaluer")}else go("view-home")})};
+  v.querySelector("[data-apother]").onclick=()=>{AP3=null;EV3="pres";go("view-evaluer")}}
 
+/* 29/11 : toutes les séances de la saison, chacune se corrige dans l'écran Présences (plus d'ancien écran) */
+function presRows(t){let A={};try{A=prAll(cat)||{}}catch(e){}const out=[];const first=Object.keys(A).sort()[0]||"2026-09-01";
+  for(let k=0;k<200;k++){const d=addD(t,-k);if(d<"2026-08-20")break;const has=!!A[d];if(!has&&(d<first||!(sched(cat,d)&&!satMatch(cat,d)&&!calOf(cat,d).length)))continue;
+    const ab=has?Object.values(A[d].abs||{}):[];const na=ab.filter(x=>x==="nex"||x==="exc").length,nb=ab.filter(x=>x==="bl").length;
+    const st=has?(na||nb?[na?na+" abs.":"",nb?nb+" bl.":""].filter(Boolean).join(" · "):"tous là"):(d===t?"à noter":"à rattraper");
+    out.push(`<button data-apd="${d}" class="${has?"ok":"miss"}"><span>${has?"✓":"!"}</span><b>${(x=>x.charAt(0).toUpperCase()+x.slice(1))(dLong(d))}</b><small>${st}</small><i>›</i></button>`)}
+  return out.length?out.join(""):`<p class="cap">Aucune séance pour l'instant.</p>`}
 /* ---------- Évaluer : comme la maquette ---------- */
 let EV3="etoiles",n3EvN=null;
 function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-evaluer");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));const t=today();
@@ -4833,7 +4869,8 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
     body=`<div class="card tap" data-evcall><div class="rg"><b>${done?"✓ Présences notées":"Noter les présences"}</b><span class="go">›</span><small>${d===t?"aujourd'hui":dLong(d).replace(/\.$/,"")}</small></div></div>
      ${m7?`<div class="card tap" data-evpres><div class="rg"><b>${m7} séance${m7>1?"s":""} sans présences cette semaine</b><span class="go">›</span><small>À rattraper</small></div></div>`:""}
      <div class="card tap" data-evass><div class="rg"><b>Assiduité du groupe · ${gp!=null?Math.round(gp*100)+" %":"—"}</b><span class="go">›</span><small>Entraînements seulement · détail par enfant</small></div></div>
-     <button class="btn dkc" data-evpres style="margin-top:4px">Toutes les séances ›</button>`}
+     <div class="eb" style="margin-top:14px">Toutes les séances · touche une date pour corriger</div><div class="j3plist">${presRows(t)}</div>
+     <label class="j3pother">＋ Une séance à une autre date <input type="date" data-evpd max="${t}"></label>`}
   v.innerHTML=dk(`<div class="h">Évaluer</div>${seg(segs,EV3,"ev3")}${body}`);
   v.querySelectorAll("[data-ev3]").forEach(b=>b.onclick=()=>{EV3=b.dataset.ev3;vEvaluer()});
   v.querySelectorAll("[data-evp]").forEach(r=>r.onclick=()=>openNoter(r.dataset.evp,n3EvN));
@@ -4844,7 +4881,7 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
   const mn=v.querySelector("[data-evmnew]");if(mn)mn.onclick=()=>mwNew(today());const dr=v.querySelector("[data-evmdraft]");if(dr)dr.onclick=()=>{const g=get("n3mw_"+cat,null);if(g)mwOpen(g)};
   v.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{const f=(mtAll(cat)||{})[b.dataset.evm];if(f)mwOpen(f);else go("view-match")});const ma=v.querySelector("[data-evmall]");if(ma)ma.onclick=()=>{try{MT.edit=null;MT.player=null}catch(e){}go("view-match")};
   v.querySelectorAll("[data-evcall]").forEach(b=>b.onclick=()=>{AP3=null;go("view-appel")});
-  v.querySelectorAll("[data-evpres]").forEach(b=>b.onclick=()=>go("view-pres"));
+  v.querySelectorAll("[data-evpres]").forEach(b=>b.onclick=()=>{const x=v.querySelector(".j3plist");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})});v.querySelectorAll("[data-apd]").forEach(b=>b.onclick=()=>{openAppel(b.dataset.apd);if(AP3)AP3.back=1});const pdi=v.querySelector("[data-evpd]");if(pdi)pdi.onchange=()=>{if(pdi.value){openAppel(pdi.value);if(AP3)AP3.back=1}};
   v.querySelectorAll("[data-evass]").forEach(b=>b.onclick=()=>{JV="bilan";JB="pres";go("view-joueurs")})}
 
 /* ---------- Noter un enfant : un écran, une fiche ---------- */
