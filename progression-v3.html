@@ -4579,7 +4579,7 @@ function navOf(id){if(["view-joueurs","view-fiche","view-bilan"].includes(id))re
   const m={"view-home":"home","view-seance":"seance","view-plus":"plus","view-club":"club","view-groupes":"groupes","view-valider":"valider","view-educ":isRtj()&&MODE==="club"?"educ":"plus","view-pol":"pol"};return m[id]||"home"}
 function build(){if(document.getElementById("n3top"))return;document.body.classList.add("n3");
   const top=document.createElement("div");top.id="n3top";document.body.insertBefore(top,document.body.firstChild);
-  const band=document.createElement("div");band.id="n3band";band.innerHTML=`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`;top.after(band);band.addEventListener("click",e=>{if(e.target.closest("[data-club]")){e.preventDefault();setMode("club");go("view-club")}});
+  const band=document.createElement("div");band.id="n3band";band.hidden=true;top.after(band);band.addEventListener("click",e=>{if(e.target.closest("[data-club]")){e.preventDefault();setMode("club");go("view-club")}});
   const nav=document.createElement("nav");nav.id="n3nav";band.after(nav);
   const main=document.querySelector("main.wrap");N3V.forEach(id=>{if(!document.getElementById(id)){const s=document.createElement("section");s.className="view n3v";s.id=id;s.setAttribute("role","tabpanel");main.appendChild(s)}});
   const seg=document.createElement("div");seg.id="n3seg";main.insertBefore(seg,main.firstChild);
@@ -4599,8 +4599,8 @@ function chrome(){const id=get("tab","view-home");const club=isRtj()&&MODE==="cl
   const pv=pend().length;
   document.getElementById("n3nav").innerHTML=navItems().map(([k,l,v])=>`<button data-n="${k}" data-v="${v}" class="${navOf(id)===k?"on":""}">${svg(k)}${l}${k==="valider"&&pv?`<span class="dot">${pv}</span>`:""}</button>`).join("");
   const seg=document.getElementById("n3seg");const BK={"view-bilan":["view-joueurs","Joueurs"],"view-fiche":["view-joueurs","Joueurs"],"view-carnet":["view-renc","Rencontres"],"view-ent":["view-renc","Rencontres"],"view-educ":isRtj()&&MODE==="club"?null:["view-plus","Plus"]};const bk=EVAL.some(e=>e[0]===id)?["view-evaluer","Évaluer"]:BK[id];seg.innerHTML=bk?`<button data-v="${bk[0]}">‹ ${bk[1]}</button>`:"";seg.hidden=!seg.innerHTML;
-  const bd=document.getElementById("n3band");if(bd){const g=isRtj()&&!club;bd.classList.toggle("ed",g);bd.innerHTML=g?`Tu vois l'appli comme l'éducateur ${esc3(cat)} · <a href="#" data-club>revenir à la vue club</a>`:`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`}
-  const ok=(get("who","")||"").trim().toLowerCase();if(ok&&!N3_ALLOW.includes(ok)){location.replace("progression-rtj-v2.html"+location.search)}}
+  const bd=document.getElementById("n3band");if(bd){const g=isRtj()&&!club;bd.classList.toggle("ed",g);bd.innerHTML=g?`Tu vois l'appli comme l'éducateur ${esc3(cat)} · <a href="#" data-club>revenir à la vue club</a>`:"";bd.hidden=!g}
+}
 /* ---------- écrans ---------- */
 /* calendrier de l'accueil : on défile, on touche un jour (28/11 soir) */
 let HSEL=null,HCAT=null;
