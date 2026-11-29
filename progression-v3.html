@@ -688,6 +688,24 @@ body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
 #view-noter .n3dk{max-width:760px;margin:0 auto}
 .n3dk .rg small.lo{color:#FFC48E}.n3dk .rg small.hi{color:#8FE0B5}.n3dk .rg>small{grid-column:1/-1}
 .n3dk .j3prep{display:inline-block;margin-top:8px;border:0;border-radius:10px;background:#F2C200;color:#0E2440;font:inherit;font-weight:800;font-size:13px;padding:8px 12px;cursor:pointer}
+/* calendrier de l'accueil : défilant et cliquable */
+.n3v .n3week.n3scroll{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:6px -16px 12px;padding:2px 16px 4px}
+.n3v .n3week.n3scroll::-webkit-scrollbar{display:none}
+.n3v .n3week.n3scroll button{flex:0 0 calc((100% - 36px)/7);min-width:44px;scroll-snap-align:start;background:#17304F;border:2px solid #17304F;border-radius:12px;padding:6px 0;text-align:center;font:inherit;font-size:11px;color:#AFC0D6;cursor:pointer}
+.n3v .n3week.n3scroll button b{display:block;font-size:15px;color:#fff}.n3v .n3week.n3scroll button i{font-style:normal;font-size:14px;display:block;min-height:18px;color:#8FE0B5;font-weight:900}
+.n3v .n3week.n3scroll button.td{border-color:#2A4A70}.n3v .n3week.n3scroll button.sel{border-color:#F2C200;background:#1D3A5E}
+.n3v .n3week.n3scroll button.pa{opacity:.7}.n3v .n3week.n3scroll button.pa.sel{opacity:1}.n3v .n3week.n3scroll button.miss i{color:#FFB65C}
+.n3v .n3week.n3scroll button.vac{background:#0E2440;border-color:#1D3A5E}
+@media (min-width:900px){.n3v .n3week.n3scroll{margin:6px 0 12px;padding:2px 0 4px}.n3v .n3week.n3scroll button{flex:0 0 72px}}
+body.n3dark .n3v .n3hero.soft .n3btn.gh{background:#F2C200;color:#0E2440}
+.n3dk .j3av2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.n3dk .j3av2 span{background:#0E2440;border-radius:8px;padding:3px 8px;font-size:12px;color:#BFE0FF}
+.n3dk .j3docs{display:grid;gap:8px}.n3dk .j3docs .btn{justify-content:flex-start}
+.n3dk .j3wide{display:none}@media (min-width:900px){.n3dk .j3wide{display:flex;margin-top:4px}}
+body.n3dark .n3v .n3tip{padding:10px 0;border-top:1px solid #2A4A70}body.n3dark .n3v .n3tip:first-child{border-top:0;padding-top:0}
+body.n3dark .n3v .n3tip b{display:block;font-size:15px;margin-top:4px}body.n3dark .n3v .n3tip small{display:block;color:#AFC0D6;font-size:13px;margin:2px 0 8px}
+.n3v .n3tip .t{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:3px 7px}
+.n3v .n3tip .t.w{background:rgba(242,194,0,.18);color:#F2C200}.n3v .n3tip .t.b{background:rgba(144,202,249,.18);color:#BFE0FF}.n3v .n3tip .t.ok{background:rgba(76,175,125,.2);color:#8FE0B5}
+body.n3dark .n3v .n3hero:not(.soft) h2,body.n3dark .n3v .n3hero:not(.soft) p{color:#0E2440}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4506,7 +4524,7 @@ function build(){if(document.getElementById("n3top"))return;document.body.classL
   const seg=document.createElement("div");seg.id="n3seg";main.insertBefore(seg,main.firstChild);
   nav.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;if(b.dataset.v==="view-joueurs")JV="list";go(b.dataset.v)});
   top.addEventListener("click",e=>{if(e.target.closest(".n3cat"))catSheet();if(e.target.closest("[data-club]")){setMode("club");go("view-club")}});
-  seg.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)go(b.dataset.v)});
+  seg.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;try{if(typeof MT!=="undefined"){MT.edit=null;MT.player=null}}catch(x){}go(b.dataset.v)});
   document.addEventListener("click",e=>{const g=e.target.closest(".n3v [data-go]");if(g){const c=g.dataset.cat;if(c){cat=c;set("cat",c);if(isRtj())setMode("groupe")}if(g.dataset.bctx&&typeof setB==="function")setB(g.dataset.bctx);go(g.dataset.go)}});
   if(!get("n3init",false)){set("n3init",true);set("tab",isRtj()?"view-club":"view-home")}}
 function go(id){if(typeof showTab==="function")showTab(id)}
@@ -4522,26 +4540,42 @@ function chrome(){const id=get("tab","view-home");const club=isRtj()&&MODE==="cl
   const bd=document.getElementById("n3band");if(bd){const g=isRtj()&&!club;bd.classList.toggle("ed",g);bd.innerHTML=g?`Tu vois l'appli comme l'éducateur ${esc3(cat)} · <a href="#" data-club>revenir à la vue club</a>`:`Nouvelle version en test · <a href="progression-rtj-v2.html">revenir à la version actuelle</a>`}
   const ok=(get("who","")||"").trim().toLowerCase();if(ok&&!N3_ALLOW.includes(ok)){location.replace("progression-rtj-v2.html"+location.search)}}
 /* ---------- écrans ---------- */
-function week(c,t){let h="";for(let k=0;k<7;k++){const d=addD(t,k);const dd=new Date(d+"T12:00:00");const vac=typeof prVac==="function"&&prVac(d);const m=calOf(c,d).length||satMatch(c,d);const s=sched(c,d);
-  h+=`<div class="${k===0?"td":""} ${vac?"vac":""}">${JOURS[dd.getDay()]}<b>${dd.getDate()}</b><i>${vac?"":m?"⚽":s?"🎽":""}</i></div>`}return `<div class="n3week">${h}</div>`}
-function vHome(){pull([cat]);const c=cat,t=today(),P=perNow(t),th=themeOf(c,P.n);const cal=calOf(c,t);const match=cal.length||satMatch(c,t);const sc=sched(c,t);
-  let next=null;for(let k=1;k<=21;k++){const d=addD(t,k);if(sched(c,d)){next=d;break}}
-  const thL=`Période ${P.n}${th?" · "+esc3(th):""}`;let hero="",h1="",eb="";
-  if(match){const m=cal[0];eb="Aujourd'hui · jour de match";h1=m?"Match aujourd'hui":"Jour de match ?";
-    hero=`<div class="n3hero">${m?`<div class="n3eb" style="margin:0;color:#5A4600">${esc3(String(m.date).slice(11,16).replace(":","h"))} · ${esc3(m.dom)} – ${esc3(m.ext)}</div>`:""}<h2>${m?"Jour de match":"Match aujourd'hui ?"}</h2><p>Remplis la fiche match : composition, minutes, notes.</p><button class="n3btn" data-go="view-match">⚽ Fiche match</button>${sc?`<button class="n3btn gh" data-go="view-appel">Pas de match : présences</button>`:""}</div>`}
-  else if(sc){eb="Aujourd'hui · jour de séance";h1="Séance aujourd'hui";const done=presDone(c,t);
-    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${thL}</div><h2>Ta séance du jour</h2><button class="n3btn" data-go="view-seance">🎤 Séance avec l'assistant</button><button class="n3btn ${done?"gh":"y"}" data-go="view-appel">${done?"✓ Présences notées":"✅ Noter les présences"}</button></div>`}
-  else if(next){const tm=next===addD(t,1);eb="Aujourd'hui · pas de séance";h1=tm?"Séance demain":"Prochaine séance";
-    hero=`<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${tm?"":dLong(next).replace(/\.$/,"")+" · "}${thL}</div><h2>${tm?"Séance demain":"Prochaine séance"}</h2><button class="n3btn" data-go="view-seance">🎤 Préparer avec l'assistant</button></div>`}
-  else{eb="Aujourd'hui";h1="Pas de séance prévue";hero=`<div class="n3hero soft"><h2>Vacances ou calendrier à venir</h2></div>`}
+/* calendrier de l'accueil : on défile, on touche un jour (28/11 soir) */
+let HSEL=null,HCAT=null;
+const isVacD=d=>typeof prVac==="function"&&prVac(d);
+const dayKind=(c,d)=>{const m=calOf(c,d);if(m.length)return {k:"match",m:m[0]};if(satMatch(c,d))return {k:"match?",m:null};if(sched(c,d))return {k:"seance"};return {k:isVacD(d)?"vac":""}};
+function week(c,t,sel){let h="";for(let k=-7;k<=21;k++){const d=addD(t,k);const dd=new Date(d+"T12:00:00");const K=dayKind(c,d);const past=d<t;
+  const ic=K.k==="match"?"⚽":K.k==="match?"?"⚽":K.k==="seance"?(past?(presDone(c,d)?"✓":"!"):"🎽"):"";
+  h+=`<button data-hd="${d}" class="${d===t?"td ":""}${d===sel?"sel ":""}${K.k==="vac"?"vac ":""}${past?"pa ":""}${ic==="!"?"miss":""}">${JOURS[dd.getDay()]}<b>${dd.getDate()}</b><i>${ic}</i></button>`}
+  return `<div class="n3week n3scroll" id="n3wk">${h}</div>`}
+function nextSeance(c,from){for(let k=1;k<=40;k++){const d=addD(from,k);if(sched(c,d)&&!satMatch(c,d))return d}return null}
+function openAppel(d){const L=players(cat)||[];let A={};try{A=prAll(cat)||{}}catch(e){}AP3={c:cat,d,abs:Object.assign({},(A[d]&&A[d].abs)||{}),done:!!A[d]};go("view-appel")}
+function heroFor(c,d,t){const P=perNow(d),th=themeOf(c,P.n);const thL=`Période ${P.n}${th?" · "+esc3(th):""}`;const K=dayKind(c,d);const lab=d===t?"Aujourd'hui":d===addD(t,1)?"Demain":d===addD(t,-1)?"Hier":dLong(d).replace(/\.$/,"");const sc=sched(c,d);
+  const nx=nextSeance(c,d<t?t:d);const nxBtn=nx&&nx!==d?`<button class="n3btn gh" data-hd="${nx}">Prochaine séance : ${dLong(nx).replace(/\.$/,"")} ›</button>`:"";
+  if(K.k==="match"||K.k==="match?"){const m=K.m;return `<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${lab}${m?` · ${esc3(String(m.date).slice(11,16).replace(":","h"))} · ${esc3(m.dom)} – ${esc3(m.ext)}`:""}</div><h2>${m?"Jour de match":"Match ce jour-là ?"}</h2>${d<=t?`<p>Remplis la fiche match : composition, minutes, notes.</p><button class="n3btn" data-mnew>⚽ Fiche match</button>`:`<p>${m&&m.stade?esc3(m.stade)+(m.ville?" · "+esc3(m.ville):""):"Calendrier du club"}</p>`}${sc&&d<=t?`<button class="n3btn gh" data-appel="${d}">Pas de match : présences</button>`:""}${d>t?nxBtn:""}</div>`}
+  if(K.k==="seance"){if(d<t){const done=presDone(c,d);return `<div class="n3hero${done?" soft":""}"><div class="n3eb" style="margin:0;color:${done?"#F2C200":"#5A4600"}">${lab} · séance</div><h2>${done?"Présences notées":"Présences pas notées"}</h2><button class="n3btn ${done?"gh":""}" data-appel="${d}">${done?"Corriger les présences":"✅ Noter les présences"}</button>${nxBtn}</div>`}
+    if(d===t){const done=presDone(c,t);return `<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${thL}</div><h2>Ta séance du jour</h2><button class="n3btn" data-prepd="${d}">🎤 Séance avec l'assistant</button><button class="n3btn ${done?"gh":"y"}" data-appel="${d}">${done?"✓ Présences notées":"✅ Noter les présences"}</button></div>`}
+    return `<div class="n3hero"><div class="n3eb" style="margin:0;color:#5A4600">${lab} · ${thL}</div><h2>Séance ${d===addD(t,1)?"de demain":"du "+dLong(d).replace(/\.$/,"")}</h2><button class="n3btn" data-prepd="${d}">🎤 Préparer cette séance</button></div>`}
+  return `<div class="n3hero soft"><div class="n3eb" style="margin:0">${lab}</div><h2>${K.k==="vac"?"Vacances scolaires":"Pas de séance"}</h2>${nxBtn}</div>`}
+function vHome(){pull([cat]);const c=cat,t=today(),P=perNow(t);if(HCAT!==c){HCAT=c;HSEL=null}
+  if(!HSEL){HSEL=t;const K=dayKind(c,t);if(!K.k||K.k==="vac"){const nx=nextSeance(c,t);if(nx&&(new Date(nx)-new Date(t))/864e5<=7)HSEL=nx}}
+  const hero=heroFor(c,HSEL,t);
   /* rappels */
-  const R=[];const st=starStat(c,P.n);const [wn,wt]=weekOfPer(P,t);if(st.tot&&st.f<st.tot&&(st.f||wn>wt/2))R.push([`★`,`Étoiles P${P.n} · ${st.f}/${st.tot} enfants notés`,`À finir avant le ${dLong(P.to).replace(/\.$/,"")}`,"view-eval",st.f/st.tot]);
-  if(!isRtj()&&st.toSend)R.push(["📤",`${st.toSend} fiche${st.toSend>1?"s":""} complète${st.toSend>1?"s":""} à envoyer au RTJ`,"","view-eval"]);
-  
+  const R=[];const st=starStat(c,P.n);const [wn,wt]=weekOfPer(P,t);if(st.tot&&st.f<st.tot&&(st.f||wn>wt/2))R.push([`★`,`Étoiles P${P.n} · ${st.f}/${st.tot} enfants notés`,`À finir avant le ${dLong(P.to).replace(/\.$/,"")}`,"view-evaluer",st.f/st.tot]);
+  if(!isRtj()&&st.toSend)R.push(["📤",`${st.toSend} fiche${st.toSend>1?"s":""} complète${st.toSend>1?"s":""} à envoyer au RTJ`,"","view-evaluer"]);
   const miss=[];for(let k=1;k<=7;k++){const d=addD(t,-k);if(sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!presDone(c,d))miss.push(d)}
-  if(miss.length)R.push(["✅",`Présences pas notées : ${miss.map(d=>dLong(d).split(" ").slice(0,2).join(" ")).join(", ")}`,"","view-pres"]);
-  const fn=(get("who","")||"").split(" ")[0];document.getElementById("view-home").innerHTML=`<div class="n3eb">${dLong(t).replace(/\.$/,"")}</div><div class="n3h">Bonjour ${esc3(fn)}</div>${week(c,t)}${hero}
-   ${(()=>{try{const C=conseils();const o=C.out.find(x=>x.k==="prio");if(!o)return "";return `<div class="n3eb">Pour ton groupe</div><div class="n3card"><div class="n3row"><div class="ic">🎯</div><div><b>${esc3(o.h)}</b><small>${esc3(o.s)}</small></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="n3btn y" data-prep="${C.out.indexOf(o)}">🎤 Préparer une séance là-dessus</button><button class="n3btn gh" data-hbil>Bilan du groupe</button></div></div>`}catch(e){return ""}})()}${R.length?`<div class="n3eb">À faire</div>`+R.slice(0,4).map(r=>`<div class="n3card tap" data-go="${r[3]}"><div class="n3row"><div class="ic">${r[0]}</div><div><b>${esc3(r[1])}</b>${r[2]?`<small>${esc3(r[2])}</small>`:""}</div><span class="go">›</span></div>${r[4]!=null?`<div class="n3bar"><i style="width:${Math.round(r[4]*100)}%"></i></div>`:""}</div>`).join(""):""}`;try{const hv=document.getElementById("view-home");bindPrep(hv);const hb=hv.querySelector("[data-hbil]");if(hb)hb.onclick=()=>{JV="bilan";JB="etoiles";go("view-joueurs")}}catch(e){}}
+  if(miss.length)R.push(["✅",`Présences pas notées : ${miss.map(d=>dLong(d).split(" ").slice(0,2).join(" ")).join(", ")}`,"Touche le jour dans le calendrier","view-pres"]);
+  const fn=(get("who","")||"").split(" ")[0];const v=document.getElementById("view-home");
+  v.innerHTML=`<div class="n3eb">${dLong(t).replace(/\.$/,"")}</div><div class="n3h">Bonjour ${esc3(fn)}</div>${week(c,t,HSEL)}${hero}
+   ${(()=>{try{const C=conseils();const L3=C.out.filter(x=>["prio","grp","acc","niv","pied"].includes(x.k)).slice(0,3);if(!L3.length)return "";return `<div class="n3eb">Pour ton groupe</div><div class="n3card">${L3.map(o=>`<div class="n3tip"><span class="t ${CI[o.k]}">${esc3(o.t)}</span><b>${esc3(o.h)}</b><small>${esc3(o.s)}</small>${o.q?`<button class="n3btn y" data-prep="${C.out.indexOf(o)}">🎤 Préparer une séance là-dessus</button>`:""}</div>`).join("")}<button class="n3btn gh" data-hbil style="margin-top:6px">Tous les conseils · bilan du groupe ›</button></div>`}catch(e){return ""}})()}${R.length?`<div class="n3eb">À faire</div>`+R.slice(0,4).map(r=>`<div class="n3card tap" data-go="${r[3]}"><div class="n3row"><div class="ic">${r[0]}</div><div><b>${esc3(r[1])}</b>${r[2]?`<small>${esc3(r[2])}</small>`:""}</div><span class="go">›</span></div>${r[4]!=null?`<div class="n3bar"><i style="width:${Math.round(r[4]*100)}%"></i></div>`:""}</div>`).join(""):""}`;
+  const wk=v.querySelector("#n3wk");const se=wk&&wk.querySelector(".sel");if(se)wk.scrollLeft=Math.max(0,se.offsetLeft-wk.clientWidth/2+se.offsetWidth/2);
+  v.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{HSEL=b.dataset.hd;const y=scrollY;vHome();scrollTo(0,y)});
+  v.querySelectorAll("[data-appel]").forEach(b=>b.onclick=()=>openAppel(b.dataset.appel));
+  v.querySelectorAll("[data-prepd]").forEach(b=>b.onclick=()=>{const d=b.dataset.prepd;const P_=perNow(d),th=themeOf(c,P_.n);const C=(()=>{try{return conseils().out.find(x=>x.k==="prio")}catch(e){return null}})();
+    prepSeance(`${c}, séance ${d===t?"d'aujourd'hui":"du "+dLong(d).replace(/\.$/,"")}${th?` sur le thème de la période : ${th.toLowerCase()}`:""}${C&&C.q?`. Priorité du groupe : ${C.h.split(" · ")[0].toLowerCase()}`:""}`)});
+  v.querySelectorAll("[data-mnew]").forEach(b=>b.onclick=()=>{go("view-match");try{MT.player=null;MT.edit=mtNew();if(HSEL)MT.edit.date=HSEL;const K=dayKind(c,HSEL);if(K.m){const adv=/PAU FC/i.test(K.m.dom)?K.m.ext:K.m.dom;MT.edit.adv=String(adv||"").slice(0,40);MT.edit.lieu=/PAU FC/i.test(K.m.dom)?"Domicile":"Extérieur"}renderMatch()}catch(e){}});
+  try{bindPrep(v);const hb=v.querySelector("[data-hbil]");if(hb)hb.onclick=()=>{JV="bilan";JB="etoiles";go("view-joueurs")}}catch(e){}}
+
 function vSeance(){const v=document.getElementById("view-seance");const q=SPROMPT;SPROMPT=null;const f=v.querySelector("iframe");const src="assistant-guide.html"+(q?"#q="+encodeURIComponent(q):"");if(f){if(q)f.src=src;return}v.innerHTML=`<iframe class="n3frame" src="${src}" title="Assistant séance" allow="microphone"></iframe>`}
 function vPlus(){const r=isRtj();document.getElementById("view-plus").innerHTML=`<div class="n3h" style="margin-top:14px">Plus</div>
   ${[["📝","Rencontres famille","Préparer et remplir avec l'enfant","view-ent"],["📄","Fiches pour les familles","À imprimer après la rencontre","view-carnet"],r?["🧑‍🏫","Éducateurs","","view-educ"]:null,["📅","Thèmes de la saison","","view-pol"]].filter(Boolean).map(x=>`<div class="n3card tap" data-go="${x[3]}"><div class="n3row"><div class="ic">${x[0]}</div><div><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:""}</div><span class="go">›</span></div></div>`).join("")}
@@ -4602,12 +4636,14 @@ function vJoueurs(){mtLoad();pull([cat]);const v=document.getElementById("view-j
   v.innerHTML=dk(head+`<div class="card j3list">${L.map(p=>{const a=fjAvg(p,n),pc=pctOf(S,p),r=S.rows.find(x=>x.p===p)||{};const nt=TI.P0==null?0:TI.T.filter(t=>TI.val(p,t)!=null).length;
      const d=[a!=null?"g":"",TI.P0==null?"":nt===TI.T.length?"g":nt?"j":"",r.n?"g":""];
      return `<div class="j3pr tap" data-jp="${esc3(p)}"><div class="j3av${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><b>${esc3(shn(p))}</b><small>${a!=null?fr1(a)+" ★":"pas noté"} · ${pc!=null?pc+" % présent":"présences —"} · ${r.n||0} match${(r.n||0)>1?"s":""}</small></div><div class="j3dots" title="étoiles · tests · matchs">${d.map(c=>`<i class="${c}"></i>`).join("")}</div></div>`}).join("")}</div>
-   <p class="cap">Les trois points : étoiles P${n} · tests · matchs. Vert : fait, jaune : en partie.</p>`);
+   <p class="cap">Les trois points : étoiles P${n} · tests · matchs. Vert : fait, jaune : en partie.</p>${isRtj()?`<button class="btn dkc" data-jeff>⚙ Effectif : ajouter ou retirer un joueur</button>`:""}`);
   bindJ(v,L)}
-function bindJ(v,L){v.querySelectorAll("[data-jv]").forEach(b=>b.onclick=()=>{JV=b.dataset.jv;vJoueurs();scrollTo(0,0)});
+function bindJ(v,L){const ef=v.querySelector("[data-jeff]");if(ef)ef.onclick=()=>{try{effSheet()}catch(e){}};v.querySelectorAll("[data-jv]").forEach(b=>b.onclick=()=>{JV=b.dataset.jv;vJoueurs();scrollTo(0,0)});
   v.querySelectorAll("[data-jp]").forEach(b=>b.onclick=()=>{JP=b.dataset.jp;JV="fiche";JF="etoiles";vJoueurs();scrollTo(0,0)});
   v.querySelectorAll("[data-jb]").forEach(b=>b.onclick=()=>{JB=b.dataset.jb;vJoueurs()});
-  v.querySelectorAll("[data-jbp]").forEach(b=>b.onclick=()=>{JBP=+b.dataset.jbp;vJoueurs()})}
+  v.querySelectorAll("[data-jbp]").forEach(b=>b.onclick=()=>{JBP=+b.dataset.jbp;vJoueurs()});
+  v.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{const k=b.dataset.doc;const er=e=>toast("Document impossible : "+(e&&e.message||e));try{if(b.dataset.dn){per=+b.dataset.dn;set("per",per)}}catch(e){}
+    try{if(k==="pdf")bilanPdf().catch(er);else if(k==="xlsx")bilanXlsx().catch(er);else{toast("Préparation des fiches du groupe…");setTimeout(()=>{try{fjPDF(players(cat))}catch(e){er(e)}},50)}}catch(e){er(e)}})}
 /* --- fiche joueur plein écran --- */
 function vFiche(v,L){const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),TS=fjTests(p),MT_=fjMatchs(p),RG=fjRegards(p,AP,TS,MT_),S=pmS();const r=evR(cat,p,n)||{};
   const pc=pctOf(S,p),gpc=mean(S.rows.map(x=>x.pct)),rk=mean(TS.items.filter(x=>x.rank!=null).map(x=>x.rank));const miss=TS.items.filter(x=>x.v==null).length;const nm=(S.rows.find(x=>x.p===p)||{}).n||0;
@@ -4661,7 +4697,8 @@ function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;
   if(JB==="pres"){const R=S.rows.filter(x=>x.pct!=null).sort((a,b)=>b.pct-a.pct);
     body=R.length?`<div class="card"><div class="eb" style="margin-top:0">Assiduité · entraînements</div><p class="cap">${S.ns||0} séances notées · blessures et jours de match non comptés · <b style="color:#F2C200">moyenne du groupe ${Math.round(gp*100)} %</b></p>${R.map(x=>`<div class="j3cr"><span>${esc3(shn(x.p))}</span><div class="j3tr"><i style="width:${Math.round(x.pct*100)}%;background:${x.pct<.6?"#E5605B":x.pct<.8?"#F2994A":"#4CAF7D"}"></i></div><b>${Math.round(x.pct*100)} %<small>${x.tp}/${x.ns}${x.bl?` · ${x.bl} bl.`:""}</small></b></div>`).join("")}</div>`:`<div class="card"><p class="sub">Pas encore de présences notées.</p></div>`}
   return `${per}<div class="kpi"><div><b>${fr1(gAvg)}</b><small>étoiles P${n}${GRn.cats.length>1&&GRn.avg!=null?` · ${GRn.lab} ${fr1(GRn.avg)}`:" · moyenne"}</small></div><div><b>${TI.P0==null?"—":full+"/"+L.length}</b><small>tests complets</small></div><div><b>${gp!=null?Math.round(gp*100)+" %":"—"}</b><small>assiduité</small></div></div>
-   ${n===nmax?conseilsHtml():look}${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}`}
+   ${n===nmax?conseilsHtml():look}${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}
+   <div class="card"><div class="eb" style="margin-top:0">Documents</div><div class="j3docs"><button class="btn dkc" data-doc="pdf" data-dn="${n}">📄 Tableau du groupe · P${n} · PDF</button><button class="btn dkc" data-doc="fiches">🧾 Fiches complètes du groupe · PDF</button><button class="btn dkc" data-doc="xlsx">📊 Toute la saison · Excel</button></div><p class="cap">Usage interne : éducateurs et RTJ.</p></div>`}
 /* --- l'appel du jour --- */
 let AP3=null;
 function appelDate(){const t=today();if(sched(cat,t))return t;for(let k=1;k<=10;k++){const d=addD(t,-k);if(sched(cat,d)&&!satMatch(cat,d))return d}return t}
@@ -4686,7 +4723,7 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
   const segs=[["etoiles","Étoiles"],noT?null:["tests","Tests"],noM?null:["matchs","Matchs"],["pres","Présences"]].filter(Boolean);if(!segs.some(s=>s[0]===EV3))EV3="etoiles";
   let body="";
   if(EV3==="etoiles"){const P=perNow(t);let dp=null;try{dp=defPer();if(dp&&typeof dp==="object")dp=dp.n}catch(e){}dp=+dp||null;const open=dp===P.n;const n=open?P.n:(dp||P.n);const prev=n>1?n-1:null;
-    const st=p=>{const r=evR(cat,p,n);if(!r||!filled(r))return ["à noter","mu"];try{if(isVal(r))return ["validée","g"];if(isSent(r))return ["envoyée","b"]}catch(e){}return ["notée","y"]};
+    const st=p=>{const r=evR(cat,p,n);if(!r||!filled(r))return ["à noter","mu"];if((()=>{try{return typeof isAvis==="function"&&isAvis(cat)}catch(e){return false}})())return ["ton avis","y"];try{if(isVal(r))return ["validée","g"];if(isSent(r))return ["envoyée","b"]}catch(e){}return ["notée","y"]};
     n3EvN=n;const nf=L.filter(p=>filled(evR(cat,p,n))).length;const draft=L.filter(p=>{const r=evR(cat,p,n);try{return r&&filled(r)&&!isSent(r)&&!isVal(r)}catch(e){return false}}).length;
     const F=L.filter(p=>!gk(p));const ref=F.find(p=>prev&&fjAvg(p,prev)!=null);const D=ref?fjCrit(ref,prev):[];const famG=D.map((d,k)=>mean(F.map(x=>fjDom(x,prev)[k])));
     const cls=(x,g)=>x==null||g==null?"":x>=g?"g":"o";
@@ -4694,7 +4731,7 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
     body=`${!open&&P.n!==n?`<div class="card"><div class="eb" style="margin-top:0">Période ${P.n} · ${esc3(themeOf(cat,P.n))}</div><p class="sub" style="margin:4px 0 0">La saisie des étoiles de la période ${P.n} ouvre le ${(()=>{try{return openFrom(P)}catch(e){return "2 semaines avant la fin"}})()}.</p></div>`:""}
      <div class="card tap" data-evgo><div class="rg"><b>Période ${n} · ${nf}/${L.length} enfants notés</b><span class="pill ${draft?"w":nf===L.length?"ok":""}">${draft?draft+" en brouillon":nf===L.length?"complet":"en cours"}</span><small>Touche un enfant pour le noter</small></div><div class="j3tr" style="margin-top:10px"><i style="width:${L.length?Math.round(nf/L.length*100):0}%"></i></div></div>
      <div class="card"><div class="j3tbl"><table><tr><th>Joueur</th><th>P${n}</th>${D.map(d=>`<th>${esc3(d.name.split(" ")[0])} P${prev}</th>`).join("")}</tr>${D.length?`<tr class="avg"><td>Moyenne du groupe</td><td></td>${famG.map(x=>`<td>${fr1(x)}</td>`).join("")}</tr>`:""}${L.map(p=>{const f=prev?fjDom(p,prev):[];const s=st(p);return `<tr class="tap" data-evp="${esc3(p)}"><td class="n">${esc3(shn(p))}</td><td class="st ${s[1]}">${s[0]}</td>${D.map((d,k)=>`<td class="${gk(p)?"mu":cls(f[k],famG[k])}">${gk(p)?"":fr1(f[k])}</td>`).join("")}</tr>`}).join("")}</table></div>${D.length?`<p class="cap">Les colonnes rappellent les étoiles de la période ${prev} : vert au-dessus de la moyenne du groupe, orange en dessous.</p>`:""}</div>
-     ${!isRtj()&&draft?`<button class="btn yb" data-evsend="${n}">📤 Envoyer au RTJ (${draft})</button>`:""}${isRtj()&&pv?`<button class="btn yb" data-evgo>Valider les fiches envoyées (${pv})</button>`:""}`}
+     <button class="btn dkc j3wide" data-evtab>Saisir tout le groupe en tableau ›</button>${!isRtj()&&draft&&!(()=>{try{return typeof isAvis==="function"&&isAvis(cat)}catch(e){return false}})()?`<button class="btn yb" data-evsend="${n}">📤 Envoyer au RTJ (${draft})</button>`:""}${isRtj()&&pv?`<button class="btn yb" data-evgo>Valider les fiches envoyées (${pv})</button>`:""}`}
   if(EV3==="tests"){const TI=testInfo();const miss=TI.P0==null?[]:L.filter(p=>TI.T.some(t=>TI.val(p,t)==null));
     body=`<div class="hero"><div class="eb">Tests techniques${TI.P0!=null?" · "+(TP_NAME[TI.P0]||""):""}</div><h2>${TI.P0==null?"Pas encore de tests":miss.length?miss.length+" à rattraper":"Tout le groupe est passé"}</h2>${miss.length?`<p>${miss.slice(0,8).map(p=>esc3(pre(p))).join(", ")}${miss.length>8?"…":""}</p>`:"<p></p>"}<button class="btn dkb" data-evapp>Ouvrir l'appli Tests</button></div>
      ${TI.P0!=null?`<div class="card tap" data-evres><div class="rg"><b>Résultats du groupe</b><span class="go">›</span><small>Moyennes, meilleurs résultats et groupes de niveau</small></div></div>`:""}`}
@@ -4709,7 +4746,7 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
   v.innerHTML=dk(`<div class="h">Évaluer</div>${seg(segs,EV3,"ev3")}${body}`);
   v.querySelectorAll("[data-ev3]").forEach(b=>b.onclick=()=>{EV3=b.dataset.ev3;vEvaluer()});
   v.querySelectorAll("[data-evp]").forEach(r=>r.onclick=()=>openNoter(r.dataset.evp,n3EvN));
-  v.querySelectorAll("[data-evgo]").forEach(b=>b.onclick=()=>openNoter(null,n3EvN));
+  v.querySelectorAll("[data-evgo]").forEach(b=>b.onclick=()=>openNoter(null,n3EvN));const tb=v.querySelector("[data-evtab]");if(tb)tb.onclick=()=>{try{evMode="groupe";set("evMode","groupe");if(n3EvN){per=n3EvN;set("per",per)}}catch(e){}go("view-eval")};
   const sd=v.querySelector("[data-evsend]");if(sd)sd.onclick=()=>{const k=sendGroup(+sd.dataset.evsend);toast(`${k} fiche${k>1?"s":""} envoyée${k>1?"s":""} au RTJ ✓`);vEvaluer()};
   const ap=v.querySelector("[data-evapp]");if(ap)ap.onclick=()=>{try{openTestsApp()}catch(e){go("view-defis")}};
   const rs=v.querySelector("[data-evres]");if(rs)rs.onclick=()=>{JV="bilan";JB="tests";go("view-joueurs")};
@@ -4728,15 +4765,15 @@ function vNoter(){const v=document.getElementById("view-noter");const L=(players
   if(!NP||!L.includes(NP)){const n0=NPER||noterPer();NP=(isRtj()&&L.find(p=>{try{return needsVal(evR(cat,p,n0))}catch(e){return false}}))||L.find(p=>!filled(evR(cat,p,n0)))||L[0]}const n=NPER||noterPer();const p=NP,i=L.indexOf(p);
   let can=false;try{can=canEditP(n)}catch(e){}
   const r=evR(cat,p,n)||{};const D=domains(cat,p);const lines=D.flatMap(d=>d.lines);const nf=lines.filter(l=>r.f&&r.f[l.id]).length;
-  const pv=n>1?evR(cat,p,n-1):null;const lg=LEG();
+  const pv=n>1?evR(cat,p,n-1):null;const lg=LEG();const AV=(()=>{try{return avisOf(cat,p,n)}catch(e){return []}})();const ADJ=(()=>{try{return typeof isAvis==="function"&&isAvis(cat)}catch(e){return false}})();
   const lvl=x=>{if(!x)return "à observer";const a=lg[Math.floor(x)-1];return (x%1?String(x).replace(".",",")+" · ":"")+(a?a.name:"")};
   let stTag="";try{stTag=!filled(r)?"":isVal(r)?`<span class="pill ok">validée par le RTJ</span>`:isSent(r)?`<span class="pill">envoyée au RTJ</span>`:filled(r)?`<span class="pill w">brouillon</span>`:""}catch(e){}
   const row=l=>{const x=r.f?r.f[l.id]||0:0;const pvx=pv&&pv.f?pv.f[l.id]:0;return `<div class="j3crit${x?" on":""}"><div class="j3q">${esc3(l.name)}</div>
     <div class="j3st" data-l="${esc3(l.id)}">${[1,2,3,4].map(k=>`<button class="${x>=k?"on":x===k-.5?"half":""}" data-k="${k}" ${can?"":"disabled"} aria-label="${k} sur 4">★</button>`).join("")}</div>
-    <div class="j3lv"><b>${esc3(lvl(x))}</b>${pvx?`<small>P${n-1} : ${String(pvx).replace(".",",")}</small>`:""}</div></div>`};
+    <div class="j3lv"><b>${esc3(lvl(x))}</b>${pvx?`<small>P${n-1} : ${String(pvx).replace(".",",")}</small>`:""}</div>${AV.length?`<div class="j3av2">${AV.map(a=>{const y=(a.a.f||{})[l.id];return y?`<span>👤 ${esc3(a.w)} ${String(y).replace(".",",")}</span>`:""}).join("")}</div>`:""}</div>`};
   v.innerHTML=dk(`<div class="j3fh"><button class="j3back" data-nback>‹ Évaluer</button><span></span><button class="j3nb" data-nj="-1">‹</button><span class="j3cnt">${i+1}/${L.length}</span><button class="j3nb" data-nj="1">›</button></div>
    <div class="j3id"><div class="j3av big${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><div class="h" style="font-size:28px">${esc3(shn(p))}</div><p class="sub" style="margin:2px 0 0">Période ${n}${gk(p)?" · grille des gardiens":""} · ${nf}/${lines.length} critères ${stTag}</p></div></div>
-   <div class="j3tr" style="margin:0 0 12px"><i style="width:${lines.length?Math.round(nf/lines.length*100):0}%"></i></div>
+   <div class="j3tr" style="margin:0 0 12px"><i style="width:${lines.length?Math.round(nf/lines.length*100):0}%"></i></div>${ADJ?`<div class="card"><p class="sub" style="margin:0">✏️ <b style="color:#fff">Ton avis personnel</b> : le référent le voit à côté de ses étoiles. Seule sa fiche part au RTJ.</p></div>`:AV.length?`<p class="cap" style="margin:-4px 0 10px">👤 Sous chaque critère : l'avis de ${AV.map(a=>esc3(a.w)).join(", ")}.</p>`:""}
    ${can?"":`<div class="card"><p class="sub" style="margin:0">${(()=>{try{return "La saisie de la période "+n+" ouvre le "+openFrom(PERIODS[n-1])+"."}catch(e){return "Saisie fermée pour cette période."}})()}</p></div>`}
    <details class="j3d" style="margin:0 0 10px;border:0;padding:0"><summary>Ce que veut dire chaque niveau</summary>${lg.map((l,k)=>`<div class="gi"><span class="gt w">${"★".repeat(k+1)}</span><div><b>${esc3(l.name)}</b>${l.desc?`<small>${esc3(l.desc)}</small>`:""}</div></div>`).join("")}<p class="cap">Demi-étoile : touche deux fois la même étoile. Une 3e fois efface.</p></details>
    ${D.map(d=>{const dn=d.lines.filter(l=>r.f&&r.f[l.id]).length;return `<div class="card"><div class="rg"><b>${esc3(d.name)}</b><span class="pill ${dn===d.lines.length?"ok":""}">${dn}/${d.lines.length}</span></div>${d.lines.map(row).join("")}</div>`}).join("")}
@@ -4763,26 +4800,38 @@ function clubAvg(n){const R=[];CATS.forEach(c=>(players(c)||[]).forEach(p=>{cons
 function lastPerC(c){for(let n=5;n>=1;n--){if((players(c)||[]).some(p=>{const r=store.evals[key(c,p,n)];return r&&r.f&&Object.values(r.f).some(Boolean)}))return n}return null}
 /* une séance préparée par l'assistant, sur un point précis */
 let SPROMPT=null;function prepSeance(txt){SPROMPT=txt;go("view-seance")}
-function conseils(){const c=cat,n=lastPer(),L=players(c)||[];const G=catFam(c,n),GR=gridFam(c,n),S=pmS(),TI=testInfo();const th=themeOf(c,perNow(today()).n);const out=[];
-  if(G.N>=3){const ix=G.fam.map((v,k)=>[k,v,GR.fam[k]]).filter(x=>x[1]!=null);
-    const low=ix.slice().sort((a,b)=>(a[1]-(GR.cats.length>1&&a[2]!=null?a[2]:0))-(b[1]-(GR.cats.length>1&&b[2]!=null?b[2]:0))||a[1]-b[1])[0];
-    if(low){const d=G.D[low[0]];const cr=d.lines.map(l=>[l.short||l.name,mean(L.filter(p=>!gk(p)).map(p=>{const r=store.evals[key(c,p,n)];return r&&r.f?r.f[l.id]||null:null}))]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]).slice(0,2);
-      out.push({k:"prio",t:"Priorité du groupe",h:`${d.name} · ${fr1(low[1])} ★`,s:`${GR.cats.length>1&&low[2]!=null?`moyenne ${GR.lab} : ${fr1(low[2])} · `:""}à travailler d'abord : ${cr.map(x=>`${x[0]} (${fr1(x[1])})`).join(", ")}`,
-        q:`${c}, séance pour faire progresser le groupe en ${d.name.toLowerCase()} : ${cr.map(x=>x[0].toLowerCase()).join(" et ")}${th?`, en lien avec le thème de la période (${th.toLowerCase()})`:""}`})}
-    const top=ix.slice().sort((a,b)=>b[1]-a[1])[0];if(top&&(!low||top[0]!==low[0]))out.push({k:"fort",t:"Point d'appui",h:`${G.D[top[0]].name} · ${fr1(top[1])} ★`,s:`Le groupe s'appuie dessus : ${GR.cats.length>1&&top[2]!=null?`moyenne ${GR.lab} ${fr1(top[2])}`:"son meilleur thème"}`})}
-  if(TI.P0!=null){const sc=TI.T.map(t=>({t,vs:L.map(p=>[p,TI.val(p,t)]).filter(x=>x[1]!=null)})).filter(x=>x.vs.length>=6);
-    if(sc.length){const x=sc[0];const s=x.vs.slice().sort((a,b)=>x.t.lower?a[1]-b[1]:b[1]-a[1]);const k=Math.ceil(s.length/3);const Gs=[s.slice(0,k),s.slice(k,2*k),s.slice(2*k)].filter(g=>g.length);
-      out.push({k:"niv",t:"Travailler par niveaux",h:`${tname(x.t)} : ${Gs.length} groupes`,s:Gs.map((g,i)=>`G${i+1} : ${g.map(y=>pre(y[0])).join(", ")}`).join(" · "),q:`${c}, séance avec des ateliers par niveaux (${Gs.length} groupes) sur ${tname(x.t).toLowerCase()}`})}}
-  /* enfants à accompagner */
-  const acc=[];const F=L.filter(p=>!gk(p));
-  F.forEach(p=>{const why=[];const d=fjDom(p,n);const below=d.filter((v,k)=>v!=null&&G.fam[k]!=null&&v<G.fam[k]-.3).length;if(below>=3)why.push("en dessous du groupe sur "+below+" thèmes");
+const FAMLAB=n=>{const s=String(n).toLowerCase();if(/technique|geste|maîtrise/.test(s))return "freinés par le ballon";if(/information|voir le jeu/.test(s))return "lèvent peu la tête avant de recevoir";if(/collectif|tactique|intelligence/.test(s))return "encore peu dans le jeu collectif";if(/mental|psycho|comportement|attitude|plaisir/.test(s))return "à encourager : confiance et engagement";if(/athl|physique|motric|bouger/.test(s))return "à faire progresser en coordination et vitesse";return "en retrait en "+s};
+const tfam=t=>String(t.id).replace(/[dga]$/,"");const tfamName=t=>tname(t).replace(/\s*(pied\s*)?(droit|gauche|alterné|alt\.?)\s*$/i,"").replace(/\s*·\s*$/,"").replace(/\s+[DG]$/,"").trim();
+function conseils(){const c=cat,n=lastPer(),L=players(c)||[];const G=catFam(c,n),GR=gridFam(c,n),S=pmS(),TI=testInfo();const th=themeOf(c,perNow(today()).n);const out=[];const F=L.filter(p=>!gk(p));const cmp=GR.cats.length>1;
+  if(G.N>=3){const ix=G.fam.map((v,k)=>[k,v,GR.fam[k]]).filter(x=>x[1]!=null);const gap=x=>x[1]-(cmp&&x[2]!=null?x[2]:0);
+    const lows=ix.slice().sort((a,b)=>gap(a)-gap(b)||a[1]-b[1]).slice(0,2);
+    lows.forEach((low,ii)=>{const d=G.D[low[0]];const cr=d.lines.map(l=>[l.short||l.name,mean(F.map(p=>{const r=store.evals[key(c,p,n)];return r&&r.f?r.f[l.id]||null:null}))]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]).slice(0,2);
+      if(ii===1&&cmp&&low[2]!=null&&low[1]>=low[2])return;
+      out.push({k:"prio",t:ii?"Deuxième priorité":"Priorité du groupe",h:`${d.name} · ${fr1(low[1])} ★`,s:`${cmp&&low[2]!=null?`moyenne ${GR.lab} : ${fr1(low[2])} · `:""}à travailler d'abord : ${cr.map(x=>`${x[0]} (${fr1(x[1])})`).join(", ")}`,
+        q:`${c}, séance pour faire progresser tout le groupe en ${d.name.toLowerCase()} : ${cr.map(x=>x[0].toLowerCase()).join(" et ")}${th?`, en lien avec le thème de la période (${th.toLowerCase()})`:""}`})});
+    /* groupes de travail : les enfants nettement en dessous du groupe sur un thème */
+    const grp=[];G.D.forEach((d,k)=>{if(G.fam[k]==null)return;const who=F.filter(p=>{const v=fjDom(p,n)[k];return v!=null&&v<=G.fam[k]-.4});if(who.length>=2&&who.length<=Math.ceil(F.length/2))grp.push({d,k,who,dep:mean(who.map(p=>G.fam[k]-fjDom(p,n)[k]))})});
+    grp.sort((a,b)=>b.dep-a.dep).slice(0,3).forEach(g=>{const cr=g.d.lines.map(l=>[l.short||l.name,mean(g.who.map(p=>{const r=store.evals[key(c,p,n)];return r&&r.f?r.f[l.id]||null:null}))]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]).slice(0,2);
+      out.push({k:"grp",t:"Groupe de travail",h:`${g.who.length} enfants ${FAMLAB(g.d.name)}`,s:`${g.who.map(pre).join(", ")} · ${g.d.name} : ${cr.map(x=>x[0].toLowerCase()).join(", ")}`,
+        q:`${c}, séance avec un atelier différencié pour ${g.who.length} joueurs ${FAMLAB(g.d.name)} (${g.d.name.toLowerCase()} : ${cr.map(x=>x[0].toLowerCase()).join(" et ")}), le reste du groupe sur le thème de la période${th?` (${th.toLowerCase()})`:""}`})})}
+  if(TI.P0!=null){/* niveaux sur le test le plus dispersé (une seule famille de tests : jonglerie, slalom…) */const fams={};TI.T.forEach(t=>{(fams[tfam(t)]=fams[tfam(t)]||[]).push(t)});
+    const sc=Object.values(fams).map(ts=>{const rk={};let ok=0;ts.forEach(t=>{const vs=L.map(p=>[p,TI.val(p,t)]).filter(x=>x[1]!=null);if(vs.length<6)return;ok++;const s=vs.slice().sort((a,b)=>t.lower?a[1]-b[1]:b[1]-a[1]);s.forEach((x,i)=>{(rk[x[0]]=rk[x[0]]||[]).push(i/(s.length-1||1))})});
+      const arr=Object.entries(rk).map(([p,a])=>[p,mean(a)]).sort((a,b)=>a[1]-b[1]);const vals=ts.flatMap(t=>L.map(p=>TI.val(p,t)).filter(x=>x!=null));const m=mean(vals),sd=Math.sqrt(mean(vals.map(x=>(x-m)*(x-m)))||0);return {ts,arr,cv:m?sd/Math.abs(m):0,ok}}).filter(x=>x.ok&&x.arr.length>=6).sort((a,b)=>b.cv-a.cv);
+    if(sc.length){const x=sc[0];const k=Math.ceil(x.arr.length/3);const Gs=[x.arr.slice(0,k),x.arr.slice(k,2*k),x.arr.slice(2*k)].filter(g=>g.length);const nm=tfamName(x.ts[0]);
+      out.push({k:"niv",t:"Travailler par niveaux",h:`${nm} : ${Gs.length} groupes`,s:Gs.map((g,i)=>`G${i+1} : ${g.map(y=>pre(y[0])).join(", ")}`).join(" · "),q:`${c}, séance avec des ateliers par niveaux (${Gs.length} groupes) sur ${nm.toLowerCase()}`})}
+    /* pied faible */const by={};TI.T.forEach(t=>{const m=String(t.id).match(/^(.*?)([dg])$/);if(m)(by[m[1]]=by[m[1]]||{})[m[2]]=t});let best=null;
+    Object.values(by).forEach(o=>{if(!o.d||!o.g)return;const md=mean(L.map(p=>TI.val(p,o.d))),mg=mean(L.map(p=>TI.val(p,o.g)));if(md==null||mg==null)return;const gp=o.d.lower?(mg-md)/md:(md-mg)/Math.max(md,.01);if(gp>.15&&(!best||gp>best.gp))best={o,md,mg,gp}});
+    if(best){const u=best.o.d.unit==="s"?" s":"";const nm=tfamName(best.o.d);out.push({k:"pied",t:"Pied gauche",h:`${nm} : ${fr2(best.mg)}${u} à gauche, ${fr2(best.md)}${u} à droite`,s:"Le pied gauche est nettement en retrait",q:`${c}, séance où le pied gauche est très sollicité (passes, conduite, frappes), sous forme de jeux`})}}
+  const acc=[];F.forEach(p=>{const why=[];const d=fjDom(p,n);const below=d.filter((v,k)=>v!=null&&G.fam[k]!=null&&v<G.fam[k]-.3).length;if(below>=3)why.push("en dessous du groupe sur "+below+" thèmes");
     if(n>1){const a=fjAvg(p,n),b=fjAvg(p,n-1);if(a!=null&&b!=null&&a<b-.4)why.push("étoiles en baisse ("+fr1(b)+" → "+fr1(a)+")")}
     const r=S.rows.find(x=>x.p===p);if(r&&r.flagP)why.push("assiduité "+Math.round(r.pct*100)+" %");if(why.length)acc.push([p,why])});
-  if(acc.length)out.push({k:"acc",t:"Enfants à accompagner",h:acc.slice(0,4).map(x=>pre(x[0])).join(", ")+(acc.length>4?"…":""),s:acc.slice(0,4).map(x=>`${pre(x[0])} : ${x[1].join(", ")}`).join(" · ")});
-  const best=F.map(p=>[p,fjAvg(p,n)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  if(best.length>=3&&G.avg!=null&&best[2][1]>G.avg+.3)out.push({k:"top",t:"Les plus avancés",h:best.map(x=>pre(x[0])).join(", "),s:"À mettre en difficulté : contraintes en plus, rôle de capitaine d'atelier"});
+  if(acc.length)out.push({k:"acc",t:"Enfants à accompagner",h:acc.slice(0,5).map(x=>pre(x[0])).join(", ")+(acc.length>5?"…":""),s:acc.slice(0,5).map(x=>`${pre(x[0])} : ${x[1].join(", ")}`).join(" · ")});
+  const best3=F.map(p=>[p,fjAvg(p,n)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(best3.length>=3&&G.avg!=null&&best3[2][1]>G.avg+.3)out.push({k:"top",t:"Les plus avancés",h:best3.map(x=>pre(x[0])).join(", "),s:"À mettre en difficulté : contraintes en plus, rôle de capitaine d'atelier"});
+  const fort=G.N>=3?G.fam.map((v,k)=>[k,v,GR.fam[k]]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0]:null;
+  if(fort&&!out.some(o=>o.k==="prio"&&o.h.startsWith(G.D[fort[0]].name)))out.push({k:"fort",t:"Point d'appui",h:`${G.D[fort[0]].name} · ${fr1(fort[1])} ★`,s:`Le groupe s'appuie dessus${cmp&&fort[2]!=null?` · moyenne ${GR.lab} ${fr1(fort[2])}`:""}`});
   return {n,out,G,GR}}
-const CI={prio:"w",fort:"ok",niv:"b",acc:"w",top:"ok"};
+const CI={prio:"w",fort:"ok",niv:"b",acc:"w",top:"ok",grp:"b",pied:"w"};
 function conseilsHtml(max){const C=conseils();if(!C.out.length)return "";const L=C.out.slice(0,max||9);
   return `<div class="card"><div class="eb" style="margin-top:0">Pour faire progresser le groupe · P${C.n}</div>${L.map((o,i)=>`<div class="gi"><span class="gt ${CI[o.k]}">${o.t}</span><div><b>${esc3(o.h)}</b><small>${esc3(o.s)}</small>${o.q?`<button class="j3prep" data-prep="${i}">🎤 Préparer une séance là-dessus</button>`:""}</div></div>`).join("")}</div>`}
 function bindPrep(v){const C=conseils();v.querySelectorAll("[data-prep]").forEach(b=>b.onclick=()=>prepSeance(C.out[+b.dataset.prep].q))}
@@ -5302,4 +5351,6 @@ body.n3 .vintro{display:none}
 body.n3 .jperseg .jsea:not([aria-pressed="true"]){background:#1D3A5E!important;color:#F3F6FA!important;border-color:#2A4A70!important}
 body.n3 .jperseg .jsea:not([aria-pressed="true"]) small{color:#AFC0D6!important}
 body.n3 .prtodo{background:#17304F;border-color:rgba(242,153,74,.45)}
+body.n3 #view-match #mtcancel{display:none}
+body.n3 .mtpaper h3{margin:22px 0 10px;padding:10px 12px;border-radius:10px;background:#1D3A5E;color:#F2C200;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
 </style></body></html>
