@@ -263,6 +263,27 @@ function skPath(pts){const P=pts.map(p=>[p.x??p[0],p.y??p[1]]);const segs=[];let
 function skSmooth(pts){const P=pts.map(p=>[p.x??p[0],p.y??p[1]]);const out=[P[0]];const q=(a,c,e,n)=>{for(let k=1;k<=n;k++){const t=k/n,u=1-t;out.push([u*u*a[0]+2*u*t*c[0]+t*t*e[0],u*u*a[1]+2*u*t*c[1]+t*t*e[1]])}};
   let cur=P[0];for(let i=1;i<P.length-1;i++){const m=[(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2];q(cur,P[i],m,12);cur=m}
   const l=P[P.length-1];q(cur,l,l,6);return out}
+/* 30/11 : toutes les fiches du catalogue s'animent : « ▶ Voir l'atelier » fait jouer chaque flèche dans l'ordre (passe, conduite, course, tir) */
+function scAnim(box,sc){const arr=(sc.arrows||[]).filter(a=>(a.p||[]).length>=2);if(!arr.length)return;const svg=box.querySelector("svg");if(!svg)return;
+  const S=10,pad=2.6,X=x=>(x+pad)*S,Y=y=>(y+pad)*S,NS="http://www.w3.org/2000/svg",mk=(t,at,par)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);(par||svg).appendChild(e);return e};
+  const PL=sc.players||[];const near=(x,y)=>{let b=null,d=2.2;PL.forEach(p=>{const q=Math.hypot(p.x-x,p.y-y);if(q<d){d=q;b=p}});return b};
+  const LAB={p:"Passe",c:"Conduite de balle",m:"Course sans ballon",s:"Frappe"};const DUR={p:.9,s:.8,c:1.8,m:1.5};
+  const steps=arr.map(a=>{const k={c:1,m:1,p:1,s:1}[a.k]?a.k:"m";const pts=a.p;const path=mk("path",{d:pts.map((q,i)=>(i?"L":"M")+X(q[0])+" "+Y(q[1])).join(" "),fill:"none",stroke:"none"});const pl=near(pts[0][0],pts[0][1]);return {k,path,len:path.getTotalLength(),pl,d:DUR[k]}});
+  const layer=mk("g",{});const ctl=document.createElement("div");ctl.className="ctl";const play=document.createElement("button");play.className="play";play.textContent="▶ Voir l'atelier";ctl.appendChild(play);const say=document.createElement("div");say.className="say";box.appendChild(ctl);box.appendChild(say);
+  const col=p=>({b:"#1E56C9",r:"#D64545",y:"#F2C200",v:"#7E3FB5",j:"#F07D00",g:"#14213D",e:"#5A6270"}[p&&p.c]||"#1E56C9");
+  /* éléments du schéma fixe qui bougent pendant l'animation : on les estompe pour ne pas les voir en double */
+  const circ=[...svg.querySelectorAll("circle")];const at=(x,y,r)=>circ.filter(c=>Math.abs(+c.getAttribute("cx")-x)<.6&&Math.abs(+c.getAttribute("cy")-y)<.6&&Math.abs(+c.getAttribute("r")-r)<.6);
+  const ghosts=[];steps.forEach(st=>{const q0=st.path.getPointAtLength(0);if(st.pl&&(st.k==="m"||st.k==="c"))ghosts.push(...at(X(st.pl.x),Y(st.pl.y),9.5));(sc.balls||[]).forEach(b=>{if(Math.hypot(X(b.x)-q0.x,Y(b.y)-q0.y)<26&&st.k!=="m")circ.forEach(c=>{if(Math.hypot(+c.getAttribute("cx")-X(b.x),+c.getAttribute("cy")-Y(b.y))<.6)ghosts.push(c)})})});
+  const ghost=on=>ghosts.forEach(c=>c.style.opacity=on?".18":"");
+  let raf=0,run=false;const T=steps.reduce((a,s)=>a+s.d+.35,0);
+  const draw=t=>{layer.innerHTML="";let acc=0,cur=null,ball=null;const pos=new Map();
+    steps.forEach((st,i)=>{const t0=acc,t1=acc+st.d;acc=t1+.35;if(t<t0)return;const f=Math.min(1,(t-t0)/st.d);const q=st.path.getPointAtLength(st.len*f);if(t<=t1+.35)cur=st;
+      if(st.k==="m"||st.k==="c")pos.set(st.pl||st,{q,c:col(st.pl)});if(st.k!=="m")ball={x:q.x+(st.k==="c"?5:0),y:q.y+(st.k==="c"?5:0)}});
+    pos.forEach(v=>mk("circle",{cx:v.q.x,cy:v.q.y,r:9.5,fill:v.c,stroke:"#fff","stroke-width":2},layer));
+    if(ball)mk("circle",{cx:ball.x,cy:ball.y,r:5.5,fill:"#fff",stroke:"#14213D","stroke-width":1.4},layer);
+    say.textContent=cur?`${steps.indexOf(cur)+1}/${steps.length} · ${LAB[cur.k]}`:""};
+  play.onclick=()=>{if(run){cancelAnimationFrame(raf);run=false;play.textContent="▶ Revoir";return}run=true;ghost(true);play.textContent="⏸ Pause";let st=null;const fr=ts=>{if(st==null)st=ts;const t=(ts-st)/1000;draw(Math.min(t,T));if(t<T+1.2)raf=requestAnimationFrame(fr);else{run=false;layer.innerHTML="";ghost(false);say.textContent="";play.textContent="▶ Revoir"}};raf=requestAnimationFrame(fr)};
+  say.textContent=steps.length+" action"+(steps.length>1?"s":"")+" à voir"}
 function fSchema(sc){
   if(!sc) return "";
   const [L,W]=sc.f; const S=10, pad=2.6;
@@ -421,11 +442,20 @@ function compose(b){const lib=LIB.filter(x=>x.cats.includes(b.cat));if(!b.th.len
   /* durées : fixes + le reste réparti */const fixed={accueil:5,pause:3,bilan:3};let rest=b.dur-blocks.reduce((a,x)=>a+(fixed[x.k]||0),0);const libB=blocks.filter(x=>x.k==="lib"||x.k==="rot");const w=x=>x.k==="rot"?x.stations.length:x.role==="Mise en train"?.7:x.role==="Match"?.9:1;const W=libB.reduce((a,x)=>a+w(x),0);
   libB.forEach(x=>{x.m=Math.max(5,Math.round(rest*w(x)/W));if(x.k==="rot")x.m=Math.max(x.stations.length*5,Math.round(x.m/x.stations.length)*x.stations.length)});blocks.forEach(x=>{if(fixed[x.k])x.m=fixed[x.k]});const diff=b.dur-blocks.reduce((a,x)=>a+x.m,0);libB[libB.length-1].m+=diff;
   return {brief:b,blocks,titre:`${b.cat} · ${th.map(t=>({conduite:"conduite",dribble:"dribble",surfaces:"toutes surfaces",duel:"duel",passe:"passe",controle:"contrôle",frappe:"frappe",motricite:"motricité",finition:"finition"})[t]).join(", ")}`}}
-function swapBlock(se,i,want){const b=se.blocks[i];if(!b||b.k!=="lib")return null;const cur=LIB.find(x=>x.id===b.id);const ids=se.blocks.filter(x=>x.k==="lib").map(x=>x.id);
-  const th=want&&want.length?want:se.brief.th.length?se.brief.th:cur.th;const c=LIB.filter(x=>x.cats.includes(se.brief.cat)&&x.type===cur.type&&!ids.includes(x.id)).sort((p,q)=>score(q,th)-score(p,th));if(!c.length)return null;b.id=c[0].id;return c[0]}
+/* 30/11 : « Autre atelier » propose vraiment autre chose : jamais une variante du même jeu (« 1, 2, 3 soleil » / « 1, 2, 3 soleil · ballon au pied »), et on ne revient pas sur ceux déjà vus tant qu'il en reste */
+const famN=n=>nrm(String(n||"").split(/\s[·–—-]\s|\(/)[0]).replace(/[^a-z0-9]+/g," ").trim();
+const sameFam=(a,b)=>{const x=famN(a),y=famN(b);return !!x&&!!y&&(x===y||x.startsWith(y+" ")||y.startsWith(x+" "))};
+function pickOther(se,cur,type,seen,th){const used=usedIds(se);const names=seen.map(id=>{const L=findId(id);return L?(L.nom||(L.at&&L.at.nom)):""}).concat(cur.nom);
+  const pool=LIB.filter(x=>x.cats.includes(se.brief.cat)&&x.type===type&&!used.includes(x.id));
+  let c=pool.filter(x=>!seen.includes(x.id)&&!names.some(n=>sameFam(n,x.nom)));
+  if(!c.length){seen.length=0;c=pool.filter(x=>!sameFam(x.nom,cur.nom))}
+  if(!c.length)c=pool;if(!c.length)return null;c.sort((p,q)=>score(q,th)-score(p,th));return c[0]}
+function swapBlock(se,i,want){const b=se.blocks[i];if(!b||b.k!=="lib")return null;const cur=findId(b.id)||LIB.find(x=>x.id===b.id);if(!cur)return null;
+  const th=want&&want.length?want:se.brief.th.length?se.brief.th:cur.th;b.seen=Array.isArray(b.seen)?b.seen:[];if(!b.seen.includes(b.id))b.seen.push(b.id);
+  const n=pickOther(se,cur,cur.type,b.seen,th);if(!n)return null;b.id=n.id;b.seen.push(n.id);return n}
 function usedIds(se){const u=[];se.blocks.forEach(x=>{if(x.k==="lib")u.push(x.id);if(x.k==="rot")x.stations.forEach(v=>{if(typeof v==="string")u.push(v)})});return u}
-function swapStation(se,i,j){const b=se.blocks[i];const cur=getL(b.stations[j]);const used=usedIds(se);const th=se.brief.th.length?se.brief.th:cur.th;
-  const c=LIB.filter(x=>x.cats.includes(se.brief.cat)&&x.type==="at"&&!used.includes(x.id)).sort((p,q)=>score(q,th)-score(p,th));if(!c.length)return null;b.stations[j]=c[0].id;return c[0]}
+function swapStation(se,i,j){const b=se.blocks[i];const cur=getL(b.stations[j]);const th=se.brief.th.length?se.brief.th:cur.th;b.seen=Array.isArray(b.seen)?b.seen:[];const v=b.stations[j];if(typeof v==="string"&&!b.seen.includes(v))b.seen.push(v);
+  const n=pickOther(se,cur,"at",b.seen,th);if(!n)return null;b.stations[j]=n.id;b.seen.push(n.id);return n}
 /* atelier créé par l'IA : texte + schéma (plots, joueurs, flèches) animé */
 const escH=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const clampN=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
@@ -531,7 +561,7 @@ function render(flash){if(TM)stopTimer(false);const se=S.se;flash=flash||[];docu
   let t0=0;out.innerHTML=perL+`<div class="sum"><span>${b.cat}</span><span>${tot} min</span><span>${b.eff} joueurs</span><span>${(b.th||[]).map(t=>THN[t]||t).join(" · ")||"thème libre"}</span><span>${se.blocks.some(x=>x.k==="rot")?"ateliers tournants":"ateliers à la suite"}</span></div><div class="tl">${se.blocks.map((x,i)=>`<a href="#b${i}" style="width:${x.m/tot*100}%;background:${colOf(x)}">${x.m>=10?x.m+"'":""}</a>`).join("")}</div>`+
    se.blocks.map((x,i)=>{if(x.k==="rot"){const s=rotHTML(x,i,b,t0);t0+=x.m;return s}const L=x.k==="lib"||x.k==="new"?getL(x):null;let h=L?L.html:FIX[x.k].html;if(L&&L.id==="match")h=h.replace(/\{N\}/g,N).replace("{L}",sz[0]).replace("{l}",sz[1]).replace("{REGLE}",(b.th||[]).includes("duel")||(b.th||[]).includes("conduite")?"<b>Règle du jour</b> : un but marqué en conduisant le ballon dans le but compte double.":"<b>Règle du jour</b> : un but après une passe compte double.");
      const s=`<section id="b${i}" style="--c:${colOf(x)}" class="${flash.includes(i)?"new":""}"><div class="sh"><h2>${x.role?x.role+" · ":""}${nomOf(x)}</h2><span class="min">${x.m} min · ${t0}'→${t0+x.m}'</span></div>${L&&L.ia?tagIA(L):""}${L?L.th.map(t=>`<span class="tag">${TL(t)}</span>`).join(""):""}${h}${L?`<div data-an="${i}"></div><div class="alt">${L.ia?`<button data-ask="Remplace l'atelier « ${escH(L.nom)} » par un autre">⇄ Autre atelier</button>`:`<button data-sw="${i}">⇄ Autre atelier</button>`}</div>`:""}<div class="tim"><button data-tm="${i}">⏱ Lancer ${x.m} min</button><b id="tm${i}">${x.m}:00</b><button data-tr="${i}" title="Remettre à zéro">↺</button></div></section>`;t0+=x.m;return s}).join("");
-  const mount=(box,L)=>{if(L.sc){box.innerHTML=`<div class="fsch">${fSchema(L.sc)}</div>`;return}if(!L.an){box.innerHTML=`<p class="cap" style="color:var(--mut);font-size:12.5px;margin:8px 0 0">Pas de schéma pour cet atelier.</p>`;return}const tmp=document.createElement("div");const F=field(tmp,[0,0,1,1]);const A=L.an(F);F.s.setAttribute("viewBox",A.vb.join(" "));box.appendChild(F.s);anim(box,F,A)};
+  const mount=(box,L)=>{if(L.sc){box.innerHTML=`<div class="fsch">${fSchema(L.sc)}</div>`;try{scAnim(box,L.sc)}catch(e){}return}if(!L.an){box.innerHTML=`<p class="cap" style="color:var(--mut);font-size:12.5px;margin:8px 0 0">Pas de schéma pour cet atelier.</p>`;return}const tmp=document.createElement("div");const F=field(tmp,[0,0,1,1]);const A=L.an(F);F.s.setAttribute("viewBox",A.vb.join(" "));box.appendChild(F.s);anim(box,F,A)};
   se.blocks.forEach((x,i)=>{try{if(x.k==="lib"||x.k==="new")mount(out.querySelector(`[data-an="${i}"]`),getL(x));if(x.k==="rot")x.stations.forEach((v,j)=>mount(out.querySelector(`[data-an="${i}-${j}"]`),getL(v)))}catch(e){}});
   out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button id="pdfb">🖨 Imprimer ou enregistrer en PDF</button></div>`);$("pdfb").onclick=()=>{n3ev("seance:pdf");document.querySelectorAll("details").forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
   out.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>send(b.dataset.ask));
@@ -558,8 +588,9 @@ function spoken(t){const w=Object.keys(NB).sort((a,b)=>b.length-a.length).join("
   t=t.replace(/\b(\d{1,2})\s*jours?\b/gi,"$1 joueurs");
   t=t.replace(/\b(une|1)\s*heure\s*(et\s*)?(quart|quinze)\b/gi,"1 h 15").replace(/\b(une|1)\s*heure\s*(et\s*)?(demie|trente)\b/gi,"1 h 30").replace(/\b(une|1)\s*heure\s*(quarante[- ]cinq)\b/gi,"1 h 45").replace(/\b(une|1)\s*heure\b/gi,"1 h").replace(/\b(\d)\s*heures?\b/gi,"$1 h");
   return t}
+let REQ=0,REQOK=0,SEOK=null;
 const n3ev=c=>{try{if(window.parent!==window)parent.postMessage({n3ev:c},"*")}catch(e){}};
-async function send(text){text=spoken(String(text||"").trim());if(!text||BUSY)return;BUSY=true;document.body.classList.add("busy");stopListen(true);
+async function send(text){text=spoken(String(text||"").trim());if(!text)return;if(BUSY)REQ++;BUSY=true;document.body.classList.add("busy");stopListen(true);
   ["q","q0"].forEach(id=>{$(id).value="";grow($(id))});document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const tn=nrm(text);
   /* nouvelle séance par défaut ; modification seulement si la phrase le dit clairement */
@@ -578,8 +609,15 @@ async function send(text){text=spoken(String(text||"").trim());if(!text||BUSY)re
       if(j&&j.ok&&j.atelier){if(!(j.atelier.cats||[]).includes(ub.cat))j.atelier.cats=(j.atelier.cats||[]).concat(ub.cat);CLUB.push(j.atelier);saveClub();
         text=(text||"Séance")+` — intègre l'atelier « ${j.atelier.at.nom} » (id ${j.atelier.id}) tiré du lien de l'éducateur`;bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Lien lu : <b>${escH(j.atelier.at.nom)}</b> est ajouté à tes ateliers. Je l'intègre à la séance…`,true)}
       else bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je n'ai pas pu lire ce lien. Je fais la séance sans (tu peux me décrire l'atelier en une phrase).`,true)}catch(e){bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je n'ai pas pu lire ce lien. Je fais la séance sans.`,true)}}
+  const myReq=++REQ,seBefore=S.se?JSON.parse(JSON.stringify(S.se)):null;
   let reply=null;let ai=null;try{ai=await askClaude(text,isNew)}catch(e){}
+  /* 30/11 : l'éducateur a repris le micro (ou relancé une demande) pendant que celle-ci tournait : on l'abandonne sans rien afficher */
+  if(myReq!==REQ){S.se=REQOK>myReq?SEOK:seBefore;save();return}
+  REQOK=myReq;
   if(ai&&ai.reply)reply=ai.reply;else{const e=S.se&&!isNew?localEdit(text):null;if(e)reply=e;else{const b=parseBrief(text,S.se?{cat:S.se.brief.cat,eff:S.se.brief.eff,dur:S.se.brief.dur}:null);b.exclude=(S.recent||[]).slice();if(false){}else{S.se=compose(b);reply=`Voilà ta séance <b>${S.se.brief.cat}</b> de <b>${S.se.brief.dur} min</b> pour <b>${S.se.brief.eff} joueurs</b>. Touche ▶ pour voir chaque atelier.`}}}
+  SEOK=S.se;
+  /* 30/11 : séance lancée depuis un jour du calendrier → rangée automatiquement à ce jour (et remise à jour à chaque modification) */
+  if(PLAN_AUTO&&PLAN_D&&S.se&&S.se.brief.cat===PLAN_AUTO){planSave(PLAN_D,true);const dd=new Date(PLAN_D+"T12:00:00");reply+=`<br><small>📅 Rangée au <b>${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b> : elle s'affichera sur l'accueil ce jour-là. Autre date : bouton 📅.</small>`}
   n3ev((isNew?"seance:nouvelle":"seance:modif")+(ai&&ai.reply?"":":simple")+(S.se?":"+S.se.brief.cat+":"+S.se.brief.dur+"min":""));
   if(ai&&ai.err)reply=reply+`<br><small>(IA momentanément indisponible : ${ai.err}. Séance faite en mode simple.)</small>`;
   save();const now=S.se?S.se.blocks.map(sig):[];const changed=isNew?[]:now.map((s,i)=>s!==before[i]?i:-1).filter(i=>i>=0);
@@ -619,7 +657,7 @@ function lisShow(state,msgTxt){const p=$("lis");p.hidden=false;p.classList.toggl
   $("lisok").disabled=!txt;$("lisre").hidden=state==="on";$("lisok").textContent=state==="on"?"✓ J'ai fini":"✓ Envoyer";$("listx").scrollTop=1e6;
   ["mic","mic0"].forEach(id=>$(id).classList.toggle("rec",state==="on"))}
 function stopListen(silent){if(rec){LT.want=false;try{rec.abort()}catch(e){}rec=null}clearTimeout(LT.stopT);if(silent){$("lis").hidden=true;["mic","mic0"].forEach(id=>$(id).classList.remove("rec"))}}
-function startListen(){hideBubble();
+function startListen(){if(BUSY){REQ++;BUSY=false;document.body.classList.remove("busy")}hideBubble();
   if(!SR){bubble("La dictée directe n'est pas disponible dans ce navigateur. Touche la zone de texte puis le 🎤 de ton clavier.");const q=$(S.se?"q":"q0");q.focus();return}
   if(rec){finishListen();return}
   LT={fin:"",tmp:"",want:false,stopT:null};beep(1,.01);
@@ -698,17 +736,17 @@ if(shared===true)bubble("📥 <b>Séance reçue.</b> Tu peux la lancer telle que
 
 
 /* 28/11 : une demande passée par l'appli Progression (#q=…) : on la lance directement */
-function fromLink(){const m=location.hash.match(/^#q=([^&]+)(?:&d=(\d{4}-\d\d-\d\d))?/);if(!m)return;let t="";try{t=decodeURIComponent(m[1])}catch(e){}if(m[2])PLAN_D=m[2];history.replaceState(null,"",location.pathname);if(t)setTimeout(()=>send(t),350)}
+function fromLink(){const m=location.hash.match(/^#q=([^&]+)(?:&d=(\d{4}-\d\d-\d\d))?/);if(!m)return;let t="";try{t=decodeURIComponent(m[1])}catch(e){}if(m[2]){PLAN_D=m[2];PLAN_AUTO=(t.match(/\bU\d{1,2}\b/)||[""])[0]}history.replaceState(null,"",location.pathname);if(t)setTimeout(()=>send(t),350)}
 window.addEventListener("hashchange",fromLink);fromLink();
 
 /* 29/11 : ranger la séance à une date (elle apparaît dans le calendrier de Progression, pour tout le groupe) */
-var PLAN_D=PLAN_D||null;
-function planSave(d){if(!S.se||!d)return;try{n3ev("seance:date")}catch(e){}const tot=S.se.blocks.reduce((a,x)=>a+x.m,0);const cat=S.se.brief.cat;const title=`${(S.se.brief.th||[]).join(", ")||"Séance"} · ${tot} min`;
+var PLAN_D=PLAN_D||null,PLAN_AUTO=typeof PLAN_AUTO!=="undefined"?PLAN_AUTO:"";
+function planSave(d,quiet){if(!S.se||!d)return;try{n3ev("seance:date")}catch(e){}const tot=S.se.blocks.reduce((a,x)=>a+x.m,0);const cat=S.se.brief.cat;const title=`${(S.se.brief.th||[]).join(", ")||"Séance"} · ${tot} min`;
   const f={date:d,cat,title,url:shareLink(),ts:Date.now(),by:(()=>{try{return (JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").who)||""}catch(e){return ""}})()};
   try{const o=JSON.parse(localStorage.getItem("n3seances")||"{}")||{};o[cat+"|"+d]=f;localStorage.setItem("n3seances",JSON.stringify(o))}catch(e){}
   fetch(API,{method:"POST",body:JSON.stringify({prog:1,cat:"SEANCE-2026-2027-"+cat,player:d,per:700,f,t:{},note:"séance du "+d,by:f.by,ts:f.ts}),headers:{"Content-Type":"text/plain;charset=utf-8"}}).catch(()=>{});
-  const dd=new Date(d+"T12:00:00");bubble(`📅 <b>Séance ajoutée au ${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b>. Elle apparaît dans le calendrier du groupe.`);try{parent.postMessage({n3seance:f},"*")}catch(e){}}
+  const dd=new Date(d+"T12:00:00");if(quiet){try{parent.postMessage({n3seance:f},"*")}catch(e){}return}bubble(`📅 <b>Séance ajoutée au ${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b>. Elle apparaît dans le calendrier du groupe.`);try{parent.postMessage({n3seance:f},"*")}catch(e){}}
 $("plan").onclick=()=>{if(!S.se){bubble("Prépare d'abord une séance.");return}const t=new Date();const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");const d0=PLAN_D||iso(new Date(t.getTime()+864e5));
   bubble(`📅 <b>Ajouter cette séance au</b> <input type="date" id="planD" value="${d0}" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #2A4A70;background:#0E2440;color:#fff"> <button id="planGo" style="font:inherit;font-weight:800;border:0;border-radius:8px;padding:7px 12px;background:#F2C200;color:#0E2440;cursor:pointer">Ajouter</button>`,true);
-  setTimeout(()=>{const g=document.getElementById("planGo");if(g)g.onclick=()=>planSave(document.getElementById("planD").value)},50)};
+  setTimeout(()=>{const g=document.getElementById("planGo");if(g)g.onclick=()=>{const v=document.getElementById("planD").value;if(PLAN_AUTO&&v)PLAN_D=v;planSave(v)}},50)};
 </script></body></html>
