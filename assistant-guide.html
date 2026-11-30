@@ -116,6 +116,7 @@ details.crl{margin:8px 0}details.crl summary{cursor:pointer;color:var(--mut);fon
 #libc{display:flex;flex-wrap:wrap;gap:6px}
 .pdfz{text-align:center;margin:18px 0 40px}.pdfz button{border:0;border-radius:12px;background:var(--card);color:#fff;font:inherit;font-weight:800;padding:12px 16px;cursor:pointer}
 @media print{body{background:#fff!important;color:#000!important}.acts,.dock,#bub,.alt,.tim,.pdfz,.chips,.moment,.ai-badge,dialog{display:none!important}section,.st{break-inside:avoid;background:#fff!important;color:#000!important;border:1px solid #ccc!important;box-shadow:none!important}section *,.st *{color:#000!important}.tag{border:1px solid #999!important;background:#fff!important}.fsch svg,svg{max-height:260px}.sum span{border:1px solid #999!important;background:#fff!important;color:#000!important}h1,#ttl{color:#000!important}}
+.hint3{margin-top:6px;font-size:13px;line-height:1.35;color:#5A6B82}
 </style></head><body class="empty"><div class="w">
 <header class="top"><div><div class="eb">Pau FC Académie · séance</div><h1 id="ttl">Ta séance, en une phrase</h1></div><div class="acts"><button id="libb" aria-label="Bibliothèque d'ateliers" title="Bibliothèque d'ateliers">📚</button><button id="plan" title="Ajouter cette séance à une date" aria-label="Ajouter à une date">📅</button><button id="share">↗ Partager</button><button id="neu" aria-label="Nouvelle séance" title="Nouvelle séance">＋</button></div></header>
 <div class="hero" id="hero">
@@ -590,7 +591,7 @@ function spoken(t){const w=Object.keys(NB).sort((a,b)=>b.length-a.length).join("
   return t}
 let REQ=0,REQOK=0,SEOK=null;
 const n3ev=c=>{try{if(window.parent!==window)parent.postMessage({n3ev:c},"*")}catch(e){}};
-async function send(text){text=spoken(String(text||"").trim());if(!text)return;if(BUSY)REQ++;BUSY=true;document.body.classList.add("busy");stopListen(true);
+async function send(text,src){text=spoken(String(text||"").trim());if(!text)return;if(BUSY)REQ++;BUSY=true;document.body.classList.add("busy");stopListen(true);
   ["q","q0"].forEach(id=>{$(id).value="";grow($(id))});document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const tn=nrm(text);
   /* nouvelle séance par défaut ; modification seulement si la phrase le dit clairement */
@@ -602,7 +603,7 @@ async function send(text){text=spoken(String(text||"").trim());if(!text)return;i
   if(isNew){remember();
     if(!/tournant|rotation|station|circuit|a la suite|les uns apres les autres/.test(tn))text+=S.fmt==="rot"?", en ateliers tournants":", ateliers les uns après les autres"}
   const ub=parseBrief(text,isNew?(S.se?{cat:S.se.brief.cat,eff:S.se.brief.eff,dur:S.se.brief.dur}:null):S.se.brief);const ut=ub.th.length?ub.th.map(t=>THN[t]).join(", "):(isNew?"thème de la période":"");
-  bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;${isNew?"Je prépare une <b>nouvelle séance</b>…":"Je <b>modifie</b> ta séance…"}<br><small>${isNew?`Compris : ${ub.cat} · ${ub.dur} min · ${ub.eff} joueurs${ut?" · "+ut:""}${ub.rot?" · ateliers tournants":""}`:"« "+escH(text)+" »"}</small>`,true);
+  bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;${isNew?"Je prépare une <b>nouvelle séance</b>…":"Je <b>modifie</b> ta séance…"}<br><small>${isNew?`Compris : ${ub.cat} · ${ub.dur} min · ${ub.eff} joueurs${ut?" · "+ut:""}${ub.rot?" · ateliers tournants":""}`:"« "+escH(text)+" »"}</small>${src?`<div class="hint3">${src==="cal"?"📅 Je la prépare sur le <b>thème de la période</b>, pour ce jour-là.":"🎯 Je la prépare pour travailler la <b>priorité du groupe</b>."} Tu veux autre chose ? Touche 🎤 ou écris ta demande, ou modifie-la juste après.</div>`:""}`,true);
   /* 29/11 : un lien collé dans la demande -> l'IA lit la page, en fait un atelier du club, puis l'intègre à la séance */
   const um=text.match(/https?:\/\/\S+/);if(um){n3ev("seance:lien");const url=um[0];text=text.replace(url," ").replace(/\s+/g," ").trim();bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je lis ton lien… <small>(15 à 30 s)</small>`,true);
     try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ai:1,act:"import",url,texte:text,cats:[ub.cat]})});const j=await r.json();
@@ -617,7 +618,7 @@ async function send(text){text=spoken(String(text||"").trim());if(!text)return;i
   if(ai&&ai.reply)reply=ai.reply;else{const e=S.se&&!isNew?localEdit(text):null;if(e)reply=e;else{const b=parseBrief(text,S.se?{cat:S.se.brief.cat,eff:S.se.brief.eff,dur:S.se.brief.dur}:null);b.exclude=(S.recent||[]).slice();if(false){}else{S.se=compose(b);reply=`Voilà ta séance <b>${S.se.brief.cat}</b> de <b>${S.se.brief.dur} min</b> pour <b>${S.se.brief.eff} joueurs</b>. Touche ▶ pour voir chaque atelier.`}}}
   SEOK=S.se;
   /* 30/11 : séance lancée depuis un jour du calendrier → rangée automatiquement à ce jour (et remise à jour à chaque modification) */
-  if(PLAN_AUTO&&PLAN_D&&S.se&&S.se.brief.cat===PLAN_AUTO){planSave(PLAN_D,true);const dd=new Date(PLAN_D+"T12:00:00");reply+=`<br><small>📅 Rangée au <b>${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b> : elle s'affichera sur l'accueil ce jour-là. Autre date : bouton 📅.</small>`}
+  if(PLAN_AUTO&&PLAN_D&&S.se&&S.se.brief.cat===PLAN_AUTO){planSave(PLAN_D,true);const dd=new Date(PLAN_D+"T12:00:00");const thx=(S.se.brief.th||[]).map(t=>THN[t]||t).join(", ");reply+=`<br><small>📅 Rangée au <b>${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b>${thx?` (${escH(thx)})`:""} : elle s'affichera sur l'accueil ce jour-là. Autre date : bouton 📅. Pour la changer : 🎤 « plus de duel », « change l'atelier 2 »…</small>`}
   n3ev((isNew?"seance:nouvelle":"seance:modif")+(ai&&ai.reply?"":":simple")+(S.se?":"+S.se.brief.cat+":"+S.se.brief.dur+"min":""));
   if(ai&&ai.err)reply=reply+`<br><small>(IA momentanément indisponible : ${ai.err}. Séance faite en mode simple.)</small>`;
   save();const now=S.se?S.se.blocks.map(sig):[];const changed=isNew?[]:now.map((s,i)=>s!==before[i]?i:-1).filter(i=>i>=0);
@@ -736,7 +737,7 @@ if(shared===true)bubble("📥 <b>Séance reçue.</b> Tu peux la lancer telle que
 
 
 /* 28/11 : une demande passée par l'appli Progression (#q=…) : on la lance directement */
-function fromLink(){const m=location.hash.match(/^#q=([^&]+)(?:&d=(\d{4}-\d\d-\d\d))?/);if(!m)return;let t="";try{t=decodeURIComponent(m[1])}catch(e){}if(m[2]){PLAN_D=m[2];PLAN_AUTO=(t.match(/\bU\d{1,2}\b/)||[""])[0]}history.replaceState(null,"",location.pathname);if(t)setTimeout(()=>send(t),350)}
+function fromLink(){const m=location.hash.match(/^#q=([^&]+)(?:&d=(\d{4}-\d\d-\d\d))?/);if(!m)return;let t="";try{t=decodeURIComponent(m[1])}catch(e){}if(m[2]){PLAN_D=m[2];PLAN_AUTO=(t.match(/\bU\d{1,2}\b/)||[""])[0]}history.replaceState(null,"",location.pathname);if(t)setTimeout(()=>send(t,m[2]?"cal":"prio"),350)}
 window.addEventListener("hashchange",fromLink);fromLink();
 
 /* 29/11 : ranger la séance à une date (elle apparaît dans le calendrier de Progression, pour tout le groupe) */
@@ -745,7 +746,7 @@ function planSave(d,quiet){if(!S.se||!d)return;try{n3ev("seance:date")}catch(e){
   const f={date:d,cat,title,url:shareLink(),ts:Date.now(),by:(()=>{try{return (JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").who)||""}catch(e){return ""}})()};
   try{const o=JSON.parse(localStorage.getItem("n3seances")||"{}")||{};o[cat+"|"+d]=f;localStorage.setItem("n3seances",JSON.stringify(o))}catch(e){}
   fetch(API,{method:"POST",body:JSON.stringify({prog:1,cat:"SEANCE-2026-2027-"+cat,player:d,per:700,f,t:{},note:"séance du "+d,by:f.by,ts:f.ts}),headers:{"Content-Type":"text/plain;charset=utf-8"}}).catch(()=>{});
-  const dd=new Date(d+"T12:00:00");if(quiet){try{parent.postMessage({n3seance:f},"*")}catch(e){}return}bubble(`📅 <b>Séance ajoutée au ${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b>. Elle apparaît dans le calendrier du groupe.`);try{parent.postMessage({n3seance:f},"*")}catch(e){}}
+  const dd=new Date(d+"T12:00:00");if(quiet){try{parent.postMessage({n3seance:f},"*")}catch(e){}return}bubble(`📅 <b>Séance ajoutée au ${dd.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b>${(S.se.brief.th||[]).length?` · ${escH(S.se.brief.th.map(t=>THN[t]||t).join(", "))}`:""}. Elle apparaît sur l'accueil du groupe ce jour-là.`);try{parent.postMessage({n3seance:f},"*")}catch(e){}}
 $("plan").onclick=()=>{if(!S.se){bubble("Prépare d'abord une séance.");return}const t=new Date();const iso=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");const d0=PLAN_D||iso(new Date(t.getTime()+864e5));
   bubble(`📅 <b>Ajouter cette séance au</b> <input type="date" id="planD" value="${d0}" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #2A4A70;background:#0E2440;color:#fff"> <button id="planGo" style="font:inherit;font-weight:800;border:0;border-radius:8px;padding:7px 12px;background:#F2C200;color:#0E2440;cursor:pointer">Ajouter</button>`,true);
   setTimeout(()=>{const g=document.getElementById("planGo");if(g)g.onclick=()=>{const v=document.getElementById("planD").value;if(PLAN_AUTO&&v)PLAN_D=v;planSave(v)}},50)};
