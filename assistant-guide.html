@@ -533,7 +533,7 @@ function render(flash){if(TM)stopTimer(false);const se=S.se;flash=flash||[];docu
      const s=`<section id="b${i}" style="--c:${colOf(x)}" class="${flash.includes(i)?"new":""}"><div class="sh"><h2>${x.role?x.role+" · ":""}${nomOf(x)}</h2><span class="min">${x.m} min · ${t0}'→${t0+x.m}'</span></div>${L&&L.ia?tagIA(L):""}${L?L.th.map(t=>`<span class="tag">${TL(t)}</span>`).join(""):""}${h}${L?`<div data-an="${i}"></div><div class="alt">${L.ia?`<button data-ask="Remplace l'atelier « ${escH(L.nom)} » par un autre">⇄ Autre atelier</button>`:`<button data-sw="${i}">⇄ Autre atelier</button>`}</div>`:""}<div class="tim"><button data-tm="${i}">⏱ Lancer ${x.m} min</button><b id="tm${i}">${x.m}:00</b><button data-tr="${i}" title="Remettre à zéro">↺</button></div></section>`;t0+=x.m;return s}).join("");
   const mount=(box,L)=>{if(L.sc){box.innerHTML=`<div class="fsch">${fSchema(L.sc)}</div>`;return}if(!L.an){box.innerHTML=`<p class="cap" style="color:var(--mut);font-size:12.5px;margin:8px 0 0">Pas de schéma pour cet atelier.</p>`;return}const tmp=document.createElement("div");const F=field(tmp,[0,0,1,1]);const A=L.an(F);F.s.setAttribute("viewBox",A.vb.join(" "));box.appendChild(F.s);anim(box,F,A)};
   se.blocks.forEach((x,i)=>{try{if(x.k==="lib"||x.k==="new")mount(out.querySelector(`[data-an="${i}"]`),getL(x));if(x.k==="rot")x.stations.forEach((v,j)=>mount(out.querySelector(`[data-an="${i}-${j}"]`),getL(v)))}catch(e){}});
-  out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button id="pdfb">🖨 Imprimer ou enregistrer en PDF</button></div>`);$("pdfb").onclick=()=>{document.querySelectorAll("details").forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
+  out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button id="pdfb">🖨 Imprimer ou enregistrer en PDF</button></div>`);$("pdfb").onclick=()=>{n3ev("seance:pdf");document.querySelectorAll("details").forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
   out.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>send(b.dataset.ask));
   bindTimers();chips();
   out.querySelectorAll("[data-sws]").forEach(btn=>btn.onclick=()=>{const [i,j]=btn.dataset.sws.split("-").map(Number);const old=getL(S.se.blocks[i].stations[j]).nom;const nw=swapStation(S.se,i,j);if(nw){save();render([i]);const el=out.querySelector(`[data-st="${i}-${j}"]`);if(el){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:"smooth"})}bubble(`J'ai remplacé « ${old} » par <b>« ${nw.nom} »</b> dans les ateliers tournants.`)}else bubble("Je n'ai pas d'autre atelier disponible pour cette catégorie.")});
@@ -558,6 +558,7 @@ function spoken(t){const w=Object.keys(NB).sort((a,b)=>b.length-a.length).join("
   t=t.replace(/\b(\d{1,2})\s*jours?\b/gi,"$1 joueurs");
   t=t.replace(/\b(une|1)\s*heure\s*(et\s*)?(quart|quinze)\b/gi,"1 h 15").replace(/\b(une|1)\s*heure\s*(et\s*)?(demie|trente)\b/gi,"1 h 30").replace(/\b(une|1)\s*heure\s*(quarante[- ]cinq)\b/gi,"1 h 45").replace(/\b(une|1)\s*heure\b/gi,"1 h").replace(/\b(\d)\s*heures?\b/gi,"$1 h");
   return t}
+const n3ev=c=>{try{if(window.parent!==window)parent.postMessage({n3ev:c},"*")}catch(e){}};
 async function send(text){text=spoken(String(text||"").trim());if(!text||BUSY)return;BUSY=true;document.body.classList.add("busy");stopListen(true);
   ["q","q0"].forEach(id=>{$(id).value="";grow($(id))});document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const tn=nrm(text);
@@ -572,13 +573,14 @@ async function send(text){text=spoken(String(text||"").trim());if(!text||BUSY)re
   const ub=parseBrief(text,isNew?(S.se?{cat:S.se.brief.cat,eff:S.se.brief.eff,dur:S.se.brief.dur}:null):S.se.brief);const ut=ub.th.length?ub.th.map(t=>THN[t]).join(", "):(isNew?"thème de la période":"");
   bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;${isNew?"Je prépare une <b>nouvelle séance</b>…":"Je <b>modifie</b> ta séance…"}<br><small>${isNew?`Compris : ${ub.cat} · ${ub.dur} min · ${ub.eff} joueurs${ut?" · "+ut:""}${ub.rot?" · ateliers tournants":""}`:"« "+escH(text)+" »"}</small>`,true);
   /* 29/11 : un lien collé dans la demande -> l'IA lit la page, en fait un atelier du club, puis l'intègre à la séance */
-  const um=text.match(/https?:\/\/\S+/);if(um){const url=um[0];text=text.replace(url," ").replace(/\s+/g," ").trim();bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je lis ton lien… <small>(15 à 30 s)</small>`,true);
+  const um=text.match(/https?:\/\/\S+/);if(um){n3ev("seance:lien");const url=um[0];text=text.replace(url," ").replace(/\s+/g," ").trim();bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je lis ton lien… <small>(15 à 30 s)</small>`,true);
     try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ai:1,act:"import",url,texte:text,cats:[ub.cat]})});const j=await r.json();
       if(j&&j.ok&&j.atelier){if(!(j.atelier.cats||[]).includes(ub.cat))j.atelier.cats=(j.atelier.cats||[]).concat(ub.cat);CLUB.push(j.atelier);saveClub();
         text=(text||"Séance")+` — intègre l'atelier « ${j.atelier.at.nom} » (id ${j.atelier.id}) tiré du lien de l'éducateur`;bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Lien lu : <b>${escH(j.atelier.at.nom)}</b> est ajouté à tes ateliers. Je l'intègre à la séance…`,true)}
       else bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je n'ai pas pu lire ce lien. Je fais la séance sans (tu peux me décrire l'atelier en une phrase).`,true)}catch(e){bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;🔗 Je n'ai pas pu lire ce lien. Je fais la séance sans.`,true)}}
   let reply=null;let ai=null;try{ai=await askClaude(text,isNew)}catch(e){}
   if(ai&&ai.reply)reply=ai.reply;else{const e=S.se&&!isNew?localEdit(text):null;if(e)reply=e;else{const b=parseBrief(text,S.se?{cat:S.se.brief.cat,eff:S.se.brief.eff,dur:S.se.brief.dur}:null);b.exclude=(S.recent||[]).slice();if(false){}else{S.se=compose(b);reply=`Voilà ta séance <b>${S.se.brief.cat}</b> de <b>${S.se.brief.dur} min</b> pour <b>${S.se.brief.eff} joueurs</b>. Touche ▶ pour voir chaque atelier.`}}}
+  n3ev((isNew?"seance:nouvelle":"seance:modif")+(ai&&ai.reply?"":":simple")+(S.se?":"+S.se.brief.cat+":"+S.se.brief.dur+"min":""));
   if(ai&&ai.err)reply=reply+`<br><small>(IA momentanément indisponible : ${ai.err}. Séance faite en mode simple.)</small>`;
   save();const now=S.se?S.se.blocks.map(sig):[];const changed=isNew?[]:now.map((s,i)=>s!==before[i]?i:-1).filter(i=>i>=0);
   render(changed);BUSY=false;document.body.classList.remove("busy");
@@ -681,11 +683,11 @@ function crReset(){CR.items=[];CR.a=null;$("crnom").value="";$("libt").value="";
 $("libgo").onclick=async()=>{const url=$("libu").value.trim(),texte=$("libt").value.trim();const nom=$("crnom").value.trim();
   if(CR.sc&&texte.length<20&&!url){const cats=[...$("libc").querySelectorAll("button.on")].map(b=>b.dataset.c);if(!cats.length){$("libs").textContent="Choisis au moins une catégorie.";return}
     const n=nom||"Mon atelier";const th=Object.keys(TH).filter(k=>TH[k].some(w=>nrm(n+" "+texte).includes(nrm(w))));const c={id:"d"+Date.now(),cats,by:(()=>{try{return JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").who||""}catch(e){return ""}})(),at:{nom:n,type:"at",th:th.length?th:["collectif"],orga:texte||"Voir le dessin.",consignes:texte?[texte]:["Suivre le dessin : positions et déplacements."],regarde:"",schema:CR.sc}};
-    CLUB.push(c);saveClub();crShare(c);$("libs").innerHTML=`✅ <b>${escH(n)}</b> ajouté à la bibliothèque du club.`;crReset();libList(c.id);return}const cats=[...$("libc").querySelectorAll("button.on")].map(b=>b.dataset.c);const st=$("libs");
+    CLUB.push(c);saveClub();crShare(c);n3ev("atelier:dessin");$("libs").innerHTML=`✅ <b>${escH(n)}</b> ajouté à la bibliothèque du club.`;crReset();libList(c.id);return}const cats=[...$("libc").querySelectorAll("button.on")].map(b=>b.dataset.c);const st=$("libs");
   if(!url&&texte.length<20){st.textContent="Explique l'atelier en une ou deux phrases, ou dessine-le.";return}if(!cats.length){st.textContent="Choisis au moins une catégorie.";return}
   const go=$("libgo");go.disabled=true;st.innerHTML=`<span class="typing"><i></i><i></i><i></i></span> L'IA lit la page et prépare l'atelier… (15 à 30 s)`;
   try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ai:1,act:"import",url,texte:(nom?nom+" : ":"")+texte+(CR.sc?" (l'éducateur a dessiné le schéma)":""),cats})});const j=await r.json();
-    if(j&&j.ok&&j.atelier){if(nom)j.atelier.at.nom=nom;if(CR.sc)j.atelier.at.schema=CR.sc;CLUB.push(j.atelier);saveClub();if(nom||CR.sc)crShare(j.atelier);crReset();st.innerHTML=`✅ <b>${escH(j.atelier.at.nom)}</b> ajouté. L'assistant pourra le proposer dans les séances ${escH(cats.join(", "))}.`;libList(j.atelier.id)}
+    if(j&&j.ok&&j.atelier){n3ev("atelier:ia"+(url?":lien":""));if(nom)j.atelier.at.nom=nom;if(CR.sc)j.atelier.at.schema=CR.sc;CLUB.push(j.atelier);saveClub();if(nom||CR.sc)crShare(j.atelier);crReset();st.innerHTML=`✅ <b>${escH(j.atelier.at.nom)}</b> ajouté. L'assistant pourra le proposer dans les séances ${escH(cats.join(", "))}.`;libList(j.atelier.id)}
     else st.textContent="❌ "+((j&&j.error)||"L'import n'a pas marché.")+(url&&!texte?" Tu peux décrire l'atelier dans la case texte.":"")}catch(e){st.textContent="❌ Pas de connexion avec le script du club."}
   go.disabled=false};
 clubLoad();
@@ -701,7 +703,7 @@ window.addEventListener("hashchange",fromLink);fromLink();
 
 /* 29/11 : ranger la séance à une date (elle apparaît dans le calendrier de Progression, pour tout le groupe) */
 var PLAN_D=PLAN_D||null;
-function planSave(d){if(!S.se||!d)return;const tot=S.se.blocks.reduce((a,x)=>a+x.m,0);const cat=S.se.brief.cat;const title=`${(S.se.brief.th||[]).join(", ")||"Séance"} · ${tot} min`;
+function planSave(d){if(!S.se||!d)return;try{n3ev("seance:date")}catch(e){}const tot=S.se.blocks.reduce((a,x)=>a+x.m,0);const cat=S.se.brief.cat;const title=`${(S.se.brief.th||[]).join(", ")||"Séance"} · ${tot} min`;
   const f={date:d,cat,title,url:shareLink(),ts:Date.now(),by:(()=>{try{return (JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").who)||""}catch(e){return ""}})()};
   try{const o=JSON.parse(localStorage.getItem("n3seances")||"{}")||{};o[cat+"|"+d]=f;localStorage.setItem("n3seances",JSON.stringify(o))}catch(e){}
   fetch(API,{method:"POST",body:JSON.stringify({prog:1,cat:"SEANCE-2026-2027-"+cat,player:d,per:700,f,t:{},note:"séance du "+d,by:f.by,ts:f.ts}),headers:{"Content-Type":"text/plain;charset=utf-8"}}).catch(()=>{});

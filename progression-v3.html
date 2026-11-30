@@ -4604,6 +4604,8 @@ function navItems(){if(isRtj()&&MODE==="club")return [["club","Club","view-club"
 function navOf(id){if(["view-joueurs","view-fiche","view-bilan"].includes(id))return "joueurs";if(id==="view-appel")return "home";if(id==="view-evaluer"||id==="view-noter"||id==="view-mfiche")return "evaluer";if(id==="view-renc")return "plus";if(id==="view-compo")return "home";if(EVAL.some(e=>e[0]===id))return "evaluer";if(["view-carnet","view-ent"].includes(id))return "plus";
   const m={"view-home":"home","view-seance":"seance","view-plus":"plus","view-club":"club","view-groupes":"groupes","view-valider":"valider","view-educ":isRtj()&&MODE==="club"?"educ":"plus","view-pol":"pol"};return m[id]||"home"}
 function build(){if(document.getElementById("n3top"))return;document.body.classList.add("n3");
+  try{if(typeof showTab==="function"&&!showTab.n3w){const _st=showTab;showTab=function(id){ulog("v:"+id);return _st.apply(this,arguments)};showTab.n3w=1}}catch(e){}
+  try{ulog("ouverture")}catch(e){}
   /* 29/11 : tableau du groupe allégé — légende des niveaux fermée par défaut (le choix de chacun reste mémorisé), explication de la moyenne en une ligne */
   try{if(get("lvh",null)==null)set("lvh",false)}catch(e){}
   try{const vb=document.getElementById("view-bilan");if(vb){const tidy=()=>{vb.querySelectorAll(".sgmleg:not([data-n3])").forEach(m=>{const g=(m.querySelector("b+b")||{}).textContent||"";m.dataset.n3="1";m.innerHTML=`<span class="up">▲</span> au-dessus · <span class="dn">▼</span> en dessous de la moyenne du groupe${g?` (<b>${g}</b>)`:""}`})};new MutationObserver(tidy).observe(vb,{childList:true,subtree:true});tidy()}}catch(e){}
@@ -4621,6 +4623,21 @@ function build(){if(document.getElementById("n3top"))return;document.body.classL
   try{const tq=new URLSearchParams(location.search).get("tab");const TM={seance:"view-seance",joueurs:"view-joueurs",evaluer:"view-evaluer",accueil:"view-home"};if(tq&&TM[tq]){set("tab",TM[tq]);if(isRtj())setMode("groupe")}}catch(e){}
   if(!get("n3init",false)){set("n3init",true);set("tab",isRtj()?"view-club":"view-home")}}
 function go(id){if(typeof showTab==="function")showTab(id)}
+/* 30/11 : journal d'usage détaillé — écrans ouverts et boutons touchés (jamais de nom d'enfant), regroupés en une ligne « LOG-USAGE » par moment d'utilisation */
+const UL_KEYS=["ev3","n","mstep","doc","go","go2","v","rn","tab"];
+function ulog(code){try{if(typeof authed==="function"&&!authed())return;const now=Date.now();let B=get("n3ul",null);
+  if(B&&B.ev&&B.ev.length&&now-(B.last||B.t0)>30*60e3){ulFlush();B=null}
+  if(!B||!B.ev)B={t0:now,ev:[]};const sec=Math.round((now-B.t0)/1000);const L=B.ev[B.ev.length-1];if(L&&L[1]===code&&sec-L[0]<2)return;
+  B.ev.push([sec,code]);B.last=now;set("n3ul",B);if(B.ev.length>=60)ulFlush()}catch(e){}}
+function ulFlush(){try{const B=get("n3ul",null);if(!B||!B.ev||!B.ev.length)return;set("n3ul",null);const ua=navigator.userAgent||"";const acc=(typeof rtj!=="undefined"&&rtj)?"RTJ":((typeof lock!=="undefined"&&lock)||[]).join(", ");
+  store.queue.push({prog:1,cat:"LOG-USAGE",player:me(),per:901,f:{v:"v3",acces:acc,groupe:typeof cat!=="undefined"?cat:"",appareil:/Mobi|iPhone|iPad|Android/i.test(ua)?"téléphone":"ordinateur",debut:new Date(B.t0).toISOString(),duree_s:Math.round(((B.last||B.t0)-B.t0)/1000),ev:B.ev},t:{},note:"usage · "+B.ev.length+" actions",by:me(),ts:Date.now()});save();flush()}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")ulFlush()});
+window.addEventListener("pagehide",()=>ulFlush());
+document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest("button,a,label,summary,[data-go],[data-go2]");if(!b)return;const ds=b.dataset||{};const k=Object.keys(ds)[0];
+  let code=k?(UL_KEYS.includes(k)&&String(ds[k]).length<=20?k+"="+ds[k]:k):(b.id?"#"+b.id:(b.closest("#n3nav")?"nav":b.tagName==="SUMMARY"?"plier":null));
+  if(!code){const t=(b.textContent||"").trim();code=/^(‹|＋|\+|📄|🧾|📊|🖨|Voir|Envoyer|Enregistrer|Mettre|Valider|Partager|Ouvrir|Tous|Toutes|Saisir|Préparer|Remplir|Faire|Une autre)/.test(t)?"b:"+t.slice(0,28):"btn"}
+  ulog("c:"+code)}catch(x){}},true);
+window.addEventListener("message",e=>{try{if(e.data&&e.data.n3ev)ulog("s:"+String(e.data.n3ev).slice(0,40))}catch(x){}});
 function catSheet(){const allowed=CATS.filter(c=>isRtj()||!lock||lock.includes(c));const sh=document.createElement("div");sh.id="n3sheet";
   sh.innerHTML=`<div><b style="font-size:17px">Choisir le groupe</b>${isRtj()?`<button class="n3btn gh" style="margin:10px 0 0;width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;background:#EEF3F9" data-clubv>🛡 Vue club (RTJ)</button>`:""}${!isRtj()?`<p style="margin:6px 0 0;color:#6A7B93;font-size:13px">Tes groupes. Un autre groupe avec un autre code ? Ajoute-le en bas.</p>`:""}<div class="cg">${allowed.map(c=>`<button data-c="${c}" class="${c===cat&&!(isRtj()&&MODE==="club")?"on":""}">${c}<small>${(players(c)||[]).length} joueurs</small></button>`).join("")}</div>${!isRtj()?`<button class="n3btn gh" style="margin:12px 0 0;width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;background:#EEF3F9" data-addcat>＋ Ajouter un groupe (avec son code)</button>`:""}</div>`;
   document.body.appendChild(sh);sh.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;set("cat",cat);if(isRtj())setMode("groupe");sh.remove();go(navOf(get("tab","view-home"))==="home"||MODE==="groupe"&&N3V.includes(get("tab",""))&&!["view-home","view-seance","view-plus"].includes(get("tab",""))?"view-home":get("tab","view-home"));return}
