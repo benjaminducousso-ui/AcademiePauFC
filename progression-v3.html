@@ -789,6 +789,7 @@ body.n3 #view-bilan .apseg .jseg button[aria-selected="true"]{background:#F2C200
 body.n3 #bilanPer .btn,body.n3 #bilanPer .btn.lk{background:transparent!important;border:0!important;justify-content:center;text-align:center}
 body.n3 #bilanPer .btn[aria-pressed="true"]{background:#F2C200!important;color:#0E2440!important}
 .n3dk textarea.j3obs{width:100%;min-height:52px;resize:vertical;line-height:1.35;font:inherit;font-size:15px}
+.n3dk .j3mfb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.n3dk .j3mfb .btn{width:auto;margin:0;padding:7px 12px;font-size:13px}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4638,6 +4639,8 @@ document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.clo
   let code=k?(UL_KEYS.includes(k)&&String(ds[k]).length<=20?k+"="+ds[k]:k):(b.id?"#"+b.id:(b.closest("#n3nav")?"nav":b.tagName==="SUMMARY"?"plier":null));
   if(!code){const t=(b.textContent||"").trim();code=/^(‹|＋|\+|📄|🧾|📊|🖨|Voir|Envoyer|Enregistrer|Mettre|Valider|Partager|Ouvrir|Tous|Toutes|Saisir|Préparer|Remplir|Faire|Une autre)/.test(t)?"b:"+t.slice(0,28):"btn"}
   ulog("c:"+code)}catch(x){}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mfpdf]");if(!b)return;const [c,id]=b.dataset.mfpdf.split("|");let f=null;try{f=(mtAll(c)||{})[id]}catch(x){}if(!f){toast("Fiche introuvable");return}
+  const old=cat;try{cat=c;const dp=mtPDF(f);const u=URL.createObjectURL(dp.output("blob"));const w=window.open(u,"_blank");if(!w){const a=document.createElement("a");a.href=u;a.download=`Fiche-match-${c}-${f.date}.pdf`;document.body.appendChild(a);a.click();a.remove()}}catch(x){toast("PDF impossible : "+x.message)}finally{cat=old}});
 let SNEW=false;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-clubse]");if(b){SNEW=true;go("view-seance")}});
 window.addEventListener("message",e=>{try{if(e.data&&e.data.n3ev)ulog("s:"+String(e.data.n3ev).slice(0,40))}catch(x){}});
 function catSheet(){const allowed=CATS.filter(c=>isRtj()||!lock||lock.includes(c));const sh=document.createElement("div");sh.id="n3sheet";
@@ -4708,6 +4711,17 @@ function teamLabel(t){const m=String(t).match(/_U(\d+)(F?)_(\d+)/);if(m)return `
 function weekOfPer(P,t){const a=new Date(P.from+"T12:00:00"),b=new Date(P.to+"T12:00:00"),c=new Date(t+"T12:00:00");const tot=Math.max(1,Math.ceil((b-a)/6048e5));const n=Math.min(tot,Math.max(1,Math.floor((c-a)/6048e5)+1));return [n,tot]}
 const dk=(h)=>`<div class="n3dk">${h}</div>`;
 function miss7(c,t){let n=0;for(let k=1;k<=7;k++){const d=addD(t,-k);if(sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!presDone(c,d))n++}return n}
+/* 30/11 : le RTJ retrouve les fiches de match du dernier week-end depuis sa vue club (PDF identique à celui reçu par mail) */
+const CLMT={};
+function clubLastWk(act,t){const w=new Date(t+"T12:00:00").getDay();const sun=addD(t,w===0?0:-w),sat=addD(sun,-1);const inWk=d=>{d=String(d||"").slice(0,10);return d===sat||d===sun};
+  act.forEach(c=>{if(!CLMT[c]&&typeof mtPull==="function"&&!(typeof MT_NOMATCH!=="undefined"&&MT_NOMATCH.includes(c))){CLMT[c]=1;Promise.resolve(mtPull(c)).then(()=>{if(get("tab")==="view-club")n3safe()}).catch(()=>{})}});
+  const F=[];act.forEach(c=>{let A={};try{A=mtAll(c)||{}}catch(e){}Object.values(A).forEach(f=>{if(f&&!f.del&&f.sent&&inWk(f.date))F.push({c,f})})});
+  const M=(CAL||[]).filter(r=>inWk(r.date)&&teamLabel(r.team)&&!/Seniors/.test(teamLabel(r.team))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const used=new Set();const rows=M.map(r=>{const d=String(r.date).slice(0,10);const cs=Object.keys(TEAMRE).filter(c=>TEAMRE[c].test(r.team));const fs=F.filter(x=>cs.includes(x.c)&&String(x.f.date).slice(0,10)===d&&!used.has(x));fs.forEach(x=>used.add(x));
+    return `<div class="gi"><span class="gt ${fs.length?"ok":"w"}">${JOURS[new Date(d+"T12:00:00").getDay()]}</span><div><b>${esc3(teamLabel(r.team))}</b> · ${esc3(r.dom)} – ${esc3(r.ext)}${fs.length?`<div class="j3mfb">${fs.map(x=>`<button class="btn dkc" data-mfpdf="${x.c}|${esc3(x.f.id)}">📄 Fiche ${x.c}${x.f.educ?" · "+esc3(x.f.educ):""}</button>`).join("")}</div>`:`<small>Fiche de match pas encore envoyée</small>`}</div></div>`});
+  const rest=F.filter(x=>!used.has(x)).map(x=>`<div class="gi"><span class="gt ok">${JOURS[new Date(String(x.f.date).slice(0,10)+"T12:00:00").getDay()]}</span><div><b>${x.c}</b> · ${esc3(x.f.adv||"")}<div class="j3mfb"><button class="btn dkc" data-mfpdf="${x.c}|${esc3(x.f.id)}">📄 Fiche ${x.c}${x.f.educ?" · "+esc3(x.f.educ):""}</button></div></div></div>`);
+  if(!rows.length&&!rest.length)return "";
+  return `<div class="card"><div class="eb">Le week-end dernier · fiches de match</div><p class="cap">Touche une fiche pour l'ouvrir en PDF (la même que celle reçue par mail).</p>${rows.join("")}${rest.join("")}</div>`}
 function vClub(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filter(c=>PR_SCHED[c]));const t=today(),P=perNow(t);const pv=pend();const byC={};pv.forEach(x=>{byC[x.c]=(byC[x.c]||0)+1});
   const noStar=[],noPres=[],toSend=[];act.forEach(c=>{const m=miss7(c,t);if(m)noPres.push(`${c} (${m})`);const s=starStat(c,P.n);if(s.tot&&!s.f)noStar.push(c);if(s.toSend)toSend.push(`${c} (${s.toSend})`)});
   const oldest=pv.length?Math.floor((Date.now()-Math.min(...pv.map(x=>x.r.ts||Date.now())))/864e5):0;
@@ -4721,6 +4735,7 @@ function vClub(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filt
    ${(()=>{const Q=act.map(c=>{const lp=lastPerC(c);if(!lp)return null;const G=catFam(c,lp),GR=gridFam(c,lp);if(G.avg==null)return null;const cmp=GR.cats.length>1;const ref=cmp?GR.avg:clubAvg(lp);const lo=G.fam.map((x,k)=>[k,x-((cmp?GR.fam[k]:G.avg)||0)]).filter(x=>G.fam[x[0]]!=null).sort((a,b)=>a[1]-b[1])[0];return {c,lp,a:G.avg,ref,lab:cmp?GR.lab:"club",d:G.avg-ref,lo:lo&&lo[1]<-.1?G.D[lo[0]].name:""}}).filter(Boolean);
      return Q.length?`<div class="card"><div class="eb" style="margin-top:0">Niveau des groupes</div><p class="cap">Étoiles de la dernière période notée, comparées aux groupes de la même tranche d'âge. Touche un groupe pour son bilan et ses conseils.</p>${Q.map(q=>`<div class="gi tap" data-go="view-joueurs" data-cat="${q.c}" data-jvb="1"><span class="gt ${q.d<=-.15?"w":q.d>=.15?"ok":"b"}">${q.c} · ★ ${fr1(q.a)}</span><div><b>${q.d<=-.15?"En dessous":q.d>=.15?"Au-dessus":"Dans la moyenne"}</b> <small style="display:inline">(${q.lab} ${fr1(q.ref)} · P${q.lp})</small>${q.lo?`<small>À travailler : ${esc3(q.lo)}</small>`:""}</div><span class="go">›</span></div>`).join("")}</div>`:""})()}
    ${look.length?`<div class="card"><div class="eb">À regarder</div><p class="cap">Ce qui est en retard cette semaine.</p>${look.map(l=>`<div class="gi"><span class="gt ${l[2]}">${l[0]}</span><div>${esc3(l[1])}</div></div>`).join("")}</div>`:""}
+   ${clubLastWk(act,t)}
    ${wk.length?`<div class="card"><div class="eb">Ce week-end</div>${wk.slice(0,12).map(r=>`<div class="gi"><span class="gt b">${JOURS[new Date(String(r.date).slice(0,10)+"T12:00:00").getDay()]} ${r.heureOk===false?"":String(r.date).slice(11,16).replace(":","h")}</span><div><b>${esc3(teamLabel(r.team))}</b> · ${esc3(r.dom)} – ${esc3(r.ext)}</div></div>`).join("")}</div>`:""}`)}
 function vGroupes(){const act=CATS.filter(c=>(players(c)||[]).length);pull(act.filter(c=>PR_SCHED[c]));const t=today(),P=perNow(t),pv=pend();
   document.getElementById("view-groupes").innerHTML=dk(`<div class="h">Les groupes</div><p class="sub">Touche un groupe pour voir l'appli comme son éducateur.</p>${act.map(c=>{const s=starStat(c,P.n),m=miss7(c,t),n=pv.filter(x=>x.c===c).length;
