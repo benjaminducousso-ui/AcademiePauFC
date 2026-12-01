@@ -4618,6 +4618,7 @@ const MNSC=`<details class="j3d j3sc"><summary>ⓘ Échelle des notes · la mêm
 /* 1/12 : l'assistant lit les conseils du groupe (priorité, groupes de niveau) pour le mode « Je choisis » et les ateliers tournants */
 window.N3RECO=()=>{try{const C=conseils();const pr=C.out.find(o=>o.k==="prio");const nv=C.out.find(o=>o.k==="niv");return {prio:pr?{h:pr.h,q:pr.q}:null,niv:nv?(nv.gn||(nv.s?nv.s.split(" · ").map(x=>x.replace(/^Niveau \d+ : /,"").split(", ").filter(Boolean)):null)):null}}catch(e){return null}};
 window.N3EFF=c=>{try{return (players(c)||[]).length||null}catch(e){return null}};
+/* 1/12 soir : prénoms courts du groupe pour les groupes d'enfants de l'assistant */window.N3NAMES=c=>{try{const L=(players(c)||[]).map(p=>typeof p==="string"?p:(p&&(p.n||p.name||p.nom))||"").filter(Boolean);const S=L.map(p=>shn(p));return S}catch(e){return []}};
 window.N3CAT=()=>{try{return isRtj()&&MODE==="club"?"":cat}catch(e){return ""}};
 const N3GIRLS=["2026_1066_U13_16","2026_1066_U15_11"];
 const TEAMRE={U7:/^fal_U7$/,U8:/^fal_U9$/,U9:/^fal_U11_3$/,U10:/^fal_U11(_2)?$/,U11:/^fal_U11$|_U13_15$/,U12:/_U13_1[34]$/,U13:/_U13_1[23]$/,U14:/_U15_\d/,U15:/_U15_\d/,U16:/_U17_\d/,U17:/_U17_\d/,U18:/_U19_\d/};
