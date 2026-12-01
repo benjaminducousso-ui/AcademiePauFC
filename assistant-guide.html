@@ -760,7 +760,7 @@ async function askClaude(text,isNew){
     j.blocks.forEach(x=>{if(x.k==="new"){const r=fixAt(normAt(x.at),cat,used(),(j.brief||{}).th);if(typeof r==="string"){x.k="lib";x.id=r;delete x.at}else if(r)x.at=r}
       if(x.k==="rot")x.stations=x.stations.map(v=>{if(typeof v==="string")return v;const r=fixAt(normAt(v),cat,used(),(j.brief||{}).th);return r||v})});
     j.blocks=j.blocks.filter(x=>x.k!=="new"||atOK(x.at));
-    S.se={brief:Object.assign({cat,dur:75,eff:prev&&prev.cat===cat?prev.eff:(EFF[cat]||8),th:[]},j.brief||{}),blocks:j.blocks,titre:""};return {reply:j.reply||"Voilà ta séance."}}catch(e){return null}}
+    S.se={brief:Object.assign({cat,dur:75,eff:prev&&prev.cat===cat?prev.eff:(EFF[cat]||8),th:[]},prev&&prev.cats&&prev.cats.length>1&&prev.cats.includes((j.brief&&j.brief.cat)||cat)?{cats:prev.cats}:{},j.brief||{}),blocks:j.blocks,titre:""};return {reply:j.reply||"Voilà ta séance."}}catch(e){return null}}
 /* ===================== affichage ===================== */
 const out=document.getElementById("out"),$=id=>document.getElementById(id);
 const libB=id=>findId(id);
@@ -1052,7 +1052,7 @@ async function send(text,src){text=spoken(String(text||"").trim());if(!text)retu
   SEOK=S.se;
   /* 30/11 : séance lancée depuis un jour du calendrier → rangée à ce jour si le jour est libre (puis remise à jour à chaque modification) ;
      si quelqu'un y a déjà mis une séance, on demande avant de la remplacer. Une séance faite sans passer par le calendrier n'est jamais rangée toute seule. */
-  if(PLAN_AUTO&&PLAN_D&&S.se&&S.se.brief.cat===PLAN_AUTO){const d=PLAN_D,cat=S.se.brief.cat;const thx=(S.se.brief.th||[]).map(t=>THN[t]||t).join(", ");
+  if(PLAN_AUTO&&PLAN_D&&S.se&&(S.se.brief.cats&&S.se.brief.cats.length>1?S.se.brief.cats:[S.se.brief.cat]).includes(PLAN_AUTO)){const d=PLAN_D,cat=S.se.brief.cat;const thx=(S.se.brief.th||[]).map(t=>THN[t]||t).join(", ");
     if(PLAN_MINE===d){planSave(d,true);reply+=`<br><small>📅 Mise à jour au <b>${dLab(d)}</b>.</small>`}
     else{const ex=await seExisting(cat,d);if(myReq!==REQ){S.se=REQOK>myReq?SEOK:seBefore;save();return}
       if(ex&&ex.by&&ex.by!==meWho()){PLAN_ASK={d,cat};reply+=`<div class="plq">📅 Il y a déjà une séance le <b>${dLab(d)}</b>, préparée par <b>${escH(ex.by)}</b> (${escH(ex.title||"")}).<div><button data-pl="replace">Remplacer par celle-ci</button><button data-pl="keep">Garder la sienne</button></div></div>`}
