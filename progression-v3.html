@@ -839,6 +839,7 @@ body.n3 #bilanPer .btn[aria-pressed="true"]{background:#F2C200!important;color:#
 .n3hp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.n3hp button{min-height:44px;border-radius:12px;border:1.5px solid #0E2440;background:transparent;color:#0E2440;font:inherit;font-weight:800;cursor:pointer}.n3hp button.on{background:#0E2440;color:#fff}
 .n3hr{display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:8px}
 .n3hero.soft .n3hlnk{color:#C9D6E8}.n3hero.soft .n3hed{border-top-color:rgba(255,255,255,.12)}
+.n3busy{opacity:.6;pointer-events:none;position:relative}.n3busy::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:n3sp .7s linear infinite;vertical-align:-2px}@keyframes n3sp{to{transform:rotate(360deg)}}
 </style></head><body style="margin:0">
 <script>const REF="v2";
 const UNSEND={U10:Date.UTC(2026,10,6,18,45,0)};
@@ -4609,6 +4610,20 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
 </script><script id="n3js">
 /* ===== Progression v3 : nouvelle navigation mobile + ordinateur (test Benjamin + Kylian, 28/11/2026) ===== */
 (function(){
+/* 1/12 soir : chaque envoi répond tout de suite, et un double appui n'envoie plus deux fois (compo de Kylian reçue 5 fois) */
+(function(){if(window.__n3send)return;window.__n3send=1;const RF=window.fetch.bind(window);const SENT={},PROM={};let CLK=null,TLAST=0;
+  const norm=b=>{try{const o=JSON.parse(b);const w=v=>{if(Array.isArray(v))return v.map(w);if(v&&typeof v==="object"){const r={};Object.keys(v).sort().forEach(k=>{if(k==="ts"||k==="by")return;const x=v[k];r[k]=typeof x==="number"&&x>1.6e12?0:w(x)});return r}return v};return JSON.stringify(w(o))}catch(e){return String(b)}};
+  let T0=null;try{T0=window.toast;if(typeof T0==="function"){window.toast=function(m){TLAST=Date.now();return T0.apply(this,arguments)}}}catch(e){}
+  const say=m=>{try{if(typeof T0==="function")T0(m);else if(window.toast)window.toast(m)}catch(e){}};
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button,[role=button]");if(!b)return;
+    if(b.dataset.n3busy&&Date.now()-(+b.dataset.n3busy)<4000){e.stopImmediatePropagation();e.preventDefault();say("⏳ C'est en cours d'envoi…");return}
+    CLK={b,t:Date.now(),txt:(b.textContent||"").trim()}},true);
+  window.fetch=function(u,o){try{const m=o&&String(o.method||"GET").toUpperCase();if(m==="POST"&&o.body&&/script\.google|macros/.test(String(u))&&/"prog":1/.test(String(o.body))){
+      const k=norm(o.body);const now=Date.now();if(SENT[k]&&now-SENT[k]<15000){say("⏳ C'est déjà en cours d'envoi…");return (PROM[k]||Promise.resolve(new Response('{"ok":true}',{status:200}))).then(r=>{try{return r.clone()}catch(e){return new Response('{"ok":true}',{status:200})}})}SENT[k]=now;
+      const c=CLK&&now-CLK.t<600?CLK:null;CLK=null;const user=!!c,mail=/"mail":1/.test(String(o.body));
+      if(c&&c.b&&c.b.isConnected){c.b.dataset.n3busy=String(now);c.b.classList.add("n3busy")}
+      let late=null;const strong=mail||/Envoyer|Renvoyer|Valider|Clôturer/.test(c?c.txt:"");if(user&&strong)say(mail?"⏳ Envoi en cours…":"⏳ Enregistrement…");else if(user&&/Enregistrer|Ajouter|Mettre|Remplacer/.test(c.txt))late=setTimeout(()=>{if(Date.now()-TLAST>500)say("⏳ Enregistrement…")},250);
+      const t0=Date.now();const P=RF(u,o);PROM[k]=P;return P.then(r=>{clearTimeout(late);if(c&&c.b){c.b.classList.remove("n3busy");setTimeout(()=>{try{delete c.b.dataset.n3busy}catch(e){}},1500)}setTimeout(()=>{if(user&&Date.now()-TLAST>Date.now()-t0+80)say(mail?"✓ Envoyé":"✓ Enregistré")},60);return r}).catch(err=>{clearTimeout(late);delete SENT[k];if(c&&c.b){c.b.classList.remove("n3busy");delete c.b.dataset.n3busy}if(user)say("Pas de réseau : rien n'est perdu, réessaie dans un instant");throw err})}}catch(e){}return RF(u,o)}})();
 const N3_ALLOW=["ben","benjamin","kyllian","kylian"];
 const N3V=["view-home","view-seance","view-plus","view-joueurs","view-appel","view-evaluer","view-noter","view-mfiche","view-renc","view-compo","view-club","view-groupes","view-valider","view-pol"];
 const EVAL=[["view-eval","★ Étoiles"],["view-defis","⏱ Tests"],["view-match","⚽ Matchs"],["view-pres","✅ Présences"]];
