@@ -271,11 +271,21 @@ details.lib2{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .dh-row{display:grid;grid-template-columns:1fr 60px;gap:8px;margin-top:12px}
 .dh-cta{min-height:58px;border:0;border-radius:16px;background:var(--y);color:#0E2440;font:800 23px "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer;width:100%}
 .dh-alt{min-height:58px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:25px;cursor:pointer}
-.dh-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:12px}.dh-links button{border:0;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:40px}
+.dh-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}.dh-links button{border:0;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:40px}
 .dh-ready{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(126,224,168,.12);border:1px solid rgba(126,224,168,.4);border-radius:16px;padding:12px 14px;margin-bottom:8px}.dh-ready b{display:block;color:#7EE0A8;font-size:15.5px}.dh-ready small{color:#DCE5F1;font-size:14px}.dh-ready button{border:0;border-radius:12px;background:#7EE0A8;color:#0E2440;font:inherit;font-weight:800;padding:10px 14px;cursor:pointer}
 .dh-or{font-size:14.5px;color:var(--mut);margin:4px 0 8px}
 .dh-shim::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);animation:dhs 1s infinite}@keyframes dhs{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .dh-fade{animation:dhf .45s ease}@keyframes dhf{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dh-blk.tap{cursor:pointer;border-radius:8px}.dh-blk.tap:active{background:rgba(255,255,255,.04)}
+.dh-chev{font-style:normal;color:var(--mut);font-size:22px;transition:transform .2s;margin-left:2px}.dh-blk.op .dh-chev{transform:rotate(90deg);color:var(--y)}
+.dh-det{padding:2px 0 12px 16px;animation:dhf .3s ease}
+.dh-det1{margin-top:8px}.dh-detl{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;margin:6px 0 2px}
+.dh-det svg{width:100%;height:auto;display:block;border-radius:12px;margin-top:6px}
+.dh-desc p,.dh-desc li{font-size:15px;color:#DCE5F1;line-height:1.45}.dh-desc p{margin:6px 0}.dh-desc ul{margin:4px 0;padding-left:18px}.dh-desc b{color:#fff}
+.dh-chip.on{background:var(--y);color:#0E2440}.dh-chip.on u{color:#0E2440}
+.dh-edit{background:var(--card);border:1.5px solid rgba(242,194,0,.55);border-radius:18px;padding:4px 14px 14px;margin:0 0 12px;animation:dhf .3s ease}
+.dh-ok{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:14px;background:var(--card2);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.dh-flash{animation:dhfl .7s ease}@keyframes dhfl{0%{box-shadow:0 0 0 3px var(--y)}100%{box-shadow:0 0 0 0 rgba(242,194,0,0)}}
 #dhsheet .dh-veil{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
 #dhsheet .dh-sheet{position:fixed;left:0;right:0;bottom:0;max-width:700px;margin:0 auto;max-height:90dvh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:61}
 #dhsheet.on .dh-veil{opacity:1;pointer-events:auto}#dhsheet.on .dh-sheet{transform:none}
@@ -902,36 +912,41 @@ setTimeout(()=>{try{xpMode("voix")}catch(e){}},0);
 $("h3t").onclick=()=>{xpMode("choisir")};$("hres").onclick=()=>{xpMode("choisir","mes")};
 
 /* ===== 1/12 soir : accueil « ta séance est déjà prête » (version D validée par Benjamin) ===== */
-const DH={teams:null,dur:null,eff:null,effSet:false,th:null,fmt:null,alt:0,prop:null,prev:[],forceD:null};
+const DH={open:[],edit:false,teams:null,dur:null,eff:null,effSet:false,th:null,fmt:null,alt:0,prop:null,prev:[],forceD:null};
 function dhCat0(){return grpCat()||(()=>{try{return JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").cat||""}catch(e){return ""}})()||"U9"}
 function dhNext(){if(DH.forceD)return {d:DH.forceD,se:null};try{if(window.parent!==window&&typeof parent.N3NEXT==="function")return parent.N3NEXT(grpCat()||dhCat0())}catch(e){}return null}
 function dhTiles(){W.cats=xpSort(DH.teams);return xpTiles(W.cats[0])}
 function dhInit(force){if(DH.teams&&!force)return;const c=dhCat0();DH.teams=[c];const d=xpDefaults([c]);DH.dur=d.dur;DH.eff=d.eff;DH.effSet=false;const tl=dhTiles();DH.th=tl.filter(t=>t.id==="periode"||t.id==="prio").map(t=>t.id);if(!DH.th.length&&tl[0])DH.th=[tl[0].id];DH.fmt=S.fmt==="rot"?"rot":"suite";DH.alt=0;DH.prop=null;DH.prev=[]}
 function dhSel(){const tl=dhTiles();return tl.filter(t=>DH.th.includes(t.id))}
-function dhCompose(){const cats=xpSort(DH.teams),cat=cats[0];const sel=dhSel();const th=[...new Set(sel.flatMap(t=>t.th||[]))];
+function dhCompose(){DH.open=[];const cats=xpSort(DH.teams),cat=cats[0];const sel=dhSel();const th=[...new Set(sel.flatMap(t=>t.th||[]))];
   const b={cat,cats,dur:DH.dur,eff:DH.eff,th,rot:DH.fmt==="rot",exclude:(S.recent||[]).concat(DH.prev)};const se=compose(b);se.id=Date.now()+Math.random();
   const P=periodeOf();se.brief.per=sel.map(t=>t.id==="periode"?`Thème de la période ${P.n} : ${t.sub}`:t.id==="prio"?`Priorité du groupe : ${t.sub}`:t.name).join(" + ");DH.prop=se;return se}
 const dhCol=x=>x.k==="lib"||x.k==="new"?getL(x).col:x.k==="rot"?"#26C6DA":FIX[x.k].col;
 const dhNom=x=>x.k==="lib"||x.k==="new"?getL(x).nom:x.k==="rot"?"Ateliers tournants : "+x.stations.map(v=>getL(v).nom).join(" · "):FIX[x.k].nom;
-const dhToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};const dhCap=s=>s.charAt(0).toUpperCase()+s.slice(1);const dhLab=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const dhToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};const dhTn=t=>t.id==="periode"?t.sub:t.id==="prio"?String(t.sub||"").split(" · ")[0]:t.name;const dhCap=s=>s.charAt(0).toUpperCase()+s.slice(1);const dhLab=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 function dhRender(anim){const box=$("dhome");if(!box)return;dhInit();const se=DH.prop||dhCompose();const b=se.brief;const nx=dhNext();const sel=dhSel();
   const tot=se.blocks.reduce((a,x)=>a+x.m,0);const multi=DH.teams.length>1;const me=grpCat()||dhCat0();
   const ready=nx&&nx.se;
   box.innerHTML=`<div class="${anim?"dh-fade":""}">
    <div class="eb">${nx?(nx.d===dhToday()?"Ta séance d'aujourd'hui":"Ta prochaine séance"):"Pau FC Académie · séance"}</div><h1 class="dh-h">${nx?escH(dhCap(dhLab(nx.d))):"Ta séance"}</h1>
    ${ready?`<div class="dh-ready"><div><b>✓ Une séance est déjà rangée ce jour-là</b><small>${escH(nx.se.title||"")}${nx.se.by?" · par "+escH(nx.se.by):""}</small></div><button data-dh="openready">Ouvrir</button></div><div class="dh-or">Ou une nouvelle :</div>`:""}
-   <div class="dh-chips"><button class="dh-chip" data-dh="sheet">${escH(xpSort(DH.teams).join(" + "))} <u>✎</u></button><button class="dh-chip" data-dh="sheet">${DH.dur} min <u>✎</u></button><button class="dh-chip" data-dh="sheet">${DH.eff} joueurs <u>✎</u></button><button class="dh-chip" data-dh="sheet">${DH.fmt==="rot"?"Ateliers tournants":"Ateliers à la suite"} <u>✎</u></button></div>
-   <div class="dh-card" id="dhcard"><div class="dh-top"><div><div class="dh-k">On travaille</div><div class="dh-th">${sel.map((t,i)=>i?`<span>+ ${escH(t.id==="periode"||t.id==="prio"?t.sub.toLowerCase():t.name.toLowerCase())}</span>`:escH(t.id==="periode"||t.id==="prio"?t.sub:t.name)).join(" ")||"Thème libre"}</div></div><button class="dh-lnk" data-dh="sheet">Changer ✎</button></div>
+   <div class="dh-chips"><button class="dh-chip${DH.edit?" on":""}" data-dh="sheet">${escH(xpSort(DH.teams).join(" + "))} <u>✎</u></button><button class="dh-chip${DH.edit?" on":""}" data-dh="sheet">${DH.dur} min <u>✎</u></button><button class="dh-chip${DH.edit?" on":""}" data-dh="sheet">${DH.eff} joueurs <u>✎</u></button><button class="dh-chip${DH.edit?" on":""}" data-dh="sheet">${DH.fmt==="rot"?"Ateliers tournants":"Ateliers à la suite"} <u>✎</u></button></div>${DH.edit?dhEditHTML():""}
+   <div class="dh-card" id="dhcard"><div class="dh-top"><div><div class="dh-k">On travaille</div><div class="dh-th">${sel.map((t,i)=>i?`<span>+ ${escH(dhTn(t).toLowerCase())}</span>`:escH(dhTn(t))).join(" ")||"Thème libre"}</div></div><button class="dh-lnk" data-dh="sheet">${DH.edit?"Fermer":"Changer ✎"}</button></div>
     <div class="dh-why">${sel.map(t=>t.id==="periode"?"Thème de la période "+periodeOf().n:t.id==="prio"?"priorité repérée dans ton groupe":"ton choix").join(" · ")}</div>
     <div class="dh-tl">${se.blocks.map(x=>`<i style="flex:${x.m};background:${dhCol(x)}"></i>`).join("")}</div>
-    ${se.blocks.filter(x=>x.k==="lib"||x.k==="new"||x.k==="rot").map(x=>{let sub="";if(x.k==="rot")sub=`${x.stations.length} ateliers · groupes prêts`;else if(x.k==="lib"||x.k==="new"){const L=getL(x);sub=(x.role?x.role+" · ":"")+L.th.map(TL).join(", ")}else sub=x.role||"";return `<div class="dh-blk"><s style="background:${dhCol(x)}"></s><div><b>${escH(dhNom(x))}</b>${sub?`<small>${escH(sub)}</small>`:""}</div><em>${x.m}'</em></div>`}).join("")}
+    ${se.blocks.map((x,i)=>[x,i]).filter(([x])=>x.k==="lib"||x.k==="new"||x.k==="rot").map(([x,i])=>{let sub="";if(x.k==="rot")sub=`${x.stations.length} ateliers · groupes prêts`;else{const L=getL(x);sub=(x.role?x.role+" · ":"")+L.th.map(TL).join(", ")}const op=DH.open.includes(i);return `<div class="dh-blk tap${op?" op":""}" data-dhb="${i}" role="button" tabindex="0" aria-expanded="${op}"><s style="background:${dhCol(x)}"></s><div><b>${escH(dhNom(x))}</b>${sub?`<small>${escH(sub)}</small>`:""}</div><em>${x.m}'</em><i class="dh-chev" aria-hidden="true">›</i></div>${op?dhDet(x,i):""}`}).join("")}
     ${tot!==DH.dur?`<div class="dh-why" style="margin-top:6px">Total ${tot} min</div>`:""}
     ${multi?`<div class="dh-note">✓ Séance commune ${escH(xpSort(DH.teams).join(" + "))} : elle ira aussi chez ${escH(xpSort(DH.teams).filter(c=>c!==me).map(c=>"les éducateurs "+c).join(", "))}, sur leur accueil.</div>`:""}
    </div>
    <div class="dh-row"><button class="dh-cta" data-dh="go">Voir et lancer</button><button class="dh-alt" data-dh="alt" aria-label="Une autre proposition" title="Une autre proposition">↻</button></div>
-   <div class="dh-links"><button data-dh="mes">↩ Mes séances</button><button data-dh="lib">📚 Ateliers</button><button data-dh="cr">＋ Créer un atelier</button></div>
+   <div class="dh-links"><button data-dh="mes">↩ Reprendre une de mes séances</button></div>
   </div>`;
-  box.querySelectorAll("[data-dh]").forEach(x=>x.onclick=()=>dhAct(x.dataset.dh))}
+  box.querySelectorAll("[data-dh]").forEach(x=>x.onclick=()=>dhAct(x.dataset.dh));if(DH.edit)dhEditBind(box);
+  box.querySelectorAll("[data-dhb]").forEach(x=>x.onclick=()=>{const i=+x.dataset.dhb;DH.open=DH.open.includes(i)?DH.open.filter(v=>v!==i):DH.open.concat(i);const y=scrollY;dhRender();scrollTo(0,y);try{n3ev("accueil:deplie")}catch(e){}});
+  box.querySelectorAll("[data-dhan]").forEach(el=>{try{const [i,j]=el.dataset.dhan.split("|").map(Number);const x=se.blocks[i];dhMount(el,getL(j>=0?x.stations[j]:x))}catch(e){}})}
+function dhDet(x,i){const one=(L,key,lab)=>`<div class="dh-det1">${lab?`<div class="dh-detl">${lab}</div>`:""}<div data-dhan="${key}"></div><div class="dh-desc">${L.html||""}</div></div>`;
+  return `<div class="dh-det">${x.k==="rot"?x.stations.map((v,j)=>one(getL(v),i+"|"+j,`<span class="sl">${LET[j]}</span> ${escH(getL(v).nom)}`)).join(""):one(getL(x),i+"|-1","")}</div>`}
+function dhMount(box,L){if(!box||!L)return;if(L.sc){box.innerHTML=`<div class="fsch">${fSchema(L.sc)}</div>`;try{scAnim(box,L.sc)}catch(e){}return}if(!L.an){box.innerHTML="";return}const tmp=document.createElement("div");const F=field(tmp,[0,0,1,1]);const A=L.an(F);F.s.setAttribute("viewBox",A.vb.join(" "));box.appendChild(F.s);anim(box,F,A)}
 function dhShim(fn,msg){const c=$("dhcard");if(c)c.classList.add("dh-shim");setTimeout(()=>{fn();DH.prop=null;dhRender(true);if(msg)bubble(msg)},550)}
 function dhAct(a){
   if(a==="go")return dhGo();
@@ -952,24 +967,23 @@ async function dhGo(){const se=dhAdopt();const cats=se.brief.cats||[se.brief.cat
     else{planSave(d,true);PLAN_MINE=d;reply+=`<div class="plq">📅 Rangée au <b>${dLab(d)}</b>${cats.length>1?" chez tous les éducateurs concernés":""} : elle s'affichera sur l'accueil ce jour-là.<div><button data-pl="unplan">Ne pas la ranger</button><button data-pl="other">Autre date</button></div></div>`}}
   else reply+=`<br><small>📅 Touche « Calendrier » en haut pour la ranger à une date.</small>`;
   bubble(reply)}
-function dhSheet(){const D={teams:DH.teams.slice(),th:DH.th.slice(),dur:DH.dur,fmt:DH.fmt,eff:DH.eff,effSet:DH.effSet};let sh=$("dhsheet");if(!sh){sh=document.createElement("div");sh.id="dhsheet";sh.innerHTML=`<div class="dh-veil"></div><div class="dh-sheet" role="dialog" aria-label="Changer la séance"></div>`;document.body.appendChild(sh);sh.querySelector(".dh-veil").onclick=()=>sh.classList.remove("on")}
-  const cats=XP_CATS.filter(c=>{try{const n=window.parent!==window&&typeof parent.N3EFF==="function"?parent.N3EFF(c):1;return n||D.teams.includes(c)}catch(e){return true}});
-  const R=()=>{W.cats=xpSort(D.teams);const tl=xpTiles(W.cats[0]);D.th=D.th.filter(id=>tl.some(t=>t.id===id));if(!D.th.length&&tl[0])D.th=[tl[0].id];
-    const P=(L,on,k,cls)=>L.map(([v,l])=>`<button class="dh-pill ${cls||""} ${on(v)?"on":""}" data-k="${k}" data-v="${v}">${l}</button>`).join("");
-    const me=grpCat()||dhCat0();
-    sh.querySelector(".dh-sheet").innerHTML=`<div class="dh-grab"></div><div class="dh-sh"><b>Changer la séance</b><button data-x aria-label="Fermer">✕</button></div>
-    <div class="dh-lab">Équipes <small>· touche toutes celles qui font la séance</small></div><div class="dh-pills">${P(cats.map(c=>[c,c]),v=>D.teams.includes(v),"teams")}</div>
-    <div class="dh-hint">${D.teams.length>1?`Séance commune : elle ira aussi chez ${xpSort(D.teams).filter(c=>c!==me).map(c=>"les éducateurs "+c).join(", ")}.`:""}</div>
-    <div class="dh-lab">Thèmes <small>· un ou plusieurs</small></div><div class="dh-pills">${P(tl.map(t=>[t.id,(t.hl?"★ ":"")+(t.id==="periode"||t.id==="prio"?t.sub:t.name)]),v=>D.th.includes(v),"th","rd")}</div>
-    <div class="dh-lab" style="font-weight:400;font-size:13.5px">★ conseillé : ${tl.some(t=>t.id==="prio")?"thème de la période, priorité de ton groupe":"thème de la période"}</div>
-    <div class="dh-lab">Durée et ateliers</div><div class="dh-pills">${P([...new Set([60,75,90,D.dur])].sort((a,b)=>a-b).map(v=>[v,v+"'"]),v=>+v===+D.dur,"dur")}${P([["suite","à la suite"],["rot","tournants"]],v=>v===D.fmt,"fmt")}</div>
-    <div class="dh-lab">Joueurs</div><div class="dh-pm"><button data-pm="-1" aria-label="Moins">−</button><b>${D.eff}</b><button data-pm="1" aria-label="Plus">＋</button></div>
-    <button class="dh-cta" data-redo>Refaire la séance</button>`;
-    const S_=sh.querySelector(".dh-sheet");S_.querySelector("[data-x]").onclick=()=>sh.classList.remove("on");
-    S_.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{const k=x.dataset.k,v=k==="dur"?+x.dataset.v:x.dataset.v;if(k==="teams"||k==="th"){const L=D[k],i=L.indexOf(v);if(i>=0){if(L.length>1)L.splice(i,1)}else L.push(v);if(k==="teams"&&!D.effSet)D.eff=xpDefaults(xpSort(D.teams)).eff}else D[k]=v;const y=S_.scrollTop;R();S_.scrollTop=y});
-    S_.querySelectorAll("[data-pm]").forEach(x=>x.onclick=()=>{D.eff=Math.max(4,Math.min(40,D.eff+ +x.dataset.pm));D.effSet=true;const y=S_.scrollTop;R();S_.scrollTop=y});
-    S_.querySelector("[data-redo]").onclick=()=>{sh.classList.remove("on");try{n3ev("accueil:changer")}catch(e){}dhShim(()=>{Object.assign(DH,{teams:xpSort(D.teams),th:D.th,dur:D.dur,fmt:D.fmt,eff:D.eff,effSet:D.effSet,prev:[]});S.fmt=D.fmt;save()},"Séance refaite ✓")}};
-  R();requestAnimationFrame(()=>sh.classList.add("on"))}
+/* 1/12 soir : plus de fenêtre qui monte (Benjamin) : les réglages s'ouvrent dans la page et la séance se refait à chaque touche */
+function dhCatsAvail(){return XP_CATS.filter(c=>{try{const n=window.parent!==window&&typeof parent.N3EFF==="function"?parent.N3EFF(c):1;return n||DH.teams.includes(c)}catch(e){return true}})}
+function dhEditHTML(){const tl=dhTiles();const me=grpCat()||dhCat0();const P=(L,on,k,cls)=>L.map(([v,l])=>`<button class="dh-pill ${cls||""} ${on(v)?"on":""}" data-k="${k}" data-v="${v}">${l}</button>`).join("");
+  return `<div class="dh-edit" id="dhedit">
+   <div class="dh-lab">Équipes <small>· touche toutes celles qui font la séance</small></div><div class="dh-pills">${P(dhCatsAvail().map(c=>[c,c]),v=>DH.teams.includes(v),"teams")}</div>
+   ${DH.teams.length>1?`<div class="dh-hint">Séance commune : elle ira aussi chez ${escH(xpSort(DH.teams).filter(c=>c!==me).map(c=>"les éducateurs "+c).join(", "))}.</div>`:""}
+   <div class="dh-lab">Thèmes <small>· un ou plusieurs · ★ conseillé</small></div><div class="dh-pills">${P(tl.map(t=>[t.id,(t.hl?"★ ":"")+escH(dhTn(t))]),v=>DH.th.includes(v),"th","rd")}</div>
+   <div class="dh-lab">Durée</div><div class="dh-pills">${P([...new Set([60,75,90,DH.dur])].sort((a,b)=>a-b).map(v=>[v,v+" min"]),v=>+v===+DH.dur,"dur")}</div>
+   <div class="dh-lab">Ateliers</div><div class="dh-pills">${P([["suite","à la suite"],["rot","tournants"]],v=>v===DH.fmt,"fmt")}</div>
+   <div class="dh-lab">Joueurs</div><div class="dh-pm"><button data-pm="-1" aria-label="Moins">−</button><b>${DH.eff}</b><button data-pm="1" aria-label="Plus">＋</button></div>
+   <button class="dh-ok" data-dh="sheet">✓ C'est bon · voir la séance ↓</button></div>`}
+function dhEditBind(box){const keep=()=>{const y=scrollY;DH.prop=null;DH.prev=[];dhRender();scrollTo(0,y);const c=$("dhcard");if(c){c.classList.remove("dh-flash");void c.offsetWidth;c.classList.add("dh-flash")}};
+  box.querySelectorAll("#dhedit [data-k]").forEach(x=>x.onclick=()=>{const k=x.dataset.k,v=k==="dur"?+x.dataset.v:x.dataset.v;
+    if(k==="teams"||k==="th"){const L=DH[k],i=L.indexOf(v);if(i>=0){if(L.length>1)L.splice(i,1)}else L.push(v);if(k==="teams"){DH.teams=xpSort(DH.teams);if(!DH.effSet)DH.eff=xpDefaults(DH.teams).eff;const tl=dhTiles();DH.th=DH.th.filter(id=>tl.some(t=>t.id===id));if(!DH.th.length&&tl[0])DH.th=[tl[0].id]}}
+    else{DH[k]=v;if(k==="fmt"){S.fmt=v;save()}}try{n3ev("accueil:changer:"+k)}catch(e){}keep()});
+  box.querySelectorAll("#dhedit [data-pm]").forEach(x=>x.onclick=()=>{DH.eff=Math.max(4,Math.min(40,DH.eff+ +x.dataset.pm));DH.effSet=true;keep()})}
+function dhSheet(){DH.edit=!DH.edit;const y=scrollY;dhRender();if(DH.edit){const e=$("dhedit");if(e){const t=e.getBoundingClientRect().top+scrollY-70;scrollTo({top:Math.max(0,Math.min(y,t)),behavior:"smooth"})}}else{const c=$("dhcard");if(c)scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-120),behavior:"smooth"})}}
 function dhHash(quiet){const m=location.hash.match(/^#d=(\d{4}-\d\d-\d\d)/);if(!m)return false;DH.forceD=m[1];PLAN_D=m[1];PLAN_AUTO=grpCat()||"";history.replaceState(null,"",location.pathname);if(S.se){S.last=S.se;S.se=null;save()}DH.prop=null;if(!quiet){render();scrollTo(0,0)}return true}
 window.addEventListener("hashchange",()=>{try{dhHash()}catch(e){}});
 
