@@ -611,7 +611,7 @@ function spoken(t){const w=Object.keys(NB).sort((a,b)=>b.length-a.length).join("
   return t}
 let REQ=0,REQOK=0,SEOK=null;
 const n3ev=c=>{try{if(window.parent!==window)parent.postMessage({n3ev:c},"*")}catch(e){}};
-async function send(text,src){text=spoken(String(text||"").trim());if(!text)return;if(BUSY)REQ++;BUSY=true;document.body.classList.add("busy");stopListen(true);
+async function send(text,src){text=spoken(String(text||"").trim());if(!text)return;try{if(window.parent!==window)parent.postMessage({n3dem:(src?src+" · ":"")+text},"*")}catch(e){}/* 1/12 : la phrase de l'éducateur va dans le journal d'usage (demande de Benjamin) */if(BUSY)REQ++;BUSY=true;document.body.classList.add("busy");stopListen(true);
   ["q","q0"].forEach(id=>{$(id).value="";grow($(id))});document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const tn=nrm(text);
   /* nouvelle séance par défaut ; modification seulement si la phrase le dit clairement */
