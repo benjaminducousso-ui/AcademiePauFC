@@ -436,7 +436,9 @@ function themePer(cat){const P=periodeOf();const T=(PTH[cat]||{})[P.p];return T?
 const THN={collectif:"jeu collectif",defense:"défense",transition:"transitions",jonglerie:"jonglerie",gardien:"gardien",conduite:"conduite",dribble:"dribble",surfaces:"toutes surfaces",duel:"duel",passe:"passe",controle:"contrôle",frappe:"frappe",motricite:"motricité",finition:"finition"};
 /* ===================== composer une séance (mode simple, sans IA) ===================== */
 const DURD={U7:60,U8:60,U9:75,U10:75,U11:75,U12:90,U13:90,U14:90,U15:90,U16:90,U17:90,U18:90};
-function parseBrief(t,prev){const s=nrm(t);const b=Object.assign({cat:"U7",dur:75,eff:8,th:[]},prev||{});
+/* 30/11 : sans catégorie dans la demande, on prend le groupe affiché dans Progression (avant : U7 par défaut, d'où des séances U7 pour un éducateur U11) */
+function grpCat(){try{if(window.parent!==window&&typeof window.parent.N3CAT==="function")return window.parent.N3CAT()||""}catch(e){}return ""}
+function parseBrief(t,prev){const s=nrm(t);const b=Object.assign({cat:grpCat()||"U7",dur:75,eff:8,th:[]},prev||{});
   const c=s.match(/\bu ?(7|8|9|10|11|12|13|14|15|16|17|18)\b/);if(c)b.cat="U"+c[1];
   let m=s.match(/(\d)\s*h\s*(\d{1,2})?/);if(m)b.dur=(+m[1])*60+(+(m[2]||0));else{m=s.match(/(\d{2,3})\s*(min|mn|minutes)/);if(m)b.dur=+m[1];else if(/une heure( et)? demie?|1 ?h ?30/.test(s))b.dur=90;else if(/une heure( et)? quart/.test(s))b.dur=75;else if(/une heure/.test(s))b.dur=60;else if(!prev||prev.cat!==b.cat)b.dur=DURD[b.cat]||75}
   m=s.match(/(\d{1,2})\s*(joueurs|enfants|gamins|joueuses)/);if(m)b.eff=+m[1];else if(!prev||prev.cat!==b.cat||!prev.eff)b.eff=EFF[b.cat]||b.eff;
@@ -525,10 +527,10 @@ function localEdit(t){const s=nrm(t);const se=S.se;if(!se)return null;
   return null}
 /* ===================== IA Claude (via le script Google du club, la clé reste côté serveur) ===================== */
 async function askClaude(text,isNew){
-  const prev=S.se&&S.se.brief;let TP=null;const cat=parseBrief(text).cat!=="U7"||/\bu ?7\b/.test(nrm(text))?parseBrief(text).cat:(prev?prev.cat:"U7");
+  const prev=S.se&&S.se.brief;let TP=null;const mc=nrm(text).match(/\bu ?(7|8|9|10|11|12|13|14|15|16|17|18)\b/);const cat=mc?"U"+mc[1]:(prev?prev.cat:(grpCat()||"U7"));
   const lib=LIB.filter(x=>x.cats.includes(cat)).map(x=>({id:x.id,nom:x.nom,type:x.type,themes:x.th})).concat(CLUB.filter(c=>c.cats.includes(cat)).map(c=>({id:c.id,nom:c.at.nom,type:c.at.type==="mt"?"mt":"at",themes:c.at.th||[],source:"bibliothèque du club (à privilégier si le thème correspond)"})));TP=themePer(cat);
   const effH=/\d{1,2}\s*(joueurs|enfants|gamins|joueuses)/.test(nrm(text))?"":`effectif : ${prev&&prev.cat===cat?prev.eff:(EFF[cat]||8)} joueurs`;
-  const catH=isNew&&prev&&!/\bu ?(7|8|9|10|11|12|13|14|15|16|17|18)\b/.test(nrm(text))?`catégorie : ${prev.cat}`:"";
+  const catH=isNew&&!mc&&(prev||grpCat())?`catégorie : ${cat}`:"";
   const durH=isNew&&!/(\d\s*h|\d{2,3}\s*(min|mn)|une heure)/.test(nrm(text))?`durée : ${prev&&prev.cat===cat?prev.dur:(DURD[cat]||75)} min`:"";
   const message=([catH,effH,durH].filter(Boolean).length?`(${[catH,effH,durH].filter(Boolean).join(", ")}) `:"")+text;
   const consigne="Tu es l'assistant séance du Pau FC (football, "+(+cat.slice(1)<=11?"enfants":"jeunes joueurs")+" de "+cat+"). "+
