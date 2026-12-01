@@ -5026,7 +5026,7 @@ function vJoueurs(){mtLoad();pull([cat]);const v=document.getElementById("view-j
   v.querySelectorAll("[data-jsort]").forEach(b=>b.onclick=()=>{JSORT=b.dataset.jsort;vJoueurs()});
   bindJ(v,L)}
 function bindJ(v,L){const ef=v.querySelector("[data-jeff]");if(ef)ef.onclick=()=>{try{effSheet()}catch(e){}};v.querySelectorAll("[data-jv]").forEach(b=>b.onclick=()=>{JV=b.dataset.jv;vJoueurs();scrollTo(0,0)});
-  v.querySelectorAll("[data-jp]").forEach(b=>b.onclick=()=>{JP=b.dataset.jp;JV="fiche";JF="etoiles";vJoueurs();scrollTo(0,0)});
+  v.querySelectorAll("[data-jp]").forEach(b=>b.onclick=()=>{JP=b.dataset.jp;JV="fiche";/* 1/12 : on arrive sur le détail du tri choisi */const so_=!JSORT||JSORT==="az"?"et":JSORT;JF=so_==="def"?"tests":so_==="mt"?"matchs":"etoiles";vJoueurs();scrollTo(0,0)});
   v.querySelectorAll("[data-jb]").forEach(b=>b.onclick=()=>{JB=b.dataset.jb;vJoueurs()});
   v.querySelectorAll("[data-jbp]").forEach(b=>b.onclick=()=>{JBP=+b.dataset.jbp;vJoueurs()});
   v.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{const k=b.dataset.doc;const er=e=>toast("Document impossible : "+(e&&e.message||e));try{if(b.dataset.dn){per=+b.dataset.dn;set("per",per)}}catch(e){}
