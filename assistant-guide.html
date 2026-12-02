@@ -1410,24 +1410,18 @@ const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/
 /* 2/12 (corrigé) : lien court à partager (#p=code). La séance est d'abord rangée sur le serveur du club (per 700 obligatoire) ;
    le lien n'est donné qu'une fois l'enregistrement confirmé, sinon on partage le lien complet. */
 const SHC="PARTAGE-2026-2027";/* per obligatoire (non nul) : sans lui le serveur refuse (« payload ») — c'était la panne des premiers liens */
-async function shortLink(){const long=shareLink();const id=(Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,6));const z=long.split("#s=")[1];
-  try{const r=await Promise.race([fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({prog:1,cat:SHC,player:id,per:700,f:{id,z,ts:Date.now(),by:meWho()},t:{},note:"lien de séance partagé",by:meWho(),ts:Date.now()})}),new Promise((_,no)=>setTimeout(()=>no(new Error("lent")),9000))]);
-    let j=null;try{j=await r.clone().json()}catch(e){}if(!r.ok||(j&&j.error))throw new Error("refus");
-    /* contrôle : la séance est bien relisible */
-    const ok=await shareFind(id).then(h=>!!h).catch(()=>false);if(!ok)throw new Error("absent");
-    return {url:location.origin+location.pathname+"?p="+id,long,short:true}}catch(e){return {url:long,long,short:false}}}
+function shortLink(){const long=shareLink();const id=(Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,6));const z=long.split("#s=")[1];const url=location.origin+location.pathname+"?p="+id;
+  const body=JSON.stringify({prog:1,cat:SHC,player:id,per:700,f:{id,z,ts:Date.now(),by:meWho()},t:{},note:"lien de séance partagé",by:meWho(),ts:Date.now()});
+  (async()=>{for(let k=0;k<3;k++){try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body});let j=null;try{j=await r.clone().json()}catch(e){}if(r.ok&&!(j&&j.error))return}catch(e){}await new Promise(r=>setTimeout(r,2000))}
+    bubble(`⚠️ Le lien de la séance n'a pas pu être enregistré (réseau ?). Renvoie plutôt ce lien complet : <button class="undo1" id="shlong">🔗 Copier le lien complet</button>`,true);setTimeout(()=>{const b=document.getElementById("shlong");if(b)b.onclick=()=>{try{navigator.clipboard.writeText(long);bubble("🔗 Lien complet copié.")}catch(e){bubble(`<span class="lnk">${escH(long)}</span>`,true)}}},30)})();
+  return {url,long,short:true}}
 async function shareFind(id){const r=await fetch(API+"?prog="+encodeURIComponent(SHC),{cache:"no-store"});const a=await r.json();return (Array.isArray(a)?a:[]).map(x=>{let f=x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){f=null}}return f}).find(f=>f&&f.id===id)||null}
 async function loadShort(){const id=window.__SHID;if(!id)return false;for(let k=0;k<4;k++){try{let hit=null;if(k===0&&window.__SHP){const a=await window.__SHP;hit=(Array.isArray(a)?a:[]).map(x=>{let f=x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){f=null}}return f}).find(f=>f&&f.id===id)||null}if(!hit)hit=await shareFind(id);if(hit&&hit.z){history.replaceState(null,"",location.pathname+"#s="+hit.z);return loadShared()}}catch(e){}await new Promise(r=>setTimeout(r,1500))}
   history.replaceState(null,"",location.pathname);return "bad"}
 function shareLink(){const se=S.se;const z={v:1,b:se.brief,k:se.blocks.map(x=>{const c=x.k==="lib"&&CLUB.find(c=>c.id===x.id);if(c)return ["new",0,x.role||0,x.m,0,c.at];return [x.k,x.id||0,x.role||0,x.m,x.stations?x.stations.map(v=>{const d=typeof v==="string"&&CLUB.find(c=>c.id===v);return d?d.at:v}):0,x.at||0]})};const gi=se.blocks.findIndex(x=>x.k==="rot");const gb=gi>=0?se.blocks[gi]:se;if(gb.grp&&gb.grp.some(g=>g.length))z.g={i:gi,grp:gb.grp,gm:gb.gm||0,p:gb.gpdf?1:0,k:gi<0?(se.gk||0):0};return location.origin+location.pathname+"#s="+b64e(JSON.stringify(z))}
-$("share").onclick=async()=>{if(!S.se)return;const tot=S.se.blocks.reduce((a,x)=>a+x.m,0);const title=`Séance ${S.se.brief.cat} · ${tot} min${S.se.brief.per?" · "+S.se.brief.per.replace(/^Thème de la période \d+ : /,""):(S.se.brief.th||[]).length?" · "+S.se.brief.th.map(t=>THN[t]||t).join(", "):""}`;
-  bubble(`<span class="typing"><i></i><i></i><i></i></span> &nbsp;Je prépare le lien de la séance…`,true);const SL=await shortLink();const url=SL.url;window.__lastShare=url;
-  const doShare=async()=>{if(navigator.share){try{await navigator.share({title,text:title+" (Pau FC)",url});bubble("✓ Lien envoyé.");return}catch(e){if(e&&e.name==="AbortError"){hideBubble();return}}}
-    try{await navigator.clipboard.writeText(url);bubble("🔗 <b>Lien copié !</b> Colle-le dans WhatsApp pour l'envoyer aux éducateurs.")}catch(e){bubble(`Copie ce lien pour partager la séance :<span class="lnk">${escH(url)}</span>`,true)}};
-  try{if(navigator.share){await navigator.share({title,text:title+" (Pau FC)",url});bubble(SL.short?"✓ Lien envoyé.":"✓ Lien envoyé (lien complet : le serveur n'a pas répondu).");return}}catch(e){if(e&&e.name==="AbortError"){hideBubble();return}
-    /* le navigateur veut un nouveau geste : un bouton pour envoyer */
-    bubble(`🔗 Le lien est prêt${SL.short?"":" (lien complet)"}. <button class="undo1" id="shgo">📤 Envoyer le lien</button>`,true);setTimeout(()=>{const b=document.getElementById("shgo");if(b)b.onclick=doShare},30);return}
-  doShare()};
+$("share").onclick=()=>{if(!S.se)return;const url=shortLink().url;window.__lastShare=url;const mob=/iPhone|iPad|Android/i.test(navigator.userAgent);
+  if(mob&&navigator.share){navigator.share({url}).then(()=>bubble("✓ Lien envoyé.")).catch(e=>{if(e&&e.name==="AbortError")return;copyL()});return}
+  copyL();function copyL(){try{navigator.clipboard.writeText(url).then(()=>bubble("🔗 <b>Lien copié !</b> Colle-le dans WhatsApp pour l'envoyer aux éducateurs."),()=>bubble(`Copie ce lien pour partager la séance :<span class="lnk">${escH(url)}</span>`,true))}catch(e){bubble(`Copie ce lien pour partager la séance :<span class="lnk">${escH(url)}</span>`,true)}}};
 $("neu").onclick=()=>{stopListen(true);hideBubble();remember();PLAN_AUTO="";PLAN_MINE=null;PLAN_D=null;if(S.se)S.last=S.se;S.se=null;save();render();scrollTo({top:0})};
 $("resume").onclick=()=>{if(!S.last)return;S.se=S.last;save();render();scrollTo({top:0});bubble("Voilà ta dernière séance. Tu peux la modifier, la partager ou la mettre au calendrier.")};
 /* « Préparer une séance » depuis Progression (#new) : page blanche, micro prêt */
