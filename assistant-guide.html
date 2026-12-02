@@ -234,7 +234,7 @@ details.grp>summary::-webkit-details-marker{display:none}
 details.grp>summary>i{margin-left:auto;font-style:normal;font-size:26px;color:var(--mut);transition:transform .2s}details.grp[open]>summary>i{transform:rotate(90deg)}
 .grp-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 14px}.grp-ctl span{color:var(--mut);font-size:14px;margin-right:4px}
 .grp-ctl button{min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}.grp-ctl button.on{background:var(--y);border-color:var(--y);color:#0E2440}
-.grp-mode{margin:10px 14px 0;font-size:14.5px}.grp-br{flex-basis:100%;height:0}.grp-draw{all:unset;cursor:pointer;margin-left:6px;font-weight:700;color:var(--y);white-space:nowrap}.grp-hint{margin:10px 14px 6px;font-size:14.5px;color:var(--mut)}.grp-hint b{color:var(--y)}
+.wz-row{display:flex;gap:8px;align-items:stretch}.wz-row .wz-item{flex:1;min-width:0}.wz-del{all:unset;cursor:pointer;flex:0 0 auto;min-width:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);font-size:16px;padding:0 8px;white-space:nowrap}.wz-del.arm,.sedel.arm{background:#C0392B;border-color:#C0392B;color:#fff;font-size:13px;font-weight:800}.sedel{all:unset;cursor:pointer;font-weight:700;font-size:14px;border:1.5px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px;margin-right:8px}.grp-mode{margin:10px 14px 0;font-size:14.5px}.grp-br{flex-basis:100%;height:0}.grp-draw{all:unset;cursor:pointer;margin-left:6px;font-weight:700;color:var(--y);white-space:nowrap}.grp-hint{margin:10px 14px 6px;font-size:14.5px;color:var(--mut)}.grp-hint b{color:var(--y)}
 .grp-gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:0 14px 14px}
 .grp-g{background:var(--bg);border-radius:12px;padding:10px;border:1.5px solid transparent}
 .grp-g.tgt{border:1.5px dashed var(--y);cursor:pointer}
@@ -914,7 +914,7 @@ let UNDOING=false,HCUR=null,LASTOP=null;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-undo]");if(!b)return;e.preventDefault();if(hUndo()){LASTOP=null;save();render();bubble("C'est fait : je suis revenu à <b>la version d'avant</b>.")}else bubble("Il n'y a rien à annuler.")});
 function hSnap(){return S.se?JSON.stringify(S.se):null}
 function hTrack(){const now=hSnap();if(!now)return;if(!S.orig)S.orig=now;if(HCUR&&HCUR!==now&&!UNDOING){S.undo=(S.undo||[]).concat(HCUR).slice(-30)}HCUR=now;UNDOING=false}
-function hNewSeance(){S.orig=null;HCUR=null;S.undo=[];LASTOP=null}
+function hNewSeance(){S.orig=null;HCUR=null;S.undo=[];LASTOP=null;S.seKey=Date.now()+Math.random()}
 function hUndo(){const u=S.undo||[];if(!u.length)return false;UNDOING=true;S.se=JSON.parse(u.pop());S.undo=u;return true}
 function hOrig(){if(!S.orig)return false;if(hSnap()===S.orig)return "same";UNDOING=true;S.undo=(S.undo||[]).concat(hSnap()).slice(-30);S.se=JSON.parse(S.orig);return true}
 const blkNom=x=>{try{if(x.k==="rot")return "les ateliers tournants";const L=getL(x);return L?L.nom:(FIX[x.k]||{}).nom||""}catch(e){return ""}};
@@ -1047,8 +1047,8 @@ function wizRender(){const box=$("wiz");if(!box)return;const st=W.step;let h="";
     h=xpStepHead(3,"Comment ?")+[["suite","Ateliers à la suite","Tout le groupe fait le même atelier, puis le suivant"],["rot","Ateliers tournants","Petits groupes de niveau qui changent d'atelier"]].map(([k,n,s])=>`<button class="wz-fmt${W.fmt===k?" on":""}" data-wfmt="${k}"><b>${n}</b><small>${s}</small></button>`).join("")+
     `<button class="wz-aff" data-waffo="1">${W.affOpen?"− Moins de critères":"＋ Affiner (gardiens, terrain, intensité)"}</button>${W.affOpen?`<div class="wz-card">${opt("gk","Gardiens",["0","1","2"])}${opt("ter","Terrain",["Quart","Demi","Entier"])}${opt("int","Intensité",["Calme","Normale","Forte"])}</div>`:""}
     <button class="wz-go" data-wgo="1">Voir ma séance ›</button>`}
-  if(st==="mes"){const H=(S.xhist||[]).slice(0,6);h=`<div class="wz-top"><button class="wz-back" data-wz="home">‹ Retour</button></div><h2 class="wz-h">Reprendre une séance</h2>
-    <div class="wz-l">Mes dernières séances</div>${H.length?H.map((x,k)=>`<button class="wz-item" data-whist="${k}"><b>${escH(x.t)}</b><small>${escH(x.m)}</small></button>`).join(""):`<p class="wz-cap">Aucune pour l'instant : elles s'ajoutent ici dès ta première séance.</p>`}
+  if(st==="mes"){const H=(S.xhist||[]).slice(0,10);h=`<div class="wz-top"><button class="wz-back" data-wz="home">‹ Retour</button></div><h2 class="wz-h">Reprendre une séance</h2>
+    <div class="wz-l">Mes dernières séances</div>${H.length?H.map((x,k)=>`<div class="wz-row"><button class="wz-item" data-whist="${k}"><b>${escH(x.t)}</b><small>${escH(x.m)}</small></button><button class="wz-del" data-whdel="${k}" aria-label="Supprimer cette séance">🗑</button></div>`).join(""):`<p class="wz-cap">Aucune pour l'instant : elles s'ajoutent ici dès ta première séance.</p>`}
     <div class="wz-l">Rangées au calendrier · ${escH(grpCat()||"")}</div><div id="wzcal"><p class="wz-cap">Chargement…</p></div>`}
   box.innerHTML=h;
   if(st==="mes")xpCalList();}
@@ -1057,7 +1057,7 @@ async function xpCalList(){const el=$("wzcal");const cat=grpCat();if(!el)return;
   const by={};(Array.isArray(L)?L:[]).forEach(x=>{let f=x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){f=null}}if(f&&f.date&&(!by[f.date]||(f.ts||0)>(by[f.date].ts||0)))by[f.date]=f});
   try{const o=JSON.parse(localStorage.getItem("n3seances")||"{}")||{};Object.values(o).forEach(f=>{if(f&&f.cat===cat&&f.date&&(!by[f.date]||(f.ts||0)>(by[f.date].ts||0)))by[f.date]=f})}catch(e){}
   const F=Object.values(by).filter(f=>!f.del&&f.url).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);if(!$("wzcal"))return;
-  $("wzcal").innerHTML=F.length?F.map(f=>`<a class="wz-item" href="${escH(f.url)}"><b>${escH(f.title||"Séance")}</b><small>${escH(dLab(f.date))}${f.by?" · "+escH(f.by):""}${f.pole&&f.pole.length>1?" · pôle "+escH(f.pole.join("-")):""}</small></a>`).join(""):`<p class="wz-cap">Aucune séance rangée pour l'instant.</p>`}
+  $("wzcal").innerHTML=F.length?F.map(f=>`<div class="wz-row"><a class="wz-item" href="${escH(f.url)}"><b>${escH(f.title||"Séance")}</b><small>${escH(dLab(f.date))}${f.by?" · "+escH(f.by):""}${f.pole&&f.pole.length>1?" · pôle "+escH(f.pole.join("-")):""}</small></a><button class="wz-del" data-wcdel="${escH(f.date)}" aria-label="Retirer du calendrier">🗑</button></div>`).join(""):`<p class="wz-cap">Aucune séance rangée pour l'instant.</p>`}
 function xpMode(m,step){S.mode=m;save();document.body.classList.toggle("m-ch",m==="choisir");if(m==="choisir"){if(step==="mes")W.step="mes";else{xpStart()}wizRender();scrollTo(0,0)}try{n3ev("mode:"+m)}catch(e){}}
 function xpStart(){const c=grpCat()||"U7";W={step:"s1",cats:[c],th:"periode",fmt:S.fmt==="rot"?"rot":"suite",aff:{gk:"1",ter:"Demi",int:"Normale"},affOpen:false};Object.assign(W,xpDefaults(W.cats))}
 async function xpFinish(){const cats=xpSort(W.cats);const cat=cats[0];const tiles=xpTiles(cat);const t=tiles.find(x=>x.id===W.th)||tiles[0];
@@ -1088,9 +1088,9 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(d.wgo){xpFinish();return}
   if(d.whist){const x=(S.xhist||[])[+d.whist];if(!x)return;if(S.se)S.last=S.se;(hNewSeance(),S.se=JSON.parse(JSON.stringify(x.se)));S.se.id=Date.now()+Math.random();PLAN_MINE=null;save();render();scrollTo(0,0);bubble(`↩ Voilà ta séance du ${escH(x.d)}. Range-la à une nouvelle date avec « Calendrier ».`);n3ev("seance:reprise");return}});
 /* historique : mes dernières séances (gardées sur l'appareil) */
-function xpHist(se){if(!se)return;if(!se.id)se.id=Date.now()+Math.random();const tot=se.blocks.reduce((a,x)=>a+(+x.m||0),0);const th=(se.brief.th||[]).map(t=>THN[t]||t).join(", ");
-  const e={id:se.id,d:new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}),t:(se.brief.per?se.brief.per.replace(/^Thème de la période \d+ : /,""):th)||"Séance",m:`${catLab(se.brief)} · ${tot} min · ${se.brief.eff} joueurs · ${new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}`,se:JSON.parse(JSON.stringify(se))};
-  S.xhist=[e].concat((S.xhist||[]).filter(h=>h.id!==se.id)).slice(0,12)}
+function xpHist(se){if(!se)return;if(!se.id)se.id=Date.now()+Math.random();if(!S.seKey)S.seKey=se.id;const tot=se.blocks.reduce((a,x)=>a+(+x.m||0),0);const th=(se.brief.th||[]).map(t=>THN[t]||t).join(", ");
+  const e={id:S.seKey,d:new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}),t:(se.brief.per?se.brief.per.replace(/^Thème de la période \d+ : /,""):th)||"Séance",m:`${catLab(se.brief)} · ${tot} min · ${se.brief.eff} joueurs · ${new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}`,se:JSON.parse(JSON.stringify(se))};
+  S.xhist=[e].concat((S.xhist||[]).filter(h=>h.id!==S.seKey)).slice(0,12)}
 /* temps de chaque bloc */
 function xpTime(i,dir){const x=S.se&&S.se.blocks[i];if(!x)return;const step=x.k==="rot"?x.stations.length*1:["accueil","pause","bilan"].includes(x.k)?1:5;const lo=x.k==="rot"?x.stations.length*3:["accueil","pause","bilan"].includes(x.k)?1:5;
   x.m=Math.max(lo,Math.min(60,(+x.m||0)+dir*(x.k==="rot"?x.stations.length*2:step)));const y=scrollY;save();render();scrollTo(0,y)}
@@ -1177,6 +1177,18 @@ function grpDrag(){const P=$("grpp");if(!P)return;let D=null;
 setTimeout(()=>{try{xpMode("voix")}catch(e){}},0);
 $("h3t").onclick=()=>{xpMode("choisir")};$("hres").onclick=()=>{xpMode("choisir","mes")};
 
+/* 2/12 : supprimer une séance (demande de Benjamin) — dans « Reprendre une séance » (mes séances, séances du calendrier) et depuis la séance ouverte.
+   Deux touches pour confirmer, sans fenêtre ; on peut toujours annuler juste après. */
+let DELTRASH=null;
+function delArm(b,lab){if(b.dataset.armed){return true}document.querySelectorAll(".wz-del[data-armed],.sedel[data-armed]").forEach(x=>{if(x!==b){delete x.dataset.armed;x.classList.remove("arm");x.textContent=x.dataset.lab0||"🗑"}});b.dataset.lab0=b.textContent;b.dataset.armed="1";b.classList.add("arm");b.textContent=lab;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.classList.remove("arm");b.textContent=b.dataset.lab0}},5000);return false}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-whdel],[data-wcdel],[data-sedel],[data-delundo]");if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.dataset.delundo!=null){if(!DELTRASH)return;if(DELTRASH.h)S.xhist=[DELTRASH.h].concat(S.xhist||[]).slice(0,12);if(DELTRASH.se){S.se=DELTRASH.se;S.seKey=DELTRASH.key}if(DELTRASH.plan){PLAN_MINE=DELTRASH.plan;try{planSave(DELTRASH.plan,true)}catch(_){}}DELTRASH=null;save();render();bubble("C'est fait : la séance est revenue.");return}
+  if(t.dataset.whdel!=null){if(!delArm(t,"Supprimer ?"))return;const k=+t.dataset.whdel;const h=(S.xhist||[])[k];if(!h)return;S.xhist.splice(k,1);DELTRASH={h};save();try{n3ev("seance:supprimee")}catch(_){}wizRender();bubble(`🗑 Séance supprimée de ta liste. <button class="undo1" data-delundo="1">↩ Annuler</button>`);return}
+  if(t.dataset.wcdel!=null){if(!delArm(t,"Retirer ?"))return;const d=t.dataset.wcdel,cat=grpCat();if(!cat)return;try{planDel(cat,d)}catch(_){}try{n3ev("seance:retiree")}catch(_){}SEQ[cat]=null;wizRender();bubble(`🗑 Séance retirée du calendrier du ${escH(dLab(d))}.`);return}
+  if(t.dataset.sedel!=null){if(!delArm(t,"Effacer ? Touche encore pour confirmer"))return;const se=S.se;if(!se)return;const h=(S.xhist||[]).find(x=>x.id===S.seKey)||null;S.xhist=(S.xhist||[]).filter(x=>x.id!==S.seKey);let plan=null;
+    try{if(typeof PLAN_MINE!=="undefined"&&PLAN_MINE){plan=PLAN_MINE;planDel(se.brief.cat,PLAN_MINE);PLAN_MINE=null}}catch(_){}
+    DELTRASH={se,h,key:S.seKey,plan};if(S.last===se)S.last=null;S.se=null;hNewSeance();save();try{n3ev("seance:effacee")}catch(_){}render();scrollTo(0,0);
+    bubble(`🗑 Séance effacée${plan?` et retirée du calendrier du ${escH(dLab(plan))}`:""}. <button class="undo1" data-delundo="1">↩ Annuler</button>`)}},true);
 /* ===== 1/12 soir : accueil « ta séance est déjà prête » (version D validée par Benjamin) ===== */
 const DH={open:[],edit:false,teams:null,dur:null,eff:null,effSet:false,th:null,fmt:null,alt:0,prop:null,prev:[],forceD:null};
 function dhCat0(){return grpCat()||(()=>{try{return JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").cat||""}catch(e){return ""}})()||"U9"}
@@ -1264,7 +1276,7 @@ function render(flash){if(TM)stopTimer(false);const se=S.se;flash=flash||[];docu
      const s=`<section id="b${i}" style="--c:${colOf(x)}" class="${flash.includes(i)?"new":""}"><div class="sh"><h2>${x.role?x.role+" · ":""}${nomOf(x)}</h2><span class="tpm"><button data-tpm="${i}|-1" aria-label="Moins de temps">−</button><button data-tpm="${i}|1" aria-label="Plus de temps">+</button></span><span class="min">${x.m} min · ${t0}'→${t0+x.m}'</span></div>${L&&L.ia?tagIA(L):""}${L?procChip(L):""}${L?L.th.map(t=>`<span class="tag">${TL(t)}</span>`).join(""):""}${L?fSimple(h):h}${L?`<div data-an="${i}"></div><div class="alt">${L.ia?`<button data-ask="Remplace l'atelier « ${escH(L.nom)} » par un autre">⇄ Autre atelier</button>`:`<button data-sw="${i}">⇄ Autre atelier</button>`}<button class="more" data-more="${i}" aria-label="Chercher ou créer un atelier" title="Chercher ou créer un atelier">⋯</button></div>`:""}<div class="tim"><button data-tm="${i}">⏱ Lancer ${x.m} min</button><b id="tm${i}">${x.m}:00</b><button data-tr="${i}" title="Remettre à zéro">↺</button></div></section>`;t0+=x.m;return s}).join("");
   const mount=(box,L)=>{if(L.sc){box.innerHTML=`<div class="fsch">${fSchema(L.sc)}</div>`;try{scAnim(box,L.sc)}catch(e){}return}if(!L.an){box.innerHTML=`<p class="cap" style="color:var(--mut);font-size:12.5px;margin:8px 0 0">Pas de schéma pour cet atelier.</p>`;return}const tmp=document.createElement("div");const F=field(tmp,[0,0,1,1]);const A=L.an(F);F.s.setAttribute("viewBox",A.vb.join(" "));box.appendChild(F.s);anim(box,F,A)};
   se.blocks.forEach((x,i)=>{try{if(x.k==="lib"||x.k==="new")mount(out.querySelector(`[data-an="${i}"]`),getL(x));if(x.k==="rot")x.stations.forEach((v,j)=>mount(out.querySelector(`[data-an="${i}-${j}"]`),getL(v)))}catch(e){}});
-  out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button id="pdfb">📄 Télécharger la fiche PDF</button></div>`);$("pdfb").onclick=()=>{n3ev("seance:pdf");sePdf($("pdfb"))};
+  out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button class="sedel" data-sedel="1">🗑 Effacer cette séance</button><button id="pdfb">📄 Télécharger la fiche PDF</button></div>`);$("pdfb").onclick=()=>{n3ev("seance:pdf");sePdf($("pdfb"))};
   out.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>send(b.dataset.ask));
   bindTimers();chips();try{xpBind()}catch(e){}
   out.querySelectorAll("[data-sws]").forEach(btn=>btn.onclick=()=>{const [i,j]=btn.dataset.sws.split("-").map(Number);const old=getL(S.se.blocks[i].stations[j]).nom;const nw=swapStation(S.se,i,j);if(nw){save();render([i]);const el=out.querySelector(`[data-st="${i}-${j}"]`);if(el){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:"smooth"})}bubble(`J'ai remplacé « ${old} » par <b>« ${nw.nom} »</b> dans les ateliers tournants.`)}else bubble("Je n'ai pas d'autre atelier disponible pour cette catégorie.")});
