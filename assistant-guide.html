@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><script>/* 29/11 : l'assistant vit dans Progression (onglet Séance) : ouvert seul, on y renvoie, sauf un lien de séance partagé */
-(function(){try{if(window.top===window&&/github\.io$/.test(location.hostname)&&!/^#s=/.test(location.hash)){location.replace("progression-v3.html?tab=seance"+(location.hash&&/^#q=/.test(location.hash)?location.hash:""))}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+(function(){try{if(window.top===window&&/github\.io$/.test(location.hostname)&&!/^#(s=|print)/.test(location.hash)){location.replace("progression-v3.html?tab=seance"+(location.hash&&/^#q=/.test(location.hash)?location.hash:""))}}catch(e){}})();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>Assistant séance guidé</title><script>/* 1/12 soir : un double appui n'envoie plus deux fois la même chose */(function(){const RF=window.fetch.bind(window);const SENT={},PROM={};const norm=b=>{try{const o=JSON.parse(b);const w=v=>{if(Array.isArray(v))return v.map(w);if(v&&typeof v==="object"){const r={};Object.keys(v).sort().forEach(k=>{if(k==="ts"||k==="by")return;const x=v[k];r[k]=typeof x==="number"&&x>1.6e12?0:w(x)});return r}return v};return JSON.stringify(w(o))}catch(e){return String(b)}};
 window.fetch=function(u,o){try{if(o&&String(o.method||"").toUpperCase()==="POST"&&o.body&&/"prog":1/.test(String(o.body))){const k=norm(o.body),now=Date.now();if(SENT[k]&&now-SENT[k]<15000)return (PROM[k]||Promise.resolve(new Response("{}"))).then(r=>{try{return r.clone()}catch(e){return new Response("{}")}});SENT[k]=now;const P=RF(u,o);PROM[k]=P;P.catch(()=>{delete SENT[k]});return P}}catch(e){}return RF(u,o)}})();</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
@@ -284,6 +284,10 @@ details.lib2{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .dock .row #mic{background:var(--y);color:#0E2440;width:56px;height:56px;font-size:24px;box-shadow:0 6px 18px rgba(242,194,0,.28)}
 .dock .row #go{background:var(--card2);color:#fff}.dock .row.txt #go{background:var(--y);color:#0E2440}
 .dock .row textarea{border-color:rgba(242,194,0,.45)}
+/* 1/12 soir : la barre du micro suit le contenu (collée sous la séance quand elle est courte, en bas de l'écran quand on fait défiler) */
+.dock{position:sticky!important;bottom:0;left:auto;right:auto;margin-top:-6px}
+.w,body.empty .w{padding-bottom:16px!important}
+html,body{min-height:100%}
 .dh-blk.tap{cursor:pointer;border-radius:8px}.dh-blk.tap:active{background:rgba(255,255,255,.04)}
 .dh-chev{font-style:normal;color:var(--mut);font-size:22px;transition:transform .2s;margin-left:2px}.dh-blk.op .dh-chev{transform:rotate(90deg);color:var(--y)}
 .dh-det{padding:2px 0 12px 16px;animation:dhf .3s ease}
@@ -310,6 +314,37 @@ body.empty .dock{background:linear-gradient(180deg,rgba(14,36,64,0),var(--bg) 22
 body.m-ch #dhome{display:none}
 body.empty .w{padding-bottom:150px}
 body.empty:not(.m-ch) .top{display:none}
+
+/* 2/12 : impression / PDF — tout le contenu utile, rien d'autre, couleurs gardées (terrains, frise) */
+.printbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--y);border-radius:14px;padding:12px 14px;margin:6px 0 12px}.printbar b{font-size:16px}.printbar span{color:var(--mut);font-size:14px;flex:1;min-width:180px}.printbar button{border:0;border-radius:12px;background:var(--y);color:#0E2440;font:inherit;font-weight:800;padding:11px 14px;cursor:pointer}
+html.printmode .dock,html.printmode #dhome,html.printmode .acts{display:none!important}
+@media print{
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ @page{size:A4;margin:12mm 11mm}
+ html,body{background:#fff!important;color:#111!important;font-size:11pt}
+ .w{max-width:none!important;padding:0!important}
+ .printbar,.dock,#bub,.bubble,.listen,.acts,.alt,.tim,.tour,.tpm,.pdfz,.chips,.moment,.ai-badge,dialog,#dhome,.hero,.ctl,.play,.say,.grp-ctl,.grp-hint,.grp-r,.grp-ic,details.grp>summary>i,.altin,.st-g small{display:none!important}
+ h1,#ttl{color:#0E2440!important;font-size:22pt!important;margin:0 0 4pt!important}
+ .eb{color:#8A6D00!important}.pt{color:#0E2440!important;font-size:12pt!important}
+ .sum span{border:1px solid #bbb!important;background:#fff!important;color:#111!important;font-size:10pt!important;padding:2pt 7pt!important}
+ .tl{height:12px!important;margin:4pt 0 8pt!important}.tl a{color:#0E2440!important;font-size:8pt!important}
+ section,.st,details.grp{background:#fff!important;color:#111!important;border:1px solid #ccc!important;box-shadow:none!important;border-left-width:5px!important;border-left-color:var(--c,#999)!important;margin:0 0 7pt!important;padding:7pt 9pt!important}
+ section *,.st *,details.grp *{color:#111!important}
+ section,.st,details.grp{break-inside:avoid!important}
+ section:has(.st){break-inside:auto!important}
+ section:has(.st)>.sh,section:has(.st)>p{break-after:avoid!important}section:has(.st) .rp{break-before:avoid!important;break-inside:avoid}
+ .sh,.st h3,.fsch,svg{break-inside:avoid;break-after:auto}.sh h2,.st h3{break-after:avoid}
+ .sh h2{font-size:14pt!important}.st h3{font-size:12.5pt!important}.min{color:#8A6D00!important}
+ section p,section li,.st p,.st li{font-size:10pt!important;line-height:1.35!important}
+ .tag{border:1px solid #aaa!important;background:#fff!important;font-size:8pt!important}
+ svg.f,.fsch svg,[data-an] svg{display:block;max-height:56mm!important;width:auto!important;max-width:100%!important;margin:4pt auto!important;border-radius:6px}
+ .sl{background:#F2C200!important;color:#0E2440!important}
+ .rp th,.rp td{border:1px solid #bbb!important;color:#111!important}.rp td{color:#8A6D00!important}
+ details.grp>summary{padding:0 0 4pt!important}.grp-st b{font-size:13pt!important}.grp-gs{padding:0!important;grid-template-columns:repeat(3,1fr)!important}.grp-g{background:#fff!important;border:1px solid #ddd!important}.grp-n button{background:#fff!important;border:1px solid #ccc!important;min-height:0!important;padding:1pt 6pt!important;font-size:9.5pt!important}
+ .st-g{background:#fff!important;border:1px dashed #bbb!important}.st-g b{color:#8A6D00!important}
+ details.fd>summary{color:#8A6D00!important}
+ a{color:#111!important;text-decoration:none!important}
+}
 </style></head><body class="empty"><div class="w">
 <header class="top"><div><div class="eb">Pau FC Académie · séance</div><h1 id="ttl">Ta séance</h1></div><div class="acts"><button id="libb" data-lib="list" title="Les ateliers du club, et créer le tien"><b>📚</b><small>Ateliers</small></button><button id="plan" title="Mettre cette séance au calendrier du groupe"><b>📅</b><small>Calendrier</small></button><button id="share" title="Envoyer la séance"><b>↗</b><small>Partager</small></button><button id="neu" title="Repartir d'une page blanche"><b>＋</b><small>Nouvelle</small></button></div></header>
 <div class="hero" id="hero">
@@ -363,10 +398,10 @@ body.empty:not(.m-ch) .top{display:none}
 const API="https://script.google.com/macros/s/AKfycbw_lyvwhgyF-4i9jM-mNnHTCkdS-q0W92UeU7QGwgmaayAjGTtJCGB1n2K-VlgkKuEGEg/exec";
 const LS="paufc-assist-guide-v1";
 const S=(()=>{try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return {}}})();
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.NOSAVE)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const NS="http://www.w3.org/2000/svg";
 /* ===================== moteur d'animation (même principe que les défis techniques) ===================== */
-function field(box,vb){const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",vb.join(" "));s.setAttribute("class","f");box.appendChild(s);
+function field(box,vb){const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",vb.join(" "));s.setAttribute("class","f");box.appendChild(s);/* 2/12 : le vert du terrain est dessiné (un fond CSS disparaît à l'impression) */{const g=document.createElementNS(NS,"rect");g.setAttribute("x","-500");g.setAttribute("y","-500");g.setAttribute("width","1000");g.setAttribute("height","1000");g.setAttribute("fill","#2E7D4F");g.setAttribute("class","fbg");s.appendChild(g)}
   const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||s).appendChild(e);return e};
   return {s,el,rect:(x,y,w,h,c)=>el("rect",{x,y,width:w,height:h,fill:c||"none",stroke:"rgba(255,255,255,.8)","stroke-width":.12}),
     zone:(x,y,w,h,c)=>el("rect",{x,y,width:w,height:h,fill:c||"rgba(255,255,255,.12)",stroke:"rgba(255,255,255,.5)","stroke-width":.08,"stroke-dasharray":".4 .3"}),
@@ -1019,7 +1054,7 @@ function render(flash){if(TM)stopTimer(false);const se=S.se;flash=flash||[];docu
      const s=`<section id="b${i}" style="--c:${colOf(x)}" class="${flash.includes(i)?"new":""}"><div class="sh"><h2>${x.role?x.role+" · ":""}${nomOf(x)}</h2><span class="tpm"><button data-tpm="${i}|-1" aria-label="Moins de temps">−</button><button data-tpm="${i}|1" aria-label="Plus de temps">+</button></span><span class="min">${x.m} min · ${t0}'→${t0+x.m}'</span></div>${L&&L.ia?tagIA(L):""}${L?L.th.map(t=>`<span class="tag">${TL(t)}</span>`).join(""):""}${h}${L?`<div data-an="${i}"></div><div class="alt">${L.ia?`<button data-ask="Remplace l'atelier « ${escH(L.nom)} » par un autre">⇄ Autre atelier</button>`:`<button data-sw="${i}">⇄ Autre atelier</button>`}<button class="more" data-more="${i}" aria-label="Chercher ou créer un atelier" title="Chercher ou créer un atelier">⋯</button></div>`:""}<div class="tim"><button data-tm="${i}">⏱ Lancer ${x.m} min</button><b id="tm${i}">${x.m}:00</b><button data-tr="${i}" title="Remettre à zéro">↺</button></div></section>`;t0+=x.m;return s}).join("");
   const mount=(box,L)=>{if(L.sc){box.innerHTML=`<div class="fsch">${fSchema(L.sc)}</div>`;try{scAnim(box,L.sc)}catch(e){}return}if(!L.an){box.innerHTML=`<p class="cap" style="color:var(--mut);font-size:12.5px;margin:8px 0 0">Pas de schéma pour cet atelier.</p>`;return}const tmp=document.createElement("div");const F=field(tmp,[0,0,1,1]);const A=L.an(F);F.s.setAttribute("viewBox",A.vb.join(" "));box.appendChild(F.s);anim(box,F,A)};
   se.blocks.forEach((x,i)=>{try{if(x.k==="lib"||x.k==="new")mount(out.querySelector(`[data-an="${i}"]`),getL(x));if(x.k==="rot")x.stations.forEach((v,j)=>mount(out.querySelector(`[data-an="${i}-${j}"]`),getL(v)))}catch(e){}});
-  out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button id="pdfb">🖨 Imprimer ou enregistrer en PDF</button></div>`);$("pdfb").onclick=()=>{n3ev("seance:pdf");document.querySelectorAll("details").forEach(d=>d.open=true);setTimeout(()=>window.print(),100)};
+  out.insertAdjacentHTML("beforeend",`<div class="pdfz"><button id="pdfb">🖨 Imprimer ou enregistrer en PDF</button></div>`);$("pdfb").onclick=()=>{n3ev("seance:pdf");printSe()};
   out.querySelectorAll("[data-ask]").forEach(b=>b.onclick=()=>send(b.dataset.ask));
   bindTimers();chips();try{xpBind()}catch(e){}
   out.querySelectorAll("[data-sws]").forEach(btn=>btn.onclick=()=>{const [i,j]=btn.dataset.sws.split("-").map(Number);const old=getL(S.se.blocks[i].stations[j]).nom;const nw=swapStation(S.se,i,j);if(nw){save();render([i]);const el=out.querySelector(`[data-st="${i}-${j}"]`);if(el){const y=el.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:"smooth"})}bubble(`J'ai remplacé « ${old} » par <b>« ${nw.nom} »</b> dans les ateliers tournants.`)}else bubble("Je n'ai pas d'autre atelier disponible pour cette catégorie.")});
@@ -1207,10 +1242,16 @@ $("libgo").onclick=async()=>{const url=$("libu").value.trim(),note=($("libn").va
 clubLoad();
 /* démarrage */
 function repairSe(){if(!S.se)return;const cat=S.se.brief.cat;const used=()=>usedIds(S.se);S.se.blocks.forEach(x=>{if(x.k==="new"){const r=fixAt(normAt(x.at),cat,used(),S.se.brief.th);if(typeof r==="string"){x.k="lib";x.id=r;delete x.at}else if(r)x.at=r}if(x.k==="rot")x.stations=x.stations.map(v=>{if(typeof v==="string")return v;const r=fixAt(normAt(v),cat,used(),S.se.brief.th);return r||v})});save()}
-const shared=loadShared();repairSe();delete S.hist;
+/* 2/12 : impression fiable partout (ordinateur, iPhone, Android) : la séance s'ouvre seule dans un onglet propre, tous les schémas dessinés, puis la fenêtre d'impression */
+function printPrep(){document.querySelectorAll("details").forEach(d=>d.open=true);document.querySelectorAll(".altin").forEach(x=>x.remove())}
+function printNow(){printPrep();const go=()=>{try{window.print()}catch(e){}};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(go,350));else setTimeout(go,500)}
+function printSe(){if(!S.se)return;let w=null;if(window.parent!==window){try{localStorage.setItem("n3print",JSON.stringify({se:S.se,ts:Date.now()}));w=window.open(location.pathname+"#print","_blank")}catch(e){}}if(!w)printNow()}
+let PRINTMODE=false;if(location.hash==="#print"){try{const z=JSON.parse(localStorage.getItem("n3print")||"null");if(z&&z.se&&Date.now()-z.ts<36e5){window.NOSAVE=true;PRINTMODE=true;S.se=z.se;document.documentElement.classList.add("printmode")}}catch(e){}history.replaceState(null,"",location.pathname)}
+const shared=PRINTMODE?false:loadShared();repairSe();delete S.hist;
 /* 30/11 : on ouvre toujours sur une page prête à dicter (micro), sauf lien de séance partagée ou demande venue de Progression ; la dernière séance se reprend d'un geste */
-if(!shared&&S.se&&!/^#q=/.test(location.hash)){S.last=S.se;S.se=null}try{dhHash(true)}catch(e){}if(location.hash==="#new")history.replaceState(null,"",location.pathname);
+if(!PRINTMODE&&!shared&&S.se&&!/^#q=/.test(location.hash)){S.last=S.se;S.se=null}try{dhHash(true)}catch(e){}if(location.hash==="#new")history.replaceState(null,"",location.pathname);
 save();render();
+if(PRINTMODE){try{const bar=document.createElement("div");bar.className="printbar";bar.innerHTML=`<b>Séance prête à imprimer</b><span>Choisis ton imprimante, ou « Enregistrer en PDF ».</span><button id="prgo">🖨 Imprimer ou enregistrer en PDF</button>`;document.querySelector(".w").prepend(bar);$("prgo").onclick=()=>printNow();setTimeout(printNow,900)}catch(e){}}
 if(shared===true)bubble("📥 <b>Séance reçue.</b> Tu peux la lancer telle quelle ou me demander des changements.");else if(shared==="bad")bubble("Ce lien de séance est incomplet. Demande à l'éducateur de te le renvoyer.");
 
 
