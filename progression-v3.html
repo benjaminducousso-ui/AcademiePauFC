@@ -5122,9 +5122,10 @@ const n3othTxt=r=>{try{const o=n3oth(r);return o.length?" dont "+o.map(([t,k])=>
 /* 2/12 soir : UNE seule lecture dans toute la fiche (demande de Benjamin) :
    couleur = où il se situe par rapport à la moyenne du groupe (vert au-dessus · gris dans la moyenne · orange en dessous),
    le rang collé à la valeur (« 2e/13 »), la moyenne du groupe juste à côté. */
-const LVT={st:{d:.2},sc:{d:.08},mt:{d:.25},pr:{d:.05}};
+const LVT={st:{d:.2,r:.1},sc:{d:.08,r:.01},mt:{d:.25,r:.1},pr:{d:.05,r:.01}};
+/* 3/12 : on compare les valeurs telles qu'elles sont affichées (arrondies), et pile à la limite = au-dessus (le doute profite à l'enfant) */
 const LVW={up:"Au-dessus",eq:"Dans la moyenne",dn:"En dessous"};
-function lvOf(me,g,t,hi,vs){if(me==null||g==null)return "eq";hi=hi!==false;let d=hi?me-g:g-me;if(t&&t.z){const V=(vs||[]).filter(x=>x!=null);const sd=V.length>1?Math.sqrt(V.reduce((a,x)=>a+(x-g)*(x-g),0)/V.length):0;if(!sd)return "eq";d=d/sd;return d>t.z?"up":d<-t.z?"dn":"eq"}return d>t.d+1e-9?"up":d<-t.d-1e-9?"dn":"eq"}
+function lvOf(me,g,t,hi,vs){if(me==null||g==null)return "eq";hi=hi!==false;let d=hi?me-g:g-me;if(t&&t.z){const V=(vs||[]).filter(x=>x!=null);const sd=V.length>1?Math.sqrt(V.reduce((a,x)=>a+(x-g)*(x-g),0)/V.length):0;if(!sd)return "eq";d=d/sd;return d>=t.z?"up":d<-t.z?"dn":"eq"}if(t.r){const R=x=>Math.round(x/t.r)*t.r;d=hi?R(me)-R(g):R(g)-R(me)}return d>=t.d-1e-9?"up":d<-t.d-1e-9?"dn":"eq"}
 const rkOf=(vs,me,hi)=>{const V=(vs||[]).filter(x=>x!=null);if(me==null||!V.length)return null;return {r:1+V.filter(x=>hi?x>me+1e-9:x<me-1e-9).length,N:V.length,eq:V.filter(x=>Math.abs(x-me)<1e-9).length}};
 const rkTxt=k=>k?`${k.r}<sup>${k.r===1?"er":"e"}</sup>/${k.N}`:"";
 /* une ligne d'item (critère, thème, test) : nom · [valeur colorée] rang · moyenne du groupe · fil de la saison */
