@@ -6048,4 +6048,31 @@ body.n3 .jperseg .jsea:not([aria-pressed="true"]) small{color:#AFC0D6!important}
 body.n3 .prtodo{background:#17304F;border-color:rgba(242,153,74,.45)}
 body.n3 #view-match #mtcancel{display:none}
 body.n3 .mtpaper h3{margin:22px 0 10px;padding:10px 12px;border-radius:10px;background:#1D3A5E;color:#F2C200;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
-</style></body></html>
+</style><script>/* 4/12 : mise à jour automatique (demande de Benjamin : Kyllian gardait un onglet ouvert depuis la veille, donc l'ancienne version).
+   Toutes les 10 min, et à chaque retour dans l'appli, on regarde si progression-v3.html ou assistant-guide.html ont été republiés (en-têtes ETag / Last-Modified, requête HEAD légère).
+   Si oui, l'appli se recharge d'elle-même, mais seulement à un moment sans risque : sur Accueil, Joueurs, Plus, Club ou Éducateurs, sans saisie en cours ni fenêtre ouverte
+   (après plus de 30 min d'absence, aussi sur Évaluer, et sur Séance quand aucune séance n'est ouverte). Sinon, un bandeau « Mettre à jour » s'affiche, et le rechargement se fait dès qu'on revient sur un de ces écrans.
+   Les saisies sont gardées dans le téléphone : un rechargement ne perd rien. Note : GitHub republie tout le site à chaque dépôt (même data.json), ce qui peut aussi déclencher un rechargement, sans conséquence. */
+(function(){const TEST=/[?&]majtest=1/.test(location.search);if(!/github\.io$/.test(location.hostname)&&!TEST)return;
+const F=["progression-v3.html","assistant-guide.html"],SAFE=["view-home","view-joueurs","view-plus","view-club","view-educ"],LONG=["view-evaluer","view-seance"];
+let base=null,newer=false,hid=0,longAway=false,busy=false,lastV="";
+async function sig(){const o=[];for(const f of F){const r=await fetch(f+"?maj="+Date.now(),{method:"HEAD",cache:"no-store"});if(!r.ok)throw 0;o.push((r.headers.get("etag")||"")+"/"+(r.headers.get("last-modified")||""))}return o.join("|")}
+function view(){const v=document.querySelector('[id^="view-"].active');return v?v.id:""}
+function seanceOpen(){try{const f=document.querySelector("#view-seance iframe");return !!(f&&f.contentWindow&&f.contentWindow.S&&f.contentWindow.S.se)}catch(e){return true}}
+function safe(){if(document.hidden)return false;const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return false;
+  if(document.querySelector(".sheet,dialog[open]"))return false;const l=document.getElementById("login");if(l&&l.getClientRects().length&&getComputedStyle(l).display!=="none")return true;
+  const v=view();if(SAFE.includes(v))return true;if(longAway&&LONG.includes(v))return v!=="view-seance"||!seanceOpen();return false}
+function go(){try{localStorage.setItem("n3maj_done",String(Date.now()))}catch(e){}location.reload()}
+function bar(){if(document.getElementById("n3maj"))return;const d=document.createElement("div");d.id="n3maj";d.innerHTML='<span>🔄 Nouvelle version de l’appli</span><button type="button">Mettre à jour</button>';
+  d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99999;background:#F2C200;color:#0E2440;font:700 14px/1.2 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding:6px 6px 6px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;white-space:nowrap;max-width:calc(100% - 24px)";
+  const b=d.querySelector("button");b.style.cssText="font:inherit;border:0;border-radius:999px;padding:8px 12px;background:#0E2440;color:#fff;cursor:pointer";b.onclick=go;document.body.appendChild(d)}
+function apply(){if(!newer)return;if(safe())go();else bar()}
+async function check(){if(busy||document.hidden||newer)return;busy=true;try{const s=await sig();if(base===null)base=s;else if(s!==base)newer=true}catch(e){}busy=false;apply()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}const away=hid?Date.now()-hid:0;if(away>30*60000)longAway=true;if(newer)apply();else if(away>60000)check()});
+/* rechargement au moment où l'on passe sur un écran sans risque (jamais en plein milieu d'un écran qu'on regarde) */
+setInterval(()=>{const v=view();if(newer&&v!==lastV&&safe())go();lastV=v},2500);
+setInterval(check,10*60000);setTimeout(check,4000);
+try{const t=+localStorage.getItem("n3maj_done")||0;if(t){localStorage.removeItem("n3maj_done");if(Date.now()-t<60000)setTimeout(()=>{const d=document.createElement("div");d.textContent="✓ Appli mise à jour";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99999;background:#5CB176;color:#fff;font:700 14px -apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding:9px 16px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:opacity .4s";document.body.appendChild(d);setTimeout(()=>{d.style.opacity="0";setTimeout(()=>d.remove(),500)},2600)},700)}}catch(e){}
+if(TEST)window.__maj={check,apply,safe,state:()=>({base,newer,longAway,view:view()}),away:()=>{longAway=true}};
+})();</script>
+</body></html>
