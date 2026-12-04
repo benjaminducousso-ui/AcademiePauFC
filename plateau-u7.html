@@ -105,7 +105,7 @@ td.pn{font-weight:900;color:var(--y);white-space:nowrap}
   <header class="top">
     <div class="eb">Pau FC Academy · plateau U7</div>
     <h1 id="ttl">Plateau U7</h1>
-    <div class="sub">Samedi 5 décembre · synthétique Nouste 1 · <span style="white-space:nowrap">9h00 – 9h54</span></div>
+    <div class="sub">Samedi 5 décembre · synthétique Nouste 1 · <span style="white-space:nowrap" id="hor">9h00 – 10h00</span></div>
     <button class="sound" id="snd" type="button">🔇 Son</button>
   </header>
   <div id="chrono"><div class="ch" id="chc"><div class="ph" id="chp">…</div><div class="t" id="cht">--:--</div><div class="msg" id="chm"></div><div class="bar"><i id="chb"></i></div></div><div class="sync" id="sync"></div></div>
@@ -152,7 +152,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const chip=id=>{const k=CLUBS[tc(id)];return `<span class="chip${k.dk?" dk":""}" style="--c:${k.c}">${esc(tn(id))}</span>`};
 const Q=new URLSearchParams(location.search);const TEAM=T[Q.get("e")]?Q.get("e"):null;const CLUB=TEAM?T[TEAM][0]:CLUBS[Q.get("c")]?Q.get("c"):null;const MINE=()=>TEAM?[TEAM]:Object.keys(T).filter(i=>tc(i)===CLUB);const ORG=Q.get("org")===ORGKEY;
 /* ===== horaires ===== */
-let ST={go:false,r:0,ph:"match",end:0,paused:null,match:12,trans:2,ts:0};
+let ST={go:false,r:0,ph:"match",end:0,paused:null,match:12,trans:4,ts:0};
 try{const o=JSON.parse(localStorage.getItem("plateauU7")||"null");if(o&&o.d===DAY)ST=Object.assign(ST,o)}catch(e){}
 const anchor=()=>{const [h,m]=START.split(":").map(Number);const d=new Date(DAY+"T00:00:00");d.setHours(h,m,0,0);return d.getTime()};
 let OFFLINE=false,LASTOK=0,TRIED=false;
@@ -212,7 +212,7 @@ function tick(){const P=phase();const c=document.getElementById("chc"),p=documen
   if(key!==LASTK||P.r!==LASTR){LASTK=key;LASTR=P.r;render()}syncTxt();orgTxt(P)}
 /* tour « courant » pour les listes : pendant la rotation, on montre déjà le match suivant */
 const curR=P=>P.k==="match"?P.r:P.k==="trans"?P.next:P.k==="end"?N:0;
-function render(){const P=phase();const R=curR(P);
+function render(){const P=phase();const R=curR(P);try{document.getElementById("hor").textContent="9h00 – "+hm(slot(3)[1]).replace(" h ","h")}catch(e){}
   document.getElementById("ttl").textContent=TEAM?"Plateau U7 · "+tn(TEAM):CLUB?"Plateau U7 · "+CLUBS[CLUB].n:"Plateau U7 · Pau FC";
   /* Mon club */
   const vc=document.getElementById("v-club");
@@ -225,11 +225,11 @@ function render(){const P=phase();const R=curR(P);
       return `<div class="card" style="--c:${CLUBS[CLUB].c}"><div class="team">${esc(tn(id))}</div><div class="small">${fx?"Équipe fixe : reste toute la matinée sur le terrain "+posOf(id,0):"Équipe qui tourne : avance d'un terrain à chaque rotation"}</div>${now}
         <table style="margin-top:10px"><tr><th>Match</th><th>Horaire prévu</th><th>Terrain</th><th>Adversaire</th></tr>${[0,1,2,3].map(r=>`<tr class="${r===R&&P.k!=="end"&&P.k!=="wait"?"cur":""}"><td>${r+1}</td><td>${slotL(r)}</td><td class="pn">T${posOf(id,r)}</td><td>${chip(oppOf(id,r))}</td></tr>`).join("")}</table></div>`}).join("")+`<h2>Plan</h2>${planSVG(ids,P.k==="end"?null:R)}<p class="leg">Tes équipes sont entourées en jaune. Les flèches montrent le sens de rotation des équipes qui tournent.</p>`}
   /* toutes les rotations */
-  document.getElementById("v-all").innerHTML=`<h2>Les 4 matchs</h2>`+[0,1,2,3].map(r=>`<div class="round${r===R&&P.k!=="wait"&&P.k!=="end"?" cur":""}"><h3>Match ${r+1}${r===R&&P.k==="match"?" · en cours":r===R&&P.k==="trans"?" · à suivre":""}<small>${slotL(r)}</small></h3>${[1,2,3,4,5,6].map(p=>`<div class="mrow"><span class="pn">T${p}</span>${chip(FIX[p])}<span class="vs">contre</span>${chip(movAt(p,r))}</div>`).join("")}</div>`).join("")+`<p class="small">Rotation de 2 min entre deux matchs : les équipes fixes (Mourenx, Pontacq 2, Luy 2) restent sur leur terrain, les autres avancent d'un terrain (1→2→3→4→5→6→1), toujours vers un terrain voisin.</p>`;
+  document.getElementById("v-all").innerHTML=`<h2>Les 4 matchs</h2>`+[0,1,2,3].map(r=>`<div class="round${r===R&&P.k!=="wait"&&P.k!=="end"?" cur":""}"><h3>Match ${r+1}${r===R&&P.k==="match"?" · en cours":r===R&&P.k==="trans"?" · à suivre":""}<small>${slotL(r)}</small></h3>${[1,2,3,4,5,6].map(p=>`<div class="mrow"><span class="pn">T${p}</span>${chip(FIX[p])}<span class="vs">contre</span>${chip(movAt(p,r))}</div>`).join("")}</div>`).join("")+`<p class="small">Rotation de ${ST.trans} min entre deux matchs : les équipes fixes (Mourenx, Pontacq 2, Luy 2) restent sur leur terrain, les autres avancent d'un terrain (1→2→3→4→5→6→1), toujours vers un terrain voisin.</p>`;
   /* plan */
   document.getElementById("v-plan").innerHTML=`<h2>Plan · synthétique Nouste 1</h2>${planSVG(CLUB?MINE():[],P.k==="end"?null:R)}<p class="leg">6 terrains U7 d'environ 25 × 18 m (buts de 4 m). Terrains 1, 2, 5, 6 sur le terrain à 8 n°1 ; terrains 3 et 4 sur le terrain à 8 n°2, contre la ligne du milieu. Flèches : sens de rotation des équipes qui tournent.</p>`;
   /* infos */
-  document.getElementById("v-info").innerHTML=`<h2>Organisation</h2><div class="card"><p style="margin:0 0 6px"><b>4 matchs de ${ST.match} min</b>, ${ST.trans} min de rotation entre deux matchs. Match 1 à 9 h 00, fin vers 9 h 54.</p><p class="small" style="margin:0">Équipes fixes toute la matinée. Deux équipes d'un même club ne se rencontrent jamais, et chaque équipe joue 4 adversaires différents. Le chrono est lancé par l'organisateur et s'affiche sur tous les téléphones. Touche « 🔇 Son » en haut pour entendre les bips (fin de match, reprise) et garder l'écran allumé.</p></div>
+  document.getElementById("v-info").innerHTML=`<h2>Organisation</h2><div class="card"><p style="margin:0 0 6px"><b>4 matchs de ${ST.match} min</b>, ${ST.trans} min de rotation entre deux matchs. Match 1 à 9 h 00, fin vers ${hm(slot(3)[1])}.</p><p class="small" style="margin:0">Équipes fixes toute la matinée. Deux équipes d'un même club ne se rencontrent jamais, et chaque équipe joue 4 adversaires différents. Le chrono est lancé par l'organisateur et s'affiche sur tous les téléphones. Touche « 🔇 Son » en haut pour entendre les bips (fin de match, reprise) et garder l'écran allumé.</p></div>
     <div class="btns"><button class="btn y" type="button" onclick="window.print()">🖨 Imprimer le plan et les rotations</button></div>
     <h2>Lien à partager</h2><div class="card"><p style="margin:0 0 6px;word-break:break-all"><b>${LINK}</b></p><p class="small" style="margin:0">Chacun ouvre ce lien et choisit son équipe.</p></div><h2>Installation</h2><div class="card small" style="color:var(--ink)">${INSTALL}</div><h2>Règles de base U7</h2><div class="card small" style="color:var(--ink)">${RULES}</div>`;
 }
@@ -282,7 +282,7 @@ function orgAct(a,btn){const now=Date.now();const M=ST.match*60000,Rt=ST.trans*6
 /* ===== document à imprimer ===== */
 function printDoc(){const cl=k=>CLUBS[k];const pc=id=>`<span class="pchip" style="background:${cl(tc(id)).c};${cl(tc(id)).dk?"color:#0E2440":""}">${esc(tn(id))}</span>`;
   document.getElementById("printdoc").innerHTML=`
-  <div class="pg"><h1>Plateau U7 · samedi 5 décembre</h1><p><b>Samedi 5 décembre · synthétique Nouste 1</b> · 12 équipes · 6 terrains · 4 matchs de ${ST.match} min · ${ST.trans} min de rotation · 9 h 00 – 9 h 54</p>
+  <div class="pg"><h1>Plateau U7 · samedi 5 décembre</h1><p><b>Samedi 5 décembre · synthétique Nouste 1</b> · 12 équipes · 6 terrains · 4 matchs de ${ST.match} min · ${ST.trans} min de rotation · 9 h 00 – ${hm(slot(3)[1])}</p>
    <h2>Plan des terrains</h2>${planSVG([],null,true)}
    <h2>Horaires</h2><table class="sched"><tr><th>Match 1</th><th>Rotation</th><th>Match 2</th><th>Rotation</th><th>Match 3</th><th>Rotation</th><th>Match 4</th></tr><tr>${[0,1,2,3].map(r=>`<td><b>${slotL(r)}</b></td>`+(r<3?`<td>${ST.trans} min</td>`:"")).join("")}</tr></table>
    <h2>Principe</h2><ul><li><b>Équipes fixes</b> (restent toute la matinée sur leur terrain) : Mourenx 4 (terrain 1), Mourenx 2 (2), Mourenx 1 (3), Pontacq 2 (4), Mourenx 3 (5), Luy 2 (6).</li><li><b>Équipes qui tournent</b> (Pau FC 1, 2, Luy 1, 3, Castétis, Pontacq 1) : à chaque rotation, elles avancent d'un terrain, toujours vers le terrain voisin : 1 → 2 → 3 → 4 → 5 → 6 → 1 (flèches jaunes).</li><li>Deux équipes d'un même club ne se rencontrent jamais ; chaque équipe joue 4 adversaires différents.</li><li>Avant 9 h 00, chaque équipe rejoint son terrain de départ (voir le tableau page 2). Le chrono partagé est sur l'appli (lien en page 3).</li></ul></div>
