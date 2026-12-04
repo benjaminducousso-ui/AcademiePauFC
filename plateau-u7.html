@@ -162,7 +162,10 @@ function norm(S,now){const M=S.match*60000,R=S.trans*60000;let r=S.r||0,ph=S.ph|
   let g=0;while(now>=end&&g++<50){if(ph==="match"){if(r>=N-1)return {done:true};ph="trans";end+=R}else{ph="match";r++;end+=M}}
   return {r,ph,end,paused:false}}
 function phase(now){now=now||Date.now();const M=ST.match*60000,R=ST.trans*60000;let S=ST,planned=false;
-  if(!ST.go){if(OFFLINE&&TRIED&&now>=anchor()){S=Object.assign({},ST,{go:true,r:0,ph:"match",end:anchor()+M,paused:null});planned=true}else return {k:"wait"}}
+  /* 4/12 : un chrono lancé un autre jour (essai de la veille non remis à zéro) est ignoré */
+  const dOf=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  if(ST.go&&dOf(ST.ts||0)!==dOf(now))S=Object.assign({},ST,{go:false});
+  if(!S.go){if(OFFLINE&&TRIED&&now>=anchor()){S=Object.assign({},ST,{go:true,r:0,ph:"match",end:anchor()+M,paused:null});planned=true}else return {k:"wait"}}
   const c=norm(S,now);if(c.done)return {k:"end",planned};
   const left=c.end-now,tot=Math.max(c.ph==="match"?M:R,left);
   return c.ph==="match"?{k:"match",r:c.r,left,tot,endAt:c.end,paused:c.paused,planned}:{k:"trans",r:c.r,next:c.r+1,left,tot,endAt:c.end,paused:c.paused,planned}}
