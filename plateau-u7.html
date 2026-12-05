@@ -105,7 +105,7 @@ td.pn{font-weight:900;color:var(--y);white-space:nowrap}
   <header class="top">
     <div class="eb">Pau FC Academy · plateau U7</div>
     <h1 id="ttl">Plateau U7</h1>
-    <div class="sub">Samedi 5 décembre · synthétique Nouste 1 · <span style="white-space:nowrap" id="hor">9h00 – 9h57</span></div>
+    <div class="sub">Samedi 5 décembre · synthétique Nouste 1 · <span style="white-space:nowrap" id="hor">vers 9h00 – 9h51</span></div>
     <button class="sound" id="snd" type="button">🔇 Son</button>
   </header>
   <div id="chrono"><div class="ch" id="chc"><div class="ph" id="chp">…</div><div class="t" id="cht">--:--</div><div class="msg" id="chm"></div><div class="bar"><i id="chb"></i></div></div><div class="sync" id="sync"></div></div>
@@ -162,7 +162,7 @@ const Q=new URLSearchParams(location.search);const TEAM=T[Q.get("e")]?Q.get("e")
 let ST={v:"C",go:false,r:0,ph:"match",end:0,paused:null,match:15,trans:3,ts:0};
 const MIN_TS=Date.parse("2026-12-05T08:45:00+01:00");/* 4/12 22h45 : Castétis absent, rotation 3 min ; les essais d'avant sont ignorés */
 try{const o=JSON.parse(localStorage.getItem("plateauU7")||"null");if(o&&o.d===DAY&&(o.ts||0)>=MIN_TS)ST=Object.assign(ST,o)}catch(e){}
-const anchor=()=>{const [h,m]=START.split(":").map(Number);const d=new Date(DAY+"T00:00:00");d.setHours(h,m,0,0);return d.getTime()};
+const anchor=()=>{if(ST&&ST.go&&ST.t0&&new Date(ST.t0).toDateString()===new Date().toDateString())return ST.t0;const [h,m]=START.split(":").map(Number);const d=new Date(DAY+"T00:00:00");d.setHours(h,m,0,0);return d.getTime()};
 let OFFLINE=false,LASTOK=0,TRIED=false;
 /* état partagé = la phase en cours (match ou rotation), son numéro et son heure de fin ; les phases suivantes s'enchaînent toutes seules */
 function norm(S,now){const M=S.match*60000,R=S.trans*60000;let r=S.r||0,ph=S.ph||"match",end=S.end;
@@ -173,7 +173,7 @@ function phase(now){now=now||Date.now();const M=ST.match*60000,R=ST.trans*60000;
   /* 4/12 : un chrono lancé un autre jour (essai de la veille non remis à zéro) est ignoré */
   const dOf=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
   if(ST.go&&dOf(ST.ts||0)!==dOf(now))S=Object.assign({},ST,{go:false});
-  if(!S.go){if(OFFLINE&&TRIED&&now>=anchor()){S=Object.assign({},ST,{go:true,r:0,ph:"match",end:anchor()+M,paused:null});planned=true}else return {k:"wait"}}
+  if(!S.go)return {k:"wait"}; /* 5/12 : le chrono part uniquement quand l'organisateur touche « Lancer », jamais tout seul à 9h00 */
   const c=norm(S,now);if(c.done)return {k:"end",planned};
   const left=c.end-now,tot=Math.max(c.ph==="match"?M:R,left);
   return c.ph==="match"?{k:"match",r:c.r,left,tot,endAt:c.end,paused:c.paused,planned}:{k:"trans",r:c.r,next:c.r+1,left,tot,endAt:c.end,paused:c.paused,planned}}
@@ -195,7 +195,7 @@ async function push(){ST.ts=Date.now();ST.d=DAY;keep();tick();SENDING++;syncTxt(
   SENDING--;syncTxt()}
 function syncTxt(){const el=document.getElementById("sync");if(!el)return;
   if(SENDING){el.innerHTML="⏳ Envoi du chrono à tous les téléphones…";return}
-  if(OFFLINE){el.innerHTML=`<b class="off">●</b> Pas de réseau : horaire prévu affiché (match 1 à 9 h 00)`;return}
+  if(OFFLINE){el.innerHTML=`<b class="off">●</b> Pas de réseau : le chrono s'affichera dès que le téléphone capte`;return}
   if(!LASTOK){el.innerHTML="Connexion au chrono du plateau…";return}
   const s=Math.round((Date.now()-LASTOK)/1000);el.innerHTML=`<b>●</b> Chrono partagé · à jour ${s<5?"à l'instant":"il y a "+s+" s"}`}
 /* ===== son, vibration, écran allumé ===== */
@@ -210,7 +210,7 @@ let LASTK="",LASTR=-1,WARNED=-1;
 function tick(){const P=phase();const c=document.getElementById("chc"),p=document.getElementById("chp"),t=document.getElementById("cht"),m=document.getElementById("chm"),b=document.getElementById("chb");
   c.className="ch"+(P.k==="match"?" match":P.k==="trans"?" trans":"")+(P.paused?" pause":"");
   if(P.k==="wait"){p.textContent="Avant le coup d'envoi";const a=anchor();const left=a-Date.now();
-    t.textContent=left>0&&left<3*3600000?mmss(left):"9:00";m.textContent=left>0?`Match 1 à ${hm(a)} · rejoignez votre terrain de départ`:"En attente du coup d'envoi de l'organisateur";b.style.width="0"}
+    t.textContent="⏱";m.textContent="Rejoignez votre terrain de départ. Le chrono démarre quand l'organisateur lance le match 1.";b.style.width="0"}
   else if(P.k==="end"){p.textContent="Plateau terminé";t.textContent="🏁";m.textContent="Merci à tous, bravo les enfants !";b.style.width="100%"}
   else if(P.k==="match"){p.textContent=(P.paused?"⏸ En pause · ":"")+`Match ${P.r+1} / ${NN()}`;t.textContent=mmss(P.left);m.textContent=P.planned?"Horaire prévu (pas de réseau)":P.paused?"Le chrono reprendra au signal de l'organisateur":`Fin du match vers ${hm(P.endAt)}`;b.style.width=(100-P.left/P.tot*100)+"%"}
   else{p.textContent=(P.paused?"⏸ En pause · ":"")+`Rotation → match ${P.next+1}`;t.textContent=mmss(P.left);m.textContent=CLUB?"Regarde ci-dessous où va ton équipe":"Chaque équipe rejoint son prochain terrain";b.style.width=(100-P.left/P.tot*100)+"%"}
@@ -220,7 +220,7 @@ function tick(){const P=phase();const c=document.getElementById("chc"),p=documen
   if(key!==LASTK||P.r!==LASTR){LASTK=key;LASTR=P.r;render()}syncTxt();orgTxt(P)}
 /* tour « courant » pour les listes : pendant la rotation, on montre déjà le match suivant */
 const curR=P=>P.k==="match"?P.r:P.k==="trans"?P.next:P.k==="end"?NN():0;
-function render(){const P=phase();const R=curR(P);try{document.getElementById("hor").textContent="9h00 – "+hm(slot(NN()-1)[1]).replace(" h ","h")}catch(e){}
+function render(){const P=phase();const R=curR(P);try{document.getElementById("hor").textContent=(ST.go?"":"vers ")+hm(slot(0)[0]).replace(" h ","h")+" – "+hm(slot(NN()-1)[1]).replace(" h ","h")}catch(e){}
   document.getElementById("ttl").textContent=TEAM?"Plateau U7 · "+tn(TEAM):CLUB?"Plateau U7 · "+CLUBS[CLUB].n:"Plateau U7 · Pau FC";
   const RNG=[...Array(NN()).keys()];
   const restTxt=`<b>😴 Repos</b> : pas de match ce tour-ci. Reste au bord des terrains (petit atelier libre : jonglerie, conduite, tirs au but).`;
@@ -241,7 +241,7 @@ function render(){const P=phase();const R=curR(P);try{document.getElementById("h
         <table style="margin-top:10px"><tr><th>Match</th><th>Horaire</th><th>Terrain</th><th>Adversaire</th></tr>${RNG.map(r=>{const st=stOf(id,r);return `<tr class="${r===R&&P.k!=="end"&&P.k!=="wait"?"cur":""}"><td>${r+1}</td><td>${slotL(r)}</td><td class="pn">${st==="play"?"T"+posOf(id,r):"–"}</td><td>${st==="play"?chip(oppOf(id,r)):st==="rest"?'<span class="chip" style="--c:#6B7A90">😴 Repos</span>':'<span class="small">fini 🏁</span>'}</td></tr>`}).join("")}</table></div>`}).join("")+`<h2>Plan</h2>${planSVG(ids,P.k==="end"?null:Math.min(R,NN()-1))}<p class="leg">Tes équipes sont entourées en jaune.</p>`}
   document.getElementById("v-all").innerHTML=`<h2>Les ${NN()} tours</h2>`+RNG.map(r=>{const rs=resting(r);return `<div class="round${r===R&&P.k!=="wait"&&P.k!=="end"?" cur":""}"><h3>Match ${r+1}${r===R&&P.k==="match"?" · en cours":r===R&&P.k==="trans"?" · à suivre":""}<small>${slotL(r)}</small></h3>${RD()[r].map(([p,a,b])=>`<div class="mrow"><span class="pn">T${p}</span>${chip(a)}<span class="vs">contre</span>${chip(b)}</div>`).join("")}${rs.length?`<div class="small" style="margin:2px 0 0 4px">😴 Repos : ${rs.map(i=>esc(tn(i))).join(", ")}</div>`:""}</div>`}).join("")+`<p class="small">${VER()==="C"?"10 équipes (Castétis absent, Mourenx à 3 équipes) sur 5 terrains : pas de repos, chaque équipe joue 3 matchs. Mourenx 1, 2 et 3 ne bougent pas.":"11 équipes (Castétis absent) : à chaque tour, une équipe est au repos (Luy 3, Mourenx 4, Luy 1, Mourenx 3) et joue donc 3 matchs."} Quand une équipe change de terrain, elle va toujours au terrain suivant. Deux équipes d'un même club ne se rencontrent jamais, aucune rencontre n'est jouée deux fois. Rotation de ${ST.trans} min entre deux matchs.</p>`;
   document.getElementById("v-plan").innerHTML=`<h2>Plan · synthétique Nouste 1</h2>${planSVG(CLUB?MINE():[],P.k==="end"?0:Math.min(R,NN()-1))}<p class="leg">6 terrains U7 d'environ 25 × 18 m (buts de 4 m). Terrains 1, 2, 5, 6 sur le terrain à 8 n°1 ; terrains 3 et 4 sur le terrain à 8 n°2, contre la ligne du milieu. Le plan montre les matchs du tour en cours.</p>`;
-  document.getElementById("v-info").innerHTML=`<h2>Organisation</h2><div class="card"><p style="margin:0 0 6px"><b>${NN()} tours de ${ST.match} min</b>, ${ST.trans} min de rotation entre deux matchs. Match 1 à 9 h 00, fin vers ${hm(slot(NN()-1)[1])}.</p><p class="small" style="margin:0">${REAL().length} équipes (Castétis absent${VER()==="C"?", une équipe de Mourenx en moins":""}) : chaque équipe joue ${NN()} matchs. Deux équipes d'un même club ne se rencontrent jamais, et aucune rencontre n'est jouée deux fois. Le chrono est lancé par l'organisateur et s'affiche sur tous les téléphones. Touche « 🔇 Son » en haut pour entendre les bips (fin de match, reprise) et garder l'écran allumé.</p></div>
+  document.getElementById("v-info").innerHTML=`<h2>Organisation</h2><div class="card"><p style="margin:0 0 6px"><b>${NN()} matchs de ${ST.match} min</b>, ${ST.trans} min de rotation entre deux matchs. Le chrono démarre quand l'organisateur lance le match 1 (prévu vers 9 h 00) ; les horaires affichés se calent ensuite sur le vrai coup d'envoi.</p><p class="small" style="margin:0">${REAL().length} équipes (Castétis absent${VER()==="C"?", une équipe de Mourenx en moins":""}) : chaque équipe joue ${NN()} matchs. Deux équipes d'un même club ne se rencontrent jamais, et aucune rencontre n'est jouée deux fois. Le chrono est lancé par l'organisateur et s'affiche sur tous les téléphones. Touche « 🔇 Son » en haut pour entendre les bips (fin de match, reprise) et garder l'écran allumé.</p></div>
     <div class="btns"><button class="btn y" type="button" onclick="window.print()">🖨 Imprimer le plan et les rotations</button></div>
     <h2>Lien à partager</h2><div class="card"><p style="margin:0 0 6px;word-break:break-all"><b>${LINK}</b></p><p class="small" style="margin:0">Chacun ouvre ce lien et choisit son équipe.</p></div><h2>Installation</h2><div class="card small" style="color:var(--ink)">${INSTALL}</div><h2>Règles de base U7</h2><div class="card small" style="color:var(--ink)">${RULES}</div>`;
 }
@@ -283,7 +283,7 @@ function orgTxt(P){if(!ORG)return;const b=document.getElementById("orgb");if(!b)
   b.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>orgAct(x.dataset.a,x))}
 function orgAct(a,btn){const now=Date.now();const M=ST.match*60000,Rt=ST.trans*60000;
   if(a==="reset"){if(Date.now()-ARM>4000){ARM=Date.now();btn.textContent="Sûr ? Touche encore";return}Object.assign(ST,{go:false,r:0,ph:"match",end:0,paused:null})}
-  else if(a==="go"){Object.assign(ST,{go:true,r:0,ph:"match",end:now+M,paused:null})}
+  else if(a==="go"){Object.assign(ST,{go:true,r:0,ph:"match",end:now+M,paused:null,t0:now})}
   else{const c=norm(ST,now);if(c.done)return;Object.assign(ST,{r:c.r,ph:c.ph,end:c.end});
     if(a==="pause"){if(ST.paused!=null){ST.end=now+ST.paused;ST.paused=null}else ST.paused=Math.max(0,c.end-now)}
     else if(a==="plus"){if(ST.paused!=null)ST.paused+=60000;else ST.end+=60000}
