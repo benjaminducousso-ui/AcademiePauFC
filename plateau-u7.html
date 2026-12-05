@@ -105,7 +105,7 @@ td.pn{font-weight:900;color:var(--y);white-space:nowrap}
   <header class="top">
     <div class="eb">Pau FC Academy · plateau U7</div>
     <h1 id="ttl">Plateau U7</h1>
-    <div class="sub">Samedi 5 décembre · synthétique Nouste 1 · <span style="white-space:nowrap" id="hor">9h00 – 10h00</span></div>
+    <div class="sub">Samedi 5 décembre · synthétique Nouste 1 · <span style="white-space:nowrap" id="hor">9h00 – 9h57</span></div>
     <button class="sound" id="snd" type="button">🔇 Son</button>
   </header>
   <div id="chrono"><div class="ch" id="chc"><div class="ph" id="chp">…</div><div class="t" id="cht">--:--</div><div class="msg" id="chm"></div><div class="bar"><i id="chb"></i></div></div><div class="sync" id="sync"></div></div>
@@ -127,39 +127,47 @@ td.pn{font-weight:900;color:var(--y);white-space:nowrap}
 /* ===== Plateau U7 · Pau FC · 5/12/2026 =====
    12 équipes, 6 terrains, 4 matchs de 12 min, 2 min de rotation.
    4/12 soir (demande de Benjamin) : Pau joue surtout les clubs qu'il croise rarement : Pau FC 1 = Pontacq 2, Mourenx 3, Luy 2, Mourenx 4 ; Pau FC 2 = Mourenx 1, Pontacq 2, Mourenx 3, Luy 2. Équipes fixes : Mourenx 4 (T1), Mourenx 2 (T2), Mourenx 1 (T3), Pontacq 2 (T4), Mourenx 3 (T5), Luy 2 (T6).
-   Les 6 autres (Luy 1-3, Castétis, Pontacq 1-2) avancent d'un terrain à chaque rotation, toujours vers un terrain voisin (1→2→3→4→5→6→1).
+   (Rotations : voir V plus bas.)
    Deux équipes d'un même club ne se rencontrent jamais ; aucune rencontre n'est jouée deux fois.
    Chrono partagé : l'organisateur (lien ?org=…) lance le plateau ; l'état est enregistré sur le script du club (onglet Progression,
    catégorie PLATEAU-2026-2027-U7, per 700) et chaque téléphone le relit toutes les 8 s, puis décompte lui-même à partir de l'heure de lancement. */
-const DAY="2026-12-05",START="09:00",N=4;
+const DAY="2026-12-05",START="09:00";
 const API="https://script.google.com/macros/s/AKfycbw_lyvwhgyF-4i9jM-mNnHTCkdS-q0W92UeU7QGwgmaayAjGTtJCGB1n2K-VlgkKuEGEg/exec";
 const CAT="PLATEAU-2026-2027-U7",ORGKEY="nouste7";
-const CLUBS={pau:{n:"Pau FC",c:"#F2C200",dk:1},luy:{n:"Luy",c:"#2E9E5B"},mourenx:{n:"Mourenx",c:"#D64545"},castetis:{n:"Castétis",c:"#8E5CC8"},pontacq:{n:"Pontacq",c:"#2F7FD8"}};
+const CLUBS={pau:{n:"Pau FC",c:"#F2C200",dk:1},luy:{n:"Luy",c:"#2E9E5B"},mourenx:{n:"Mourenx",c:"#D64545"},pontacq:{n:"Pontacq",c:"#2F7FD8"}};
 const T={mourenx1:["mourenx","Mourenx 1"],mourenx2:["mourenx","Mourenx 2"],mourenx3:["mourenx","Mourenx 3"],mourenx4:["mourenx","Mourenx 4"],pau1:["pau","Pau FC 1"],pau2:["pau","Pau FC 2"],
-  luy1:["luy","Luy 1"],luy2:["luy","Luy 2"],luy3:["luy","Luy 3"],castetis:["castetis","Castétis"],pontacq1:["pontacq","Pontacq 1"],pontacq2:["pontacq","Pontacq 2"]};
-const FIX={1:"mourenx4",2:"mourenx2",3:"mourenx1",4:"pontacq2",5:"mourenx3",6:"luy2"};
-const MOV={1:"luy3",2:"luy1",3:"pau2",4:"pau1",5:"pontacq1",6:"castetis"};
-const QR={};
+  luy1:["luy","Luy 1"],luy2:["luy","Luy 2"],luy3:["luy","Luy 3"],pontacq1:["pontacq","Pontacq 1"],pontacq2:["pontacq","Pontacq 2"]};
+/* 5/12 7h45 : règle de Benjamin : une équipe ne rencontre jamais 3 équipes d'un même club (2 au plus), jamais son propre club, jamais deux fois la même équipe.
+   Rotations simples : on reste sur son terrain ou on va au terrain suivant (1→2→3→4→5→6→1).
+   C = 10 équipes (Castétis absent, Mourenx à 3 équipes), 5 terrains, 4 matchs de 12 min chacune, pas de repos ; Mourenx 1, 2, 3 ne bougent pas.
+   A = 11 équipes (Mourenx à 4 équipes), 4 tours de 12 min, une équipe au repos par tour (Luy 3, Mourenx 4, Luy 1, Mourenx 3).
+   Avec 4 équipes de Mourenx, tout le monde ne peut pas jouer 4 matchs sans qu'une équipe rencontre 3 Mourenx (7 équipes × 2 = 14 < 16). */
+const V={"C": {"lab": "10 équipes (Mourenx à 3 équipes) · 4 matchs de 12 min chacune", "match": 12, "R": [[[1, "pontacq2", "pau1"], [2, "mourenx3", "luy1"], [3, "pontacq1", "pau2"], [4, "mourenx2", "luy2"], [5, "mourenx1", "luy3"]], [[1, "pontacq2", "luy3"], [2, "mourenx3", "pau1"], [3, "luy1", "pau2"], [4, "mourenx2", "pontacq1"], [5, "mourenx1", "luy2"]], [[1, "pontacq2", "luy2"], [2, "mourenx3", "luy3"], [3, "luy1", "pau1"], [4, "mourenx2", "pau2"], [5, "mourenx1", "pontacq1"]], [[1, "pontacq1", "luy2"], [2, "mourenx3", "pontacq2"], [3, "luy3", "pau1"], [4, "mourenx2", "luy1"], [5, "mourenx1", "pau2"]]]}};
+const VER=()=>V[ST&&ST.v]?ST.v:"C",RD=()=>V[VER()].R,NN=()=>RD().length;
 const tn=id=>T[id][1],tc=id=>T[id][0];
-/* match du tour r (0..3) sur le terrain p : l'équipe fixe contre l'équipe qui tourne partie du terrain p-r */
-const movAt=(p,r)=>MOV[((p-1-r)%6+6)%6+1];
-const posOf=(id,r)=>{for(let p=1;p<=6;p++){if(FIX[p]===id||movAt(p,r)===id)return p}return 0};
-const oppOf=(id,r)=>{const p=posOf(id,r);return FIX[p]===id?movAt(p,r):FIX[p]};
-const fixed=id=>Object.values(FIX).includes(id);
+const mAt=(id,r)=>(RD()[r]||[]).find(m=>m[1]===id||m[2]===id);
+const posOf=(id,r)=>{const m=mAt(id,r);return m?m[0]:0};
+const oppOf=(id,r)=>{const m=mAt(id,r);return m?(m[1]===id?m[2]:m[1]):null};
+const played=(id,r)=>{let n=0;for(let k=0;k<r;k++)if(mAt(id,k))n++;return n};
+const stOf=(id,r)=>mAt(id,r)?"play":played(id,r)>=4?"done":"rest";
+const fixed=id=>{const s=new Set();for(let r=0;r<NN();r++){const p=posOf(id,r);if(p)s.add(p)}return s.size===1};
+const onField=(p,r)=>(RD()[r]||[]).find(m=>m[0]===p);
+const resting=r=>REAL().filter(i=>stOf(i,r)==="rest");
 const WHERE={1:"terrain à 8 n°1, côté extérieur, en haut",2:"terrain à 8 n°1, près de la ligne du milieu, en haut",3:"terrain à 8 n°2, en haut",4:"terrain à 8 n°2, en bas",5:"terrain à 8 n°1, près de la ligne du milieu, en bas",6:"terrain à 8 n°1, côté extérieur, en bas"};
 const STEP={1:"juste à côté, vers la ligne du milieu",2:"juste à côté, de l'autre côté de la ligne du milieu",3:"juste en dessous",4:"juste à côté, de l'autre côté de la ligne du milieu",5:"juste à côté, vers l'extérieur",6:"juste au-dessus"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const chip=id=>{const k=CLUBS[tc(id)];return `<span class="chip${k.dk?" dk":""}" style="--c:${k.c}">${esc(tn(id))}</span>`};
-const Q=new URLSearchParams(location.search);const TEAM=T[Q.get("e")]?Q.get("e"):null;const CLUB=TEAM?T[TEAM][0]:CLUBS[Q.get("c")]?Q.get("c"):null;const MINE=()=>TEAM?[TEAM]:Object.keys(T).filter(i=>tc(i)===CLUB);const ORG=Q.get("org")===ORGKEY;
+const Q=new URLSearchParams(location.search);const TEAM=T[Q.get("e")]?Q.get("e"):null;const CLUB=TEAM?T[TEAM][0]:CLUBS[Q.get("c")]?Q.get("c"):null;const MINE=()=>TEAM?[TEAM]:Object.keys(T).filter(i=>tc(i)===CLUB);const REAL=()=>Object.keys(T).filter(i=>RD().some(rd=>rd.some(m=>m[1]===i||m[2]===i)));const ORG=Q.get("org")===ORGKEY;
 /* ===== horaires ===== */
-let ST={go:false,r:0,ph:"match",end:0,paused:null,match:12,trans:4,ts:0};
-try{const o=JSON.parse(localStorage.getItem("plateauU7")||"null");if(o&&o.d===DAY)ST=Object.assign(ST,o)}catch(e){}
+let ST={v:"C",go:false,r:0,ph:"match",end:0,paused:null,match:12,trans:3,ts:0};
+const MIN_TS=Date.parse("2026-12-04T22:45:00+01:00");/* 4/12 22h45 : Castétis absent, rotation 3 min ; les essais d'avant sont ignorés */
+try{const o=JSON.parse(localStorage.getItem("plateauU7")||"null");if(o&&o.d===DAY&&(o.ts||0)>=MIN_TS)ST=Object.assign(ST,o)}catch(e){}
 const anchor=()=>{const [h,m]=START.split(":").map(Number);const d=new Date(DAY+"T00:00:00");d.setHours(h,m,0,0);return d.getTime()};
 let OFFLINE=false,LASTOK=0,TRIED=false;
 /* état partagé = la phase en cours (match ou rotation), son numéro et son heure de fin ; les phases suivantes s'enchaînent toutes seules */
 function norm(S,now){const M=S.match*60000,R=S.trans*60000;let r=S.r||0,ph=S.ph||"match",end=S.end;
   if(S.paused!=null)return {r,ph,end:now+S.paused,paused:true};
-  let g=0;while(now>=end&&g++<50){if(ph==="match"){if(r>=N-1)return {done:true};ph="trans";end+=R}else{ph="match";r++;end+=M}}
+  let g=0;while(now>=end&&g++<50){if(ph==="match"){if(r>=NN()-1)return {done:true};ph="trans";end+=R}else{ph="match";r++;end+=M}}
   return {r,ph,end,paused:false}}
 function phase(now){now=now||Date.now();const M=ST.match*60000,R=ST.trans*60000;let S=ST,planned=false;
   /* 4/12 : un chrono lancé un autre jour (essai de la veille non remis à zéro) est ignoré */
@@ -176,7 +184,7 @@ function slot(r){const a=anchor()+r*(ST.match+ST.trans)*60000;return [a,a+ST.mat
 const slotL=r=>{const [a,b]=slot(r);return hm(a).replace(" h ","h")+"–"+hm(b).replace(" h ","h")};
 /* ===== synchro ===== */
 async function pull(){try{const r=await fetch(API+"?prog="+encodeURIComponent(CAT),{cache:"no-store"});const a=await r.json();TRIED=true;OFFLINE=false;LASTOK=Date.now();
-    let best=null;(Array.isArray(a)?a:[]).forEach(x=>{let f=x&&x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){f=null}}if(f&&f.d===DAY&&(!best||(f.ts||0)>(best.ts||0)))best=f});
+    let best=null;(Array.isArray(a)?a:[]).forEach(x=>{let f=x&&x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){f=null}}if(f&&f.d===DAY&&(f.ts||0)>=MIN_TS&&(!best||(f.ts||0)>(best.ts||0)))best=f});
     if(best&&(best.ts||0)>=(ST.ts||0)){ST=Object.assign({},ST,best);keep()}}
   catch(e){TRIED=true;if(Date.now()-LASTOK>30000)OFFLINE=true}tick()}
 function keep(){try{localStorage.setItem("plateauU7",JSON.stringify(Object.assign({d:DAY},ST)))}catch(e){}}
@@ -204,32 +212,36 @@ function tick(){const P=phase();const c=document.getElementById("chc"),p=documen
   if(P.k==="wait"){p.textContent="Avant le coup d'envoi";const a=anchor();const left=a-Date.now();
     t.textContent=left>0&&left<3*3600000?mmss(left):"9:00";m.textContent=left>0?`Match 1 à ${hm(a)} · rejoignez votre terrain de départ`:"En attente du coup d'envoi de l'organisateur";b.style.width="0"}
   else if(P.k==="end"){p.textContent="Plateau terminé";t.textContent="🏁";m.textContent="Merci à tous, bravo les enfants !";b.style.width="100%"}
-  else if(P.k==="match"){p.textContent=(P.paused?"⏸ En pause · ":"")+`Match ${P.r+1} / ${N}`;t.textContent=mmss(P.left);m.textContent=P.planned?"Horaire prévu (pas de réseau)":P.paused?"Le chrono reprendra au signal de l'organisateur":`Fin du match vers ${hm(P.endAt)}`;b.style.width=(100-P.left/P.tot*100)+"%"}
-  else{p.textContent=(P.paused?"⏸ En pause · ":"")+`Rotation → match ${P.next+1}`;t.textContent=mmss(P.left);m.textContent=CLUB?"Regarde ci-dessous où va chaque équipe":"Les équipes qui tournent avancent d'un terrain";b.style.width=(100-P.left/P.tot*100)+"%"}
+  else if(P.k==="match"){p.textContent=(P.paused?"⏸ En pause · ":"")+`Match ${P.r+1} / ${NN()}`;t.textContent=mmss(P.left);m.textContent=P.planned?"Horaire prévu (pas de réseau)":P.paused?"Le chrono reprendra au signal de l'organisateur":`Fin du match vers ${hm(P.endAt)}`;b.style.width=(100-P.left/P.tot*100)+"%"}
+  else{p.textContent=(P.paused?"⏸ En pause · ":"")+`Rotation → match ${P.next+1}`;t.textContent=mmss(P.left);m.textContent=CLUB?"Regarde ci-dessous où va ton équipe":"Chaque équipe rejoint son prochain terrain";b.style.width=(100-P.left/P.tot*100)+"%"}
   /* sons : 1 min avant la fin (bip), fin du match (3 bips), début du match (long) */
   const key=P.k+(P.r!=null?P.r:"");if(LASTK&&key!==LASTK){if(P.k==="trans"){beep(3,.35,880);vib([400,150,400,150,400])}else if(P.k==="match"){beep(1,.9,1320);vib(800)}else if(P.k==="end"){beep(3,.5,660);vib([600,200,600])}}
   if(P.k==="match"&&P.left<=60000&&P.left>58000&&WARNED!==P.r){WARNED=P.r;beep(2,.15,1000);vib(200)}
   if(key!==LASTK||P.r!==LASTR){LASTK=key;LASTR=P.r;render()}syncTxt();orgTxt(P)}
 /* tour « courant » pour les listes : pendant la rotation, on montre déjà le match suivant */
-const curR=P=>P.k==="match"?P.r:P.k==="trans"?P.next:P.k==="end"?N:0;
-function render(){const P=phase();const R=curR(P);try{document.getElementById("hor").textContent="9h00 – "+hm(slot(3)[1]).replace(" h ","h")}catch(e){}
+const curR=P=>P.k==="match"?P.r:P.k==="trans"?P.next:P.k==="end"?NN():0;
+function render(){const P=phase();const R=curR(P);try{document.getElementById("hor").textContent="9h00 – "+hm(slot(NN()-1)[1]).replace(" h ","h")}catch(e){}
   document.getElementById("ttl").textContent=TEAM?"Plateau U7 · "+tn(TEAM):CLUB?"Plateau U7 · "+CLUBS[CLUB].n:"Plateau U7 · Pau FC";
-  /* Mon club */
+  const RNG=[...Array(NN()).keys()];
+  const restTxt=`<b>😴 Repos</b> : pas de match ce tour-ci. Reste au bord des terrains (petit atelier libre : jonglerie, conduite, tirs au but).`;
+  const doneTxt=`🏁 Ton équipe a joué ses 4 matchs : bravo ! Les dernières équipes finissent leur match.`;
   const vc=document.getElementById("v-club");
-  if(!CLUB){vc.innerHTML=`<h2>Choisis ton équipe</h2>${Object.keys(CLUBS).map(k=>`<div class="clubs" style="margin-bottom:10px">${Object.keys(T).filter(i=>tc(i)===k).map(i=>`<a href="?e=${i}${ORG?"&org="+ORGKEY:""}" style="--c:${CLUBS[k].c}">${esc(tn(i))}<small>${fixed(i)?"reste sur le terrain "+posOf(i,0):"départ terrain "+posOf(i,0)}</small></a>`).join("")}</div>`).join("")}`}
-  else{const ids=MINE();
-    vc.innerHTML=(TEAM?`<h2>Mon équipe</h2>`:`<h2>${esc(CLUBS[CLUB].n)} · ${ids.length} équipe${ids.length>1?"s":""}</h2>`)+ids.map(id=>{const fx=fixed(id);let now="";
+  if(!CLUB){vc.innerHTML=`<h2>Choisis ton équipe</h2>${Object.keys(CLUBS).filter(k=>REAL().some(i=>tc(i)===k)).map(k=>`<div class="clubs" style="margin-bottom:10px">${REAL().filter(i=>tc(i)===k).map(i=>`<a href="?e=${i}${ORG?"&org="+ORGKEY:""}" style="--c:${CLUBS[k].c}">${esc(tn(i))}<small>${posOf(i,0)?"départ terrain "+posOf(i,0):"repos au match 1"}</small></a>`).join("")}</div>`).join("")}`}
+  else{const ids=MINE().filter(i=>REAL().includes(i));
+    vc.innerHTML=(ids.length?"":`<div class="card"><b>Cette équipe ne joue pas dans la formule retenue.</b><p class="small">Ouvre la page « Rotations » ou choisis une autre équipe : <a href="?" style="color:var(--y)">liste des équipes</a>.</p></div>`)+(TEAM?`<h2>Mon équipe</h2>`:`<h2>${esc(CLUBS[CLUB].n)} · ${ids.length} équipe${ids.length>1?"s":""}</h2>`)+ids.map(id=>{const fx=fixed(id);let now="";
       if(P.k==="end")now=`<div class="stay">🏁 Plateau terminé</div>`;
-      else if(P.k==="trans"){const a=posOf(id,P.r),n=posOf(id,P.next);now=fx?`<div class="stay">⏸ Reste sur le <b>terrain ${n}</b> · prochain adversaire : ${chip(oppOf(id,P.next))}</div>`:`<div class="go">➜ Va au terrain ${n} <small style="font-weight:700">(${STEP[a]})</small><br>contre ${chip(oppOf(id,P.next))}</div>`}
-      else{const r=P.k==="match"?P.r:0;now=`<div class="now">${P.k==="match"?"Maintenant":"Match 1"} : <b class="p">T${posOf(id,r)}</b> contre ${chip(oppOf(id,r))}</div>`+(P.k==="wait"?`<div class="small" style="margin-top:4px">Terrain de départ : ${posOf(id,0)} (${WHERE[posOf(id,0)]})</div>`:(r<N-1?`<div class="small" style="margin-top:4px">Ensuite : ${fx?"tu restes sur le terrain "+posOf(id,r+1):"terrain "+posOf(id,r+1)} contre ${esc(tn(oppOf(id,r+1)))}</div>`:""))}
-      return `<div class="card" style="--c:${CLUBS[CLUB].c}"><div class="team">${esc(tn(id))}</div><div class="small">${fx?"Équipe fixe : reste toute la matinée sur le terrain "+posOf(id,0):"Équipe qui tourne : avance d'un terrain à chaque rotation"}</div>${now}
-        <table style="margin-top:10px"><tr><th>Match</th><th>Horaire prévu</th><th>Terrain</th><th>Adversaire</th></tr>${[0,1,2,3].map(r=>`<tr class="${r===R&&P.k!=="end"&&P.k!=="wait"?"cur":""}"><td>${r+1}</td><td>${slotL(r)}</td><td class="pn">T${posOf(id,r)}</td><td>${chip(oppOf(id,r))}</td></tr>`).join("")}</table></div>`}).join("")+`<h2>Plan</h2>${planSVG(ids,P.k==="end"?null:R)}<p class="leg">Tes équipes sont entourées en jaune. Les flèches montrent le sens de rotation des équipes qui tournent.</p>`}
-  /* toutes les rotations */
-  document.getElementById("v-all").innerHTML=`<h2>Les 4 matchs</h2>`+[0,1,2,3].map(r=>`<div class="round${r===R&&P.k!=="wait"&&P.k!=="end"?" cur":""}"><h3>Match ${r+1}${r===R&&P.k==="match"?" · en cours":r===R&&P.k==="trans"?" · à suivre":""}<small>${slotL(r)}</small></h3>${[1,2,3,4,5,6].map(p=>`<div class="mrow"><span class="pn">T${p}</span>${chip(FIX[p])}<span class="vs">contre</span>${chip(movAt(p,r))}</div>`).join("")}</div>`).join("")+`<p class="small">Rotation de ${ST.trans} min entre deux matchs : les équipes fixes (Mourenx, Pontacq 2, Luy 2) restent sur leur terrain, les autres avancent d'un terrain (1→2→3→4→5→6→1), toujours vers un terrain voisin.</p>`;
-  /* plan */
-  document.getElementById("v-plan").innerHTML=`<h2>Plan · synthétique Nouste 1</h2>${planSVG(CLUB?MINE():[],P.k==="end"?null:R)}<p class="leg">6 terrains U7 d'environ 25 × 18 m (buts de 4 m). Terrains 1, 2, 5, 6 sur le terrain à 8 n°1 ; terrains 3 et 4 sur le terrain à 8 n°2, contre la ligne du milieu. Flèches : sens de rotation des équipes qui tournent.</p>`;
-  /* infos */
-  document.getElementById("v-info").innerHTML=`<h2>Organisation</h2><div class="card"><p style="margin:0 0 6px"><b>4 matchs de ${ST.match} min</b>, ${ST.trans} min de rotation entre deux matchs. Match 1 à 9 h 00, fin vers ${hm(slot(3)[1])}.</p><p class="small" style="margin:0">Équipes fixes toute la matinée. Deux équipes d'un même club ne se rencontrent jamais, et chaque équipe joue 4 adversaires différents. Le chrono est lancé par l'organisateur et s'affiche sur tous les téléphones. Touche « 🔇 Son » en haut pour entendre les bips (fin de match, reprise) et garder l'écran allumé.</p></div>
+      else if(P.k==="trans"){const a=posOf(id,P.r),n=posOf(id,P.next),st=stOf(id,P.next);
+        now=st==="rest"?`<div class="stay">${restTxt.replace("ce tour-ci","au match "+(P.next+1))}</div>`:st==="done"?`<div class="stay">${doneTxt}</div>`:
+          (a===n?`<div class="stay">⏸ Reste sur le <b>terrain ${n}</b> · prochain adversaire : ${chip(oppOf(id,P.next))}</div>`:`<div class="go">➜ Va au terrain ${n} <small style="font-weight:700">(${WHERE[n]})</small><br>contre ${chip(oppOf(id,P.next))}</div>`)}
+      else{const r=P.k==="match"?P.r:0,st=stOf(id,r),lab=P.k==="match"?"Maintenant":"Match 1";
+        now=st==="rest"?`<div class="stay">${lab} : ${restTxt}</div>`:st==="done"?`<div class="stay">${doneTxt}</div>`:`<div class="now">${lab} : <b class="p">T${posOf(id,r)}</b> contre ${chip(oppOf(id,r))}</div>`;
+        if(P.k==="wait"&&posOf(id,0))now+=`<div class="small" style="margin-top:4px">Terrain de départ : ${posOf(id,0)} (${WHERE[posOf(id,0)]})</div>`;
+        else if(r<NN()-1){const s2=stOf(id,r+1);now+=`<div class="small" style="margin-top:4px">Ensuite : ${s2==="rest"?"😴 repos":s2==="done"?"fini 🏁":(posOf(id,r+1)===posOf(id,r)?"tu restes sur le terrain ":"terrain ")+posOf(id,r+1)+" contre "+esc(tn(oppOf(id,r+1)))}</div>`}}
+      return `<div class="card" style="--c:${CLUBS[CLUB].c}"><div class="team">${esc(tn(id))}</div><div class="small">${fx?"Reste toute la matinée sur le terrain "+RNG.map(r=>posOf(id,r)).find(x=>x):"Change de terrain : suis les indications"}</div>${now}
+        <table style="margin-top:10px"><tr><th>Match</th><th>Horaire</th><th>Terrain</th><th>Adversaire</th></tr>${RNG.map(r=>{const st=stOf(id,r);return `<tr class="${r===R&&P.k!=="end"&&P.k!=="wait"?"cur":""}"><td>${r+1}</td><td>${slotL(r)}</td><td class="pn">${st==="play"?"T"+posOf(id,r):"–"}</td><td>${st==="play"?chip(oppOf(id,r)):st==="rest"?'<span class="chip" style="--c:#6B7A90">😴 Repos</span>':'<span class="small">fini 🏁</span>'}</td></tr>`}).join("")}</table></div>`}).join("")+`<h2>Plan</h2>${planSVG(ids,P.k==="end"?null:Math.min(R,NN()-1))}<p class="leg">Tes équipes sont entourées en jaune.</p>`}
+  document.getElementById("v-all").innerHTML=`<h2>Les ${NN()} tours</h2>`+RNG.map(r=>{const rs=resting(r);return `<div class="round${r===R&&P.k!=="wait"&&P.k!=="end"?" cur":""}"><h3>Match ${r+1}${r===R&&P.k==="match"?" · en cours":r===R&&P.k==="trans"?" · à suivre":""}<small>${slotL(r)}</small></h3>${RD()[r].map(([p,a,b])=>`<div class="mrow"><span class="pn">T${p}</span>${chip(a)}<span class="vs">contre</span>${chip(b)}</div>`).join("")}${rs.length?`<div class="small" style="margin:2px 0 0 4px">😴 Repos : ${rs.map(i=>esc(tn(i))).join(", ")}</div>`:""}</div>`}).join("")+`<p class="small">${VER()==="C"?"10 équipes (Castétis absent, Mourenx à 3 équipes) sur 5 terrains : pas de repos, chaque équipe joue 4 matchs. Mourenx 1, 2 et 3 ne bougent pas.":"11 équipes (Castétis absent) : à chaque tour, une équipe est au repos (Luy 3, Mourenx 4, Luy 1, Mourenx 3) et joue donc 3 matchs."} Quand une équipe change de terrain, elle va toujours au terrain suivant. Deux équipes d'un même club ne se rencontrent jamais, aucune rencontre n'est jouée deux fois. Rotation de ${ST.trans} min entre deux matchs.</p>`;
+  document.getElementById("v-plan").innerHTML=`<h2>Plan · synthétique Nouste 1</h2>${planSVG(CLUB?MINE():[],P.k==="end"?0:Math.min(R,NN()-1))}<p class="leg">6 terrains U7 d'environ 25 × 18 m (buts de 4 m). Terrains 1, 2, 5, 6 sur le terrain à 8 n°1 ; terrains 3 et 4 sur le terrain à 8 n°2, contre la ligne du milieu. Le plan montre les matchs du tour en cours.</p>`;
+  document.getElementById("v-info").innerHTML=`<h2>Organisation</h2><div class="card"><p style="margin:0 0 6px"><b>${NN()} tours de ${ST.match} min</b>, ${ST.trans} min de rotation entre deux matchs. Match 1 à 9 h 00, fin vers ${hm(slot(NN()-1)[1])}.</p><p class="small" style="margin:0">${REAL().length} équipes (Castétis absent${VER()==="C"?", une équipe de Mourenx en moins":""}) : chaque équipe joue 4 matchs. Deux équipes d'un même club ne se rencontrent jamais, et aucune rencontre n'est jouée deux fois. Le chrono est lancé par l'organisateur et s'affiche sur tous les téléphones. Touche « 🔇 Son » en haut pour entendre les bips (fin de match, reprise) et garder l'écran allumé.</p></div>
     <div class="btns"><button class="btn y" type="button" onclick="window.print()">🖨 Imprimer le plan et les rotations</button></div>
     <h2>Lien à partager</h2><div class="card"><p style="margin:0 0 6px;word-break:break-all"><b>${LINK}</b></p><p class="small" style="margin:0">Chacun ouvre ce lien et choisit son équipe.</p></div><h2>Installation</h2><div class="card small" style="color:var(--ink)">${INSTALL}</div><h2>Règles de base U7</h2><div class="card small" style="color:var(--ink)">${RULES}</div>`;
 }
@@ -239,14 +251,13 @@ const RULES=`<ul><li><b>Foot à 4</b> : 3 joueurs + 1 gardien. 0 à 2 remplaçan
 /* plan des terrains : grand terrain 105 × 68 m, ligne du milieu ; 6 terrains U7 en anneau (1-2-3 en haut, 4-5-6 en bas) */
 const PX={1:[9,6],2:[31,6],3:[56.5,6],6:[9,37],5:[31,37],4:[56.5,37]};const PW=18,PH=25,ZP=8;
 function planSVG(mine,r,print){const L=print?"#555":"rgba(255,255,255,.75)",F=print?"#fff":"#1F6B3A",G=print?"#e8f2ea":"#2A7D46",TX=print?"#000":"#fff";
-  const pitch=p=>{const [x,y]=PX[p];const ids=r==null?[FIX[p]]:[FIX[p],movAt(p,r)];const hl=(mine||[]).some(i=>ids.includes(i));
+  const pitch=p=>{const [x,y]=PX[p];const m=onField(p,r==null?0:r);const ids=m?[m[1],m[2]]:[];const hl=(mine||[]).some(i=>ids.includes(i));
     return `<g><rect x="${x}" y="${y}" width="${PW}" height="${PH}" rx="1" fill="${G}" stroke="${hl?"#F2C200":L}" stroke-width="${hl?1.2:.4}"/>
     <rect x="${x+PW/2-2}" y="${y-0.9}" width="4" height="0.9" fill="${TX}"/><rect x="${x+PW/2-2}" y="${y+PH}" width="4" height="0.9" fill="${TX}"/>
     <line x1="${x}" y1="${y+ZP}" x2="${x+PW}" y2="${y+ZP}" stroke="${print?"#E07B00":"#FFB347"}" stroke-width=".35" stroke-dasharray=".8 .8"/><line x1="${x}" y1="${y+PH-ZP}" x2="${x+PW}" y2="${y+PH-ZP}" stroke="${print?"#E07B00":"#FFB347"}" stroke-width=".35" stroke-dasharray=".8 .8"/>
     ${print&&p===1?`<text x="${x+PW/2}" y="${y-1.6}" text-anchor="middle" font-size="2" font-weight="700" fill="#E07B00">18 m · but 4 × 1,5 m</text><text x="${x-1.2}" y="${y+PH/2}" text-anchor="middle" font-size="2" font-weight="700" fill="#E07B00" transform="rotate(-90 ${x-1.2} ${y+PH/2})">25 m</text><text x="${x+0.8}" y="${y+ZP-0.8}" text-anchor="start" font-size="1.6" fill="#E07B00">zone 8 m</text>`:""}
     <text x="${x+PW/2}" y="${y+15.2}" text-anchor="middle" font-size="7" font-weight="900" fill="${hl?"#F2C200":TX}">${p}</text>
-    <text x="${x+PW/2}" y="${y+19.6}" text-anchor="middle" font-size="2.5" font-weight="700" fill="${TX}">${esc(tn(FIX[p]))}</text>
-    ${r==null?`<text x="${x+PW/2}" y="${y+22.4}" text-anchor="middle" font-size="2" fill="${TX}" opacity=".8">(reste ici)</text>`:`<text x="${x+PW/2}" y="${y+21.7}" text-anchor="middle" font-size="1.8" fill="${TX}" opacity=".8">contre</text><text x="${x+PW/2}" y="${y+24}" text-anchor="middle" font-size="2.6" font-weight="700" fill="${TX}">${esc(tn(movAt(p,r)))}</text>`}</g>`};
+    ${m?`<text x="${x+PW/2}" y="${y+19.6}" text-anchor="middle" font-size="2.5" font-weight="700" fill="${TX}">${esc(tn(m[1]))}</text><text x="${x+PW/2}" y="${y+21.7}" text-anchor="middle" font-size="1.8" fill="${TX}" opacity=".8">contre</text><text x="${x+PW/2}" y="${y+24}" text-anchor="middle" font-size="2.6" font-weight="700" fill="${TX}">${esc(tn(m[2]))}</text>`:`<text x="${x+PW/2}" y="${y+20.5}" text-anchor="middle" font-size="2.3" fill="${TX}" opacity=".7">libre</text>`}</g>`};
   const ar=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F2C200" stroke-width=".7" marker-end="url(#ah${print?"p":""})"/>`;
   return `<div class="plan"><svg viewBox="-2 -4 109 78" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">
     <defs><marker id="ah${print?"p":""}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L6,3L0,6z" fill="#F2C200"/></marker></defs>
@@ -255,13 +266,13 @@ function planSVG(mine,r,print){const L=print?"#555":"rgba(255,255,255,.75)",F=pr
     <text x="26" y="72.5" text-anchor="middle" font-size="3" font-weight="800" fill="${print?"#0E2440":"#fff"}">TERRAIN À 8 N°1</text><text x="79" y="72.5" text-anchor="middle" font-size="3" font-weight="800" fill="${print?"#0E2440":"#fff"}">TERRAIN À 8 N°2</text>
     <text x="90" y="34" text-anchor="middle" font-size="2.4" fill="${TX}" opacity=".7">libre</text>
     ${[1,2,3,4,5,6].map(pitch).join("")}
-    ${ar(27.3,12.5,30.5,12.5)}${ar(49.3,12.5,56,12.5)}${ar(65.5,31.6,65.5,36.4)}${ar(56,49.5,49.5,49.5)}${ar(30.7,49.5,27.5,49.5)}${ar(18,36.4,18,31.6)}
+    
     <text x="52.5" y="-1" text-anchor="middle" font-size="2.4" font-weight="700" fill="${print?"#0E2440":"#F2C200"}">⏱ Organisation · chrono (ligne du milieu)</text>
   </svg></div>`}
 /* ===== organisateur ===== */
 function orgBox(){if(!ORG)return;document.getElementById("orgbox").innerHTML=`<div class="card" id="org"><b>🎛 Organisateur</b> <span class="small">(ce lien est réservé à l'organisateur)</span><div id="orgst" class="small" style="margin-top:4px"></div><div class="btns" id="orgb"></div>
-  <div class="small" style="margin-top:10px">Durées : match <select id="dm">${[8,10,12,14,15].map(v=>`<option ${v===ST.match?"selected":""}>${v}</option>`).join("")}</select> min · rotation <select id="dt">${[1,2,3,4].map(v=>`<option ${v===ST.trans?"selected":""}>${v}</option>`).join("")}</select> min</div></div>`;
-  document.getElementById("dm").onchange=e=>{ST.match=+e.target.value;push();render()};document.getElementById("dt").onchange=e=>{ST.trans=+e.target.value;push();render()}}
+  <div class="small" style="margin-top:10px"><span style="display:none"><b>Formule</b> : <select id="dv" style="max-width:100%;font-size:14px">${Object.keys(V).map(k=>`<option value="${k}" ${k===VER()?"selected":""}>${k} · ${V[k].lab}</option>`).join("")}</select></span>Durées : match <select id="dm">${[8,10,12,14,15].map(v=>`<option ${v===ST.match?"selected":""}>${v}</option>`).join("")}</select> min · rotation <select id="dt">${[1,2,3,4].map(v=>`<option ${v===ST.trans?"selected":""}>${v}</option>`).join("")}</select> min</div></div>`;
+  document.getElementById("dv").onchange=e=>{ST.v=e.target.value;ST.match=V[ST.v].match;push();orgBox();render();printDoc()};document.getElementById("dm").onchange=e=>{ST.match=+e.target.value;push();render()};document.getElementById("dt").onchange=e=>{ST.trans=+e.target.value;push();render()}}
 let ARM=0;
 function orgTxt(P){if(!ORG)return;const b=document.getElementById("orgb");if(!b)return;const k=P.k+"|"+(P.r||0)+"|"+(ST.paused!=null)+"|"+!!ST.go;if(b.dataset.k===k)return;b.dataset.k=k;
   const B=[];if(!ST.go||P.k==="wait")B.push(`<button class="btn g" data-a="go">▶ Lancer le match 1</button>`);
@@ -280,14 +291,14 @@ function orgAct(a,btn){const now=Date.now();const M=ST.match*60000,Rt=ST.trans*6
     else if(a==="next"&&c.ph==="trans"){ST.r=c.r+1;ST.ph="match";ST.end=now+M;ST.paused=null}}
   push();document.getElementById("orgb").dataset.k="";tick();render()}
 /* ===== document à imprimer ===== */
-function printDoc(){const cl=k=>CLUBS[k];const pc=id=>`<span class="pchip" style="background:${cl(tc(id)).c};${cl(tc(id)).dk?"color:#0E2440":""}">${esc(tn(id))}</span>`;
+function printDoc(){const cl=k=>CLUBS[k];const pc=id=>`<span class="pchip" style="background:${cl(tc(id)).c};${cl(tc(id)).dk?"color:#0E2440":""}">${esc(tn(id))}</span>`;const RNG=[...Array(NN()).keys()];
   document.getElementById("printdoc").innerHTML=`
-  <div class="pg"><h1>Plateau U7 · samedi 5 décembre</h1><p><b>Samedi 5 décembre · synthétique Nouste 1</b> · 12 équipes · 6 terrains · 4 matchs de ${ST.match} min · ${ST.trans} min de rotation · 9 h 00 – ${hm(slot(3)[1])}</p>
-   <h2>Plan des terrains</h2>${planSVG([],null,true)}
-   <h2>Horaires</h2><table class="sched"><tr><th>Match 1</th><th>Rotation</th><th>Match 2</th><th>Rotation</th><th>Match 3</th><th>Rotation</th><th>Match 4</th></tr><tr>${[0,1,2,3].map(r=>`<td><b>${slotL(r)}</b></td>`+(r<3?`<td>${ST.trans} min</td>`:"")).join("")}</tr></table>
-   <h2>Principe</h2><ul><li><b>Équipes fixes</b> (restent toute la matinée sur leur terrain) : Mourenx 4 (terrain 1), Mourenx 2 (2), Mourenx 1 (3), Pontacq 2 (4), Mourenx 3 (5), Luy 2 (6).</li><li><b>Équipes qui tournent</b> (Pau FC 1, 2, Luy 1, 3, Castétis, Pontacq 1) : à chaque rotation, elles avancent d'un terrain, toujours vers le terrain voisin : 1 → 2 → 3 → 4 → 5 → 6 → 1 (flèches jaunes).</li><li>Deux équipes d'un même club ne se rencontrent jamais ; chaque équipe joue 4 adversaires différents.</li><li>Avant 9 h 00, chaque équipe rejoint son terrain de départ (voir le tableau page 2). Le chrono partagé est sur l'appli (lien en page 3).</li></ul></div>
-  <div class="pg"><h1>Rotations</h1><table><tr><th>Terrain</th>${[0,1,2,3].map(r=>`<th>Match ${r+1}<br><span style="font-weight:normal">${slotL(r)}</span></th>`).join("")}</tr>${[1,2,3,4,5,6].map(p=>`<tr><td><b style="font-size:14pt">${p}</b><br><span style="font-size:8pt">${p<=2||p>=5?"à 8 n°1":"à 8 n°2"}</span></td>${[0,1,2,3].map(r=>`<td>${pc(FIX[p])}<br>contre<br>${pc(movAt(p,r))}</td>`).join("")}</tr>`).join("")}</table>
-   <h2>Par club</h2><table><tr><th>Équipe</th>${[0,1,2,3].map(r=>`<th>Match ${r+1}</th>`).join("")}</tr>${Object.keys(T).sort((a,b)=>Object.keys(CLUBS).indexOf(tc(a))-Object.keys(CLUBS).indexOf(tc(b))).map(id=>`<tr><td>${pc(id)}${fixed(id)?"<br><span style='font-size:8pt'>fixe</span>":""}</td>${[0,1,2,3].map(r=>`<td><b>T${posOf(id,r)}</b> · ${esc(tn(oppOf(id,r)))}</td>`).join("")}</tr>`).join("")}</table></div>
+  <div class="pg"><h1>Plateau U7 · samedi 5 décembre</h1><p><b>Samedi 5 décembre · synthétique Nouste 1</b> · ${VER()==="C"?"10 équipes (Castétis absent, Mourenx à 3 équipes) · 5 terrains · 4 matchs de "+ST.match+" min, pas de repos":"11 équipes (Castétis absent) · 5 terrains · 4 tours de "+ST.match+" min, une équipe au repos par tour"} · ${ST.trans} min de rotation · 9 h 00 – ${hm(slot(NN()-1)[1])}</p>
+   <h2>Plan des terrains · match 1</h2>${planSVG([],0,true)}
+   <h2>Horaires</h2><table class="sched"><tr>${RNG.map(r=>`<th>Match ${r+1}</th>`).join("")}</tr><tr>${RNG.map(r=>`<td><b>${slotL(r)}</b></td>`).join("")}</tr></table>
+   <h2>Principe</h2><ul>${VER()==="C"?`<li><b>4 matchs de ${ST.match} min sur 5 terrains</b> (T1 à T5, le T6 reste libre) : pas de repos.</li><li><b>Mourenx 1 (T5), Mourenx 2 (T4) et Mourenx 3 (T2) ne bougent pas</b> de la matinée.</li>`:`<li><b>4 tours de ${ST.match} min sur 5 terrains</b> (T2 à T6, le T1 reste libre). À chaque tour, une équipe est au repos (😴) : Luy 3 au match 1, Mourenx 4 au match 2, Luy 1 au match 3, Mourenx 3 au match 4.</li><li><b>Mourenx 1 (T4), Mourenx 2 (T3) et Pau FC 2 (T6) ne bougent pas</b> de la matinée.</li>`}<li><b>Rotations simples</b> : quand une équipe change de terrain, elle va toujours au <b>terrain suivant</b> : ${VER()==="C"?"1 → 2 → 3 → 4 → 5 → 1 (du T5 au T1 : juste à côté, en diagonale)":"2 → 3 → 4 → 5 → 6, et du T6 au T2 après un repos"} (voir le tableau page 2).</li><li><b>Aucune équipe ne rencontre 3 équipes d'un même club</b> (2 au plus).</li><li>Deux équipes d'un même club ne se rencontrent jamais ; aucune rencontre n'est jouée deux fois.</li><li>Avant 9 h 00, chaque équipe rejoint son terrain de départ (tableau page 2). Le chrono partagé est sur l'appli (lien page 3).</li></ul></div>
+  <div class="pg"><h1>Rotations</h1><table><tr><th>Terrain</th>${RNG.map(r=>`<th>Match ${r+1}<br><span style="font-weight:normal">${slotL(r)}</span></th>`).join("")}</tr>${[1,2,3,4,5,6].filter(p=>RNG.some(r=>onField(p,r))).map(p=>`<tr><td><b style="font-size:14pt">${p}</b><br><span style="font-size:8pt">${p<=2||p>=5?"à 8 n°1":"à 8 n°2"}</span></td>${RNG.map(r=>{const m=onField(p,r);return `<td>${m?pc(m[1])+"<br>contre<br>"+pc(m[2]):"<span style='color:#999'>libre</span>"}</td>`}).join("")}</tr>`).join("")}${RNG.some(r=>resting(r).length)?`<tr><td><b>😴</b><br><span style="font-size:8pt">repos</span></td>${RNG.map(r=>`<td style="font-size:8.5pt">${resting(r).map(i=>esc(tn(i))).join("<br>")||"–"}</td>`).join("")}</tr>`:""}</table>
+   <h2>Par équipe</h2><table><tr><th>Équipe</th>${RNG.map(r=>`<th>Match ${r+1}</th>`).join("")}</tr>${REAL().sort((a,b)=>Object.keys(CLUBS).indexOf(tc(a))-Object.keys(CLUBS).indexOf(tc(b))).map(id=>`<tr><td>${pc(id)}</td>${RNG.map(r=>{const st=stOf(id,r);return `<td>${st==="play"?`<b>T${posOf(id,r)}</b> · ${esc(tn(oppOf(id,r)))}`:st==="rest"?"😴 repos":"fini"}</td>`}).join("")}</tr>`).join("")}</table></div>
   <div class="pg"><h1>Installation et règles</h1><h2>Installation des terrains</h2>${INSTALL}<h2>Règles de base U7</h2>${RULES}<h2>L\'appli du plateau</h2><p>Un seul lien pour tous les clubs : chacun choisit son équipe et voit son terrain, son adversaire et le chrono en direct.<br><b style="font-size:12pt">${LINK}</b></p></div>`}
 /* ===== navigation ===== */
 function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));try{sessionStorage.setItem("plv",v)}catch(e){}scrollTo(0,0)}
