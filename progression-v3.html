@@ -4782,19 +4782,20 @@ window.addEventListener("pagehide",()=>ulFlush());
 /* 6/12 : suivi fin (demande de Benjamin) — valeur de chaque bouton, texte des boutons, enfant concerné (@Prénom), fiches ouvertes, saisies */
 function ulP(el){try{const L=(typeof players==="function"&&players(cat))||[];if(!L.length)return "";let x=el,k=0;
   while(x&&x.nodeType===1&&k<9){const ds=x.dataset||{};for(const v of Object.values(ds)){const s=String(v);if(L.includes(s))return s;for(const q of s.split("|"))if(L.includes(q))return q}k++;x=x.parentElement}
+  if(el.closest&&el.closest("#view-mfiche")&&typeof MW!=="undefined"&&MW.f){const ds=el.dataset||{};const ix=ds.mn!=null?ds.mn:ds.mm!=null?ds.mm:ds.j!=null?ds.j:null;if(ix!=null&&/^\d+$/.test(ix)){const r=(ds.j!=null?MW.f.j:MW.f.j.filter(x=>x.p))[+ix];if(r&&r.p)return r.p}}
   if(el.closest&&el.closest("#view-noter")&&typeof NP!=="undefined"&&NP)return NP;
   if(el.closest&&el.closest("#view-joueurs")&&typeof JV!=="undefined"&&JV==="fiche"&&typeof JP!=="undefined"&&JP)return JP}catch(e){}return ""}
 const ulN=p=>{try{return typeof shn==="function"?shn(p):p}catch(e){return p}};
 const ulA=el=>{try{let x=el.parentElement,k=0;while(x&&x.nodeType===1&&k<4){const ds=x.dataset||{};const q=Object.keys(ds)[0];if(q&&!/^n3/.test(q))return "["+q+"="+String(ds[q]).slice(0,24)+"]";k++;x=x.parentElement}}catch(e){}return ""};
 const ulT=b=>(b.textContent||b.getAttribute("aria-label")||b.title||"").replace(/\s+/g," ").trim().slice(0,30);
 document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest("button,a,label,summary,[data-go],[data-go2],.tap");if(!b)return;const ds=b.dataset||{};const k=Object.keys(ds)[0];const P=ulP(b);
-  let code;if(k){let v=String(ds[k]);const L=(typeof players==="function"&&players(cat))||[];v=v.split("|").map(q=>L.includes(q)?ulN(q):q).join("|");code=k+(v===""?"":v.length<=40?"="+v:"="+v.slice(0,40)+"…");if(v===""||/^-?\d+(\.\d+)?$/.test(v))code+=ulA(b)}
+  let code;if(k){let v=String(ds[k]);if(k==="mn"&&ds.v!=null)v=String(ds.v);const L=(typeof players==="function"&&players(cat))||[];v=v.split("|").map(q=>L.includes(q)?ulN(q):q).join("|");code=k+(v===""?"":v.length<=40?"="+v:"="+v.slice(0,40)+"…");if(v===""||/^-?\d+(\.\d+)?$/.test(v))code+=ulA(b)}
   else if(b.id)code="#"+b.id;else if(b.closest("#n3nav"))code="nav";else if(b.tagName==="SUMMARY")code="plier:"+ulT(b);else code="b:"+(ulT(b)||"?");
   if(P&&!code.includes(ulN(P)))code+="@"+ulN(P);
   ulog("c:"+code)}catch(x){}},true);
 document.addEventListener("change",e=>{try{const t=e.target;if(!t||!t.matches||!t.matches("input,select,textarea"))return;if(t.type==="password"||t.id==="lgpw"||t.id==="lgwho")return;
-  const ds=t.dataset||{};const ks=Object.keys(ds);const id=ks.length?ks.map(k=>k+(ds[k]===""?"":"="+String(ds[k]).slice(0,20))).join(",")+(ks.every(k=>ds[k]===""||/^-?\d+$/.test(ds[k]))?ulA(t):""):(t.id?"#"+t.id:(t.getAttribute("aria-label")||t.placeholder||t.className||t.tagName).slice(0,30));
-  const txt=t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&/^(text|search|)$/.test(t.type||""));const val=t.type==="checkbox"||t.type==="radio"?(t.checked?"oui":"non"):txt?"("+String(t.value||"").length+" car.)":String(t.value||"").slice(0,20);
+  const ds=t.dataset||{};const ks=Object.keys(ds);const id=ks.length?(ds.mm!=null?"minutes":ks.map(k=>k+(ds[k]===""?"":"="+String(ds[k]).slice(0,20))).join(",")+(ks.every(k=>ds[k]===""||/^-?\d+$/.test(ds[k]))?ulA(t):"")):(t.id?"#"+t.id:(t.getAttribute("aria-label")||t.placeholder||t.className||t.tagName).slice(0,30));
+  const txt=!(ds.mm!=null||ds.mall!=null||ds.f==="m")&&(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&/^(text|search|)$/.test(t.type||"")));const val=t.type==="checkbox"||t.type==="radio"?(t.checked?"oui":"non"):txt?"("+String(t.value||"").length+" car.)":String(t.value||"").slice(0,20);
   const P=ulP(t);ulog("i:"+id+"="+val+(P?"@"+ulN(P):""))}catch(x){}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-clos2]");if(!b)return;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sûr ? Touche encore";return}const [c,k]=b.dataset.clos2.split("|");closSave(c,+k,false);toast(`${c} · période ${k} clôturée`);n3safe()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mfpdf]");if(b){const [c,id]=b.dataset.mfpdf.split("|");let f=null;try{f=(mtAll(c)||{})[id]}catch(x){}if(!f){toast("Fiche introuvable");return}mfView(c,f);return}
@@ -5407,7 +5408,14 @@ const MSTEPS=["Le match","Composition","Notes","Collectif","Envoi"];
 function mwOpen(f){MW={f:JSON.parse(JSON.stringify(f)),step:0,was:!!(mtAll(cat)[f.id]&&mtAll(cat)[f.id].sent&&!mtAll(cat)[f.id].ex)};if(!MW.f.j)MW.f.j=[];MW.f.pr=MW.f.pr||{};MW.f.prn=MW.f.prn||{};MW.f.abs=MW.f.abs||{};MW.f.advp=MW.f.advp||[["","",""],["","",""],["","",""]];go("view-mfiche")}
 function mwNew(d,tm){const f=mtNew();if(d){f.date=d;try{const cf=compoGet(cat,d);const L0=compoTeam(cf,cat);if(L0.length){f.eq=cat;f.j=L0.map(p=>({p,m:"",note:0,o:""}));while(f.j.length<(mtIs11()?14:12))f.j.push({p:"",m:"",note:0,o:""})}}catch(e){}const K=dayKind(cat,d);if(tm){const r2=calOf(cat,d).find(x=>String(x.team)===tm);if(r2)K.m=r2}if(K.m&&!/^fal_/.test(String(K.m.team))){const home=/PAU FC/i.test(K.m.dom);f.adv=String(home?K.m.ext:K.m.dom||"").slice(0,40);f.lieu=home?"Domicile":"Extérieur"}}mwOpen(f)}
 const mwSel=()=>MW.f.j.filter(x=>x.p);
-function mwSave(){try{set("n3mw_"+cat,MW.f)}catch(e){}}
+function mwSave(){try{set("n3mw_"+cat,MW.f)}catch(e){}try{mwBk()}catch(e){}}
+/* 6/12 : le brouillon de fiche de match est aussi sauvegardé sur le serveur (rubrique MATCH-WIP-<saison>-<cat>, au plus une fois par minute, et dès qu'on quitte l'appli) — il n'est plus jamais coincé sur un téléphone (cas de Morgane). Ce n'est PAS une fiche envoyée. */
+let MWBK_T=null,MWBK_LAST="";
+function mwBkSend(ka){try{clearTimeout(MWBK_T);MWBK_T=null;const f=MW&&MW.f;if(!f||!f.id)return;const sel=(f.j||[]).filter(x=>x.p);if(!sel.length&&!f.adv)return;const body=JSON.stringify(f);if(body===MWBK_LAST)return;MWBK_LAST=body;
+  const payload={prog:1,cat:`MATCH-WIP-${SEASON}-${cat}`,player:`${f.date}¦${f.adv||""}`,per:302,f:Object.assign({},f,{wip:true,step:MW.step}),t:{},note:`fiche match en cours · étape ${(MW.step||0)+1}/5 · ${sel.length} joueurs, ${sel.filter(x=>x.note).length} notés`,by:f.educ||get("who",""),ts:Date.now()};
+  fetch(API,{method:"POST",body:JSON.stringify(payload),headers:{"Content-Type":"text/plain;charset=utf-8"},keepalive:!!ka&&JSON.stringify(payload).length<60000}).catch(()=>{MWBK_LAST=""})}catch(e){}}
+function mwBk(){if(MWBK_T)return;MWBK_T=setTimeout(()=>mwBkSend(false),60000)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&MWBK_T)mwBkSend(true)});window.addEventListener("pagehide",()=>{if(MWBK_T)mwBkSend(true)});
 function mwSetSel(list){/* gardien en 1re ligne, puis les autres ; lignes vides pour garder la fiche papier */const old={};MW.f.j.forEach(x=>{if(x.p)old[x.p]=x});const n0=mtIs11()?14:12;
   const rows=list.map(p=>old[p]||{p,m:"",note:0,o:""});while(rows.length<n0)rows.push({p:"",m:"",note:0,o:""});MW.f.j=rows;mwSave()}
 function vMfiche(){const v=document.getElementById("view-mfiche");if(!MW.f){v.innerHTML=dk(`<div class="h">Fiche de match</div><button class="btn yb" data-mwnew>+ Nouvelle fiche</button>`);v.querySelector("[data-mwnew]").onclick=()=>mwNew(today());return}
