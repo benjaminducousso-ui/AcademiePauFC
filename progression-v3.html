@@ -4380,7 +4380,7 @@ function presSave(c,d,abs){const ts=Date.now();const old=prAll(c)[d];const nc=(o
 
 /* ---------- chiffres par joueur ---------- */
 function pmStats(c){const mx=typeof MT_MIX!=="undefined"?MT_MIX[c]:null;const seen={},F=[];
-  const _pl=players(c);mtWide(c).forEach(sc=>{const up=!mtBand(c).includes(sc);let A={};try{A=mtAll(sc)||{}}catch(e){}Object.values(A).forEach(f=>{if(!f||f.del||f.ex||seen[f.id])return;if(up&&!(f.j||[]).some(y=>_pl.includes(y.p)))return;seen[f.id]=1;F.push({f,t:mtEq(f,sc),up})})});
+  const _pl=players(c);mtWide(c).forEach(sc=>{const up=!mtBand(c).includes(sc);let A={};try{A=mtAll(sc)||{}}catch(e){}Object.values(A).forEach(f=>{if(!f||f.del||f.ex||seen[f.id])return;if(up&&!(f.j||[]).some(y=>_pl.includes(y.p)))return;seen[f.id]=1;F.push({f,t:mtEq(f,sc),up,sc})})});
   const Ncat=F.filter(x=>x.t===c).length,Nmx=mx?F.filter(x=>x.t===mx).length:0;
   const S=prAll(c);const ses=Object.keys(S).filter(d=>S[d]&&!S[d].del).sort();
   const rows=players(c).map(p=>{const M=F.filter(x=>(x.f.j||[]).some(y=>y.p===p));const nc=M.filter(x=>x.t===c).length,nm=mx?M.filter(x=>x.t===mx).length:0,n=M.length;
@@ -5296,7 +5296,9 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
   const ap=v.querySelector("[data-evapp]");if(ap)ap.onclick=()=>{try{openTestsApp()}catch(e){go("view-defis")}};
   const rs=v.querySelector("[data-evres]");if(rs)rs.onclick=()=>{JV="bilan";JB="tests";go("view-joueurs")};
   const mn=v.querySelector("[data-evmnew]");if(mn)mn.onclick=()=>mwNew(today());mtBind(v,cat,vEvaluer);const dr=v.querySelector("[data-evmdraft]");if(dr)dr.onclick=()=>{const g=get("n3mw_"+cat,null);if(g)mwOpen(g)};
-  v.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{const f=(mtAll(cat)||{})[b.dataset.evm];if(f)mwOpen(f);else go("view-match")});const ma=v.querySelector("[data-evmall]");if(ma)ma.onclick=()=>{try{MT.edit=null;MT.player=null}catch(e){}go("view-match")};
+  v.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{const f=(mtAll(cat)||{})[b.dataset.evm];if(f){mwOpen(f);return}
+    /* 6/12 : fiche d'une équipe mixte remplie dans l'autre catégorie (ex. fiche U10/U11 de François vue depuis U10) — avant, le toucher ne faisait rien (Morgane a essayé 16 fois) : on l'ouvre en lecture */
+    try{const x=(pmS().F||[]).find(y=>y.f&&y.f.id===b.dataset.evm);if(x&&x.sc){mfView(x.sc,x.f);return}}catch(e){}toast("Fiche introuvable sur cet appareil")});const ma=v.querySelector("[data-evmall]");if(ma)ma.onclick=()=>{try{MT.edit=null;MT.player=null}catch(e){}go("view-match")};
   v.querySelectorAll("[data-evcall]").forEach(b=>b.onclick=()=>{AP3=null;go("view-appel")});
   v.querySelectorAll("[data-evpres]").forEach(b=>b.onclick=()=>{const x=v.querySelector(".j3plist");if(x)x.scrollIntoView({behavior:"smooth",block:"start"})});v.querySelectorAll("[data-apd]").forEach(b=>b.onclick=()=>{openAppel(b.dataset.apd);if(AP3)AP3.back=1});const pdi=v.querySelector("[data-evpd]");if(pdi)pdi.onchange=()=>{if(pdi.value){openAppel(pdi.value);if(AP3)AP3.back=1}};
   v.querySelectorAll("[data-evass]").forEach(b=>b.onclick=()=>{JV="bilan";JB="pres";go("view-joueurs")})}
