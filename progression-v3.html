@@ -4765,18 +4765,31 @@ function build(){if(document.getElementById("n3top"))return;document.body.classL
 function go(id){const OLD3={"view-pres":"pres","view-eval":"etoiles","view-defis":"tests","view-match":"matchs"};if(OLD3[id]){EV3=OLD3[id];id="view-evaluer"}if(typeof showTab==="function")showTab(id)}
 /* 30/11 : journal d'usage détaillé — écrans ouverts et boutons touchés (jamais de nom d'enfant), regroupés en une ligne « LOG-USAGE » par moment d'utilisation */
 const UL_KEYS=["ev3","n","mstep","doc","go","go2","v","rn","tab"];
-function ulog(code){try{if(typeof authed==="function"&&!authed())return;const now=Date.now();let B=get("n3ul",null);
+function ulog(code){try{if(typeof authed==="function"&&!authed())return;code=String(code).replace(/\s+/g," ").slice(0,120);const now=Date.now();let B=get("n3ul",null);
   if(B&&B.ev&&B.ev.length&&now-(B.last||B.t0)>30*60e3){ulFlush();B=null}
   if(!B||!B.ev)B={t0:now,ev:[]};const sec=Math.round((now-B.t0)/1000);const L=B.ev[B.ev.length-1];if(L&&L[1]===code&&sec-L[0]<2)return;
   B.ev.push([sec,code]);B.last=now;set("n3ul",B);if(B.ev.length>=60)ulFlush()}catch(e){}}
 function ulFlush(){try{const B=get("n3ul",null);if(!B||!B.ev||!B.ev.length)return;set("n3ul",null);const ua=navigator.userAgent||"";const acc=(typeof rtj!=="undefined"&&rtj)?"RTJ":((typeof lock!=="undefined"&&lock)||[]).join(", ");
-  store.queue.push({prog:1,cat:"LOG-USAGE",player:me(),per:901,f:{v:"v3",acces:acc,groupe:typeof cat!=="undefined"?cat:"",appareil:/Mobi|iPhone|iPad|Android/i.test(ua)?"téléphone":"ordinateur",debut:new Date(B.t0).toISOString(),duree_s:Math.round(((B.last||B.t0)-B.t0)/1000),ev:B.ev},t:{},note:"usage · "+B.ev.length+" actions",by:me(),ts:Date.now()});save();flush()}catch(e){}}
+  store.queue.push({prog:1,cat:"LOG-USAGE",player:me(),per:901,f:{v:"v4",acces:acc,groupe:typeof cat!=="undefined"?cat:"",appareil:/Mobi|iPhone|iPad|Android/i.test(ua)?"téléphone":"ordinateur",debut:new Date(B.t0).toISOString(),duree_s:Math.round(((B.last||B.t0)-B.t0)/1000),ev:B.ev},t:{},note:"usage · "+B.ev.length+" actions",by:me(),ts:Date.now()});save();flush()}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")ulFlush()});
 window.addEventListener("pagehide",()=>ulFlush());
-document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest("button,a,label,summary,[data-go],[data-go2]");if(!b)return;const ds=b.dataset||{};const k=Object.keys(ds)[0];
-  let code=k?(UL_KEYS.includes(k)&&String(ds[k]).length<=20?k+"="+ds[k]:k):(b.id?"#"+b.id:(b.closest("#n3nav")?"nav":b.tagName==="SUMMARY"?"plier":null));
-  if(!code){const t=(b.textContent||"").trim();code=/^(‹|＋|\+|📄|🧾|📊|🖨|Voir|Envoyer|Enregistrer|Mettre|Valider|Partager|Ouvrir|Tous|Toutes|Saisir|Préparer|Remplir|Faire|Une autre)/.test(t)?"b:"+t.slice(0,28):"btn"}
+/* 6/12 : suivi fin (demande de Benjamin) — valeur de chaque bouton, texte des boutons, enfant concerné (@Prénom), fiches ouvertes, saisies */
+function ulP(el){try{const L=(typeof players==="function"&&players(cat))||[];if(!L.length)return "";let x=el,k=0;
+  while(x&&x.nodeType===1&&k<9){const ds=x.dataset||{};for(const v of Object.values(ds)){const s=String(v);if(L.includes(s))return s;for(const q of s.split("|"))if(L.includes(q))return q}k++;x=x.parentElement}
+  if(el.closest&&el.closest("#view-noter")&&typeof NP!=="undefined"&&NP)return NP;
+  if(el.closest&&el.closest("#view-joueurs")&&typeof JV!=="undefined"&&JV==="fiche"&&typeof JP!=="undefined"&&JP)return JP}catch(e){}return ""}
+const ulN=p=>{try{return typeof shn==="function"?shn(p):p}catch(e){return p}};
+const ulA=el=>{try{let x=el.parentElement,k=0;while(x&&x.nodeType===1&&k<4){const ds=x.dataset||{};const q=Object.keys(ds)[0];if(q&&!/^n3/.test(q))return "["+q+"="+String(ds[q]).slice(0,24)+"]";k++;x=x.parentElement}}catch(e){}return ""};
+const ulT=b=>(b.textContent||b.getAttribute("aria-label")||b.title||"").replace(/\s+/g," ").trim().slice(0,30);
+document.addEventListener("click",e=>{try{const b=e.target.closest&&e.target.closest("button,a,label,summary,[data-go],[data-go2],.tap");if(!b)return;const ds=b.dataset||{};const k=Object.keys(ds)[0];const P=ulP(b);
+  let code;if(k){let v=String(ds[k]);const L=(typeof players==="function"&&players(cat))||[];v=v.split("|").map(q=>L.includes(q)?ulN(q):q).join("|");code=k+(v===""?"":v.length<=40?"="+v:"="+v.slice(0,40)+"…");if(v===""||/^-?\d+(\.\d+)?$/.test(v))code+=ulA(b)}
+  else if(b.id)code="#"+b.id;else if(b.closest("#n3nav"))code="nav";else if(b.tagName==="SUMMARY")code="plier:"+ulT(b);else code="b:"+(ulT(b)||"?");
+  if(P&&!code.includes(ulN(P)))code+="@"+ulN(P);
   ulog("c:"+code)}catch(x){}},true);
+document.addEventListener("change",e=>{try{const t=e.target;if(!t||!t.matches||!t.matches("input,select,textarea"))return;if(t.type==="password"||t.id==="lgpw"||t.id==="lgwho")return;
+  const ds=t.dataset||{};const ks=Object.keys(ds);const id=ks.length?ks.map(k=>k+(ds[k]===""?"":"="+String(ds[k]).slice(0,20))).join(",")+(ks.every(k=>ds[k]===""||/^-?\d+$/.test(ds[k]))?ulA(t):""):(t.id?"#"+t.id:(t.getAttribute("aria-label")||t.placeholder||t.className||t.tagName).slice(0,30));
+  const txt=t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&/^(text|search|)$/.test(t.type||""));const val=t.type==="checkbox"||t.type==="radio"?(t.checked?"oui":"non"):txt?"("+String(t.value||"").length+" car.)":String(t.value||"").slice(0,20);
+  const P=ulP(t);ulog("i:"+id+"="+val+(P?"@"+ulN(P):""))}catch(x){}},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-clos2]");if(!b)return;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sûr ? Touche encore";return}const [c,k]=b.dataset.clos2.split("|");closSave(c,+k,false);toast(`${c} · période ${k} clôturée`);n3safe()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-mfpdf]");if(b){const [c,id]=b.dataset.mfpdf.split("|");let f=null;try{f=(mtAll(c)||{})[id]}catch(x){}if(!f){toast("Fiche introuvable");return}mfView(c,f);return}
   const q=e.target.closest&&e.target.closest("[data-cview]");if(q){const [c,d]=q.dataset.cview.split("|");const f=compoGet(c,d);if(f)compoView(c,f,d)}});
@@ -5090,7 +5103,7 @@ function bindJ(v,L){const ef=v.querySelector("[data-jeff]");if(ef)ef.onclick=()=
   v.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{const k=b.dataset.doc;const er=e=>toast("Document impossible : "+(e&&e.message||e));try{if(b.dataset.dn){per=+b.dataset.dn;set("per",per)}}catch(e){}
     try{if(k==="pdf")bilanPdf().catch(er);else if(k==="xlsx")bilanXlsx().catch(er);else{toast("Préparation des fiches du groupe…");setTimeout(()=>{try{fjPDF(players(cat))}catch(e){er(e)}},50)}}catch(e){er(e)}})}
 /* --- fiche joueur plein écran --- */
-function vFiche(v,L){const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),TS=fjTests(p),MT_=fjMatchs(p),RG=fjRegards(p,AP,TS,MT_),S=pmS();const r=evR(cat,p,n)||{};
+let ULF="";function vFiche(v,L){try{const f_=JP+"|"+JF;if(f_!==ULF){ULF=f_;ulog("f:fiche="+ulN(JP)+"|"+JF)}}catch(e){}const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),TS=fjTests(p),MT_=fjMatchs(p),RG=fjRegards(p,AP,TS,MT_),S=pmS();const r=evR(cat,p,n)||{};
   const pc=pctOf(S,p),gpc=mean(S.rows.map(x=>x.pct));const scT=x=>{try{const a=fjTests(x).items.filter(i=>i.score!=null).map(i=>i.score);return a.length?a.reduce((u,w)=>u+w,0)/a.length:null}catch(e){return null}};const LT=L.filter(x=>!gk(x)===!gk(p)).map(scT).filter(v=>v!=null);const myT=scT(p);const rk=myT==null?null:1+LT.filter(v=>v>myT+1e-9).length;const miss=TS.items.filter(x=>x.v==null).length;const nm=(S.rows.find(x=>x.p===p)||{}).n||0;
   const li=o=>`<li>${esc3(o.t)}${o.ev?`<small>${esc3(o.ev)}</small>`:""}</li>`;
   let body="";
@@ -5287,7 +5300,7 @@ function noterPer(){const P=perNow(today());let dp=null;try{dp=defPer();if(dp&&t
 function openNoter(p,n){NP=p;NPER=n||noterPer();go("view-noter")}
 const LEG=()=>{try{return STAR_LEGEND}catch(e){return [{name:"Je découvre"},{name:"Je progresse"},{name:"Je sais faire"},{name:"Je maîtrise"}]}};
 function vNoter(){const v=document.getElementById("view-noter");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
-  if(!NP||!L.includes(NP)){const n0=NPER||noterPer();NP=L.find(p=>!filled(evR(cat,p,n0)))||L[0]}const n=NPER||noterPer();const p=NP,i=L.indexOf(p);
+  if(!NP||!L.includes(NP)){const n0=NPER||noterPer();NP=L.find(p=>!filled(evR(cat,p,n0)))||L[0]}const n=NPER||noterPer();const p=NP,i=L.indexOf(p);try{const f_=p+"|"+n;if(f_!==vNoter.ul){vNoter.ul=f_;ulog("f:noter="+ulN(p)+"|P"+n)}}catch(e){}
   let can=false;try{can=canEditP(n)}catch(e){}
   const r=evR(cat,p,n)||{};const D=domains(cat,p);const lines=D.flatMap(d=>d.lines);const nf=lines.filter(l=>r.f&&r.f[l.id]).length;
   const pv=n>1?evR(cat,p,n-1):null;const lg=LEG();const AV=(()=>{try{return avisOf(cat,p,n)}catch(e){return []}})();const ADJ=(()=>{try{return typeof isAvis==="function"&&isAvis(cat)}catch(e){return false}})();
@@ -5392,6 +5405,9 @@ function mwSave(){try{set("n3mw_"+cat,MW.f)}catch(e){}}
 function mwSetSel(list){/* gardien en 1re ligne, puis les autres ; lignes vides pour garder la fiche papier */const old={};MW.f.j.forEach(x=>{if(x.p)old[x.p]=x});const n0=mtIs11()?14:12;
   const rows=list.map(p=>old[p]||{p,m:"",note:0,o:""});while(rows.length<n0)rows.push({p:"",m:"",note:0,o:""});MW.f.j=rows;mwSave()}
 function vMfiche(){const v=document.getElementById("view-mfiche");if(!MW.f){v.innerHTML=dk(`<div class="h">Fiche de match</div><button class="btn yb" data-mwnew>+ Nouvelle fiche</button>`);v.querySelector("[data-mwnew]").onclick=()=>mwNew(today());return}
+  /* 6/12 : le gardien est un choix explicite (retour de Sébastien : « Mattia Chartier n'est pas gardien ») — plus de « premier touché = gardien » */
+  try{const f0=MW.f,s0=mwSel();const isG=x=>{try{return isGK(cat,x)}catch(e){return false}};if(f0.gkOk===undefined)f0.gkOk=!!MW.was||!!(s0[0]&&isG(s0[0].p));
+    if(!f0.gkOk&&!f0.gkMan){const g=s0.filter(x=>isG(x.p));if(g.length===1){mwSetSel([g[0].p].concat(s0.map(x=>x.p).filter(x=>x!==g[0].p)));f0.gkOk=true;mwSave()}}}catch(e){}
   const f=MW.f,s=MW.step;const sel=mwSel();const L=(players(cat)||[]).slice().sort((a,b)=>mtNice(a).localeCompare(mtNice(b),"fr"));
   const band=(typeof mtBand==="function"?mtBand(cat):[cat]).filter(c=>c!==cat);const lowB=typeof mtLow==="function"?mtLow(cat):[];
   let body="";
@@ -5402,14 +5418,14 @@ function vMfiche(){const v=document.getElementById("view-mfiche");if(!MW.f){v.in
      <details class="card j3sec" ${f.obj||f.cons||f.voir?"open":""}><summary>Causerie d'avant-match <small>facultatif</small></summary>
       <label class="j3f">Objectif du match<textarea data-k="obj" maxlength="220" rows="2">${esc3(f.obj)}</textarea></label><label class="j3f">Consignes clés (2-3 points simples)<textarea data-k="cons" maxlength="220" rows="2">${esc3(f.cons)}</textarea></label><label class="j3f">Ce qu'on veut voir chez les joueurs<textarea data-k="voir" maxlength="220" rows="2">${esc3(f.voir)}</textarea></label>
       <div class="j3f">Joueurs adverses à suivre</div>${f.advp.map((r,i)=>`<div class="j3adv"><input data-a="${i}" data-c="0" value="${esc3(r[0])}" maxlength="3" placeholder="N°"><input data-a="${i}" data-c="1" value="${esc3(r[1])}" maxlength="40" placeholder="Nom / poste"><input data-a="${i}" data-c="2" value="${esc3(r[2])}" maxlength="40" placeholder="Point fort"></div>`).join("")}</details>`}
-  if(s===1){const chip=p=>{const on=sel.some(x=>x.p===p);const gk1=sel[0]&&sel[0].p===p;return `<button class="${on?"on":""}" data-mp="${esc3(p)}">${esc3(pre2(p,L))}${gk1?"<small>gardien</small>":""}</button>`};
+  if(s===1){const chip=p=>{const on=sel.some(x=>x.p===p);const gk1=f.gkOk&&sel[0]&&sel[0].p===p;return `<button class="${on?"on":""}" data-mp="${esc3(p)}">${esc3(pre2(p,L))}${gk1?"<small>gardien</small>":""}</button>`};
     const cf=(()=>{try{return compoGet(cat,f.date)}catch(e){return null}})();const eqn=(()=>{try{return mtEq(f,cat)}catch(e){return cat}})();const cl=compoTeam(cf,eqn);
-    body=`${cl.length&&!sel.length?`<button class="btn dkc" data-mcompo style="margin:0 0 10px">👥 Reprendre la compo ${esc3(eqn)} (${cl.length} joueurs)</button>`:""}<p class="sub">Touche les joueurs qui ont joué. Le premier touché est le gardien (tu peux le changer en dessous).</p><div class="j3call">${L.map(chip).join("")}</div>
+    body=`${cl.length&&!sel.length?`<button class="btn dkc" data-mcompo style="margin:0 0 10px">👥 Reprendre la compo ${esc3(eqn)} (${cl.length} joueurs)</button>`:""}<p class="sub">Touche les joueurs qui ont joué, puis choisis le gardien en dessous.</p><div class="j3call">${L.map(chip).join("")}</div>
      ${band.concat(lowB).map(c=>{const o=(players(c)||[]).filter(p=>!L.includes(p)).sort((a,b)=>mtNice(a).localeCompare(mtNice(b),"fr"));return o.length?`<details class="j3d" ${o.some(p=>sel.some(x=>x.p===p))?"open":""}><summary>Joueurs ${c}${lowB.includes(c)?" · surclassés":""}</summary><div class="j3call">${o.map(chip).join("")}</div></details>`:""}).join("")}
-     ${sel.length?`<div class="card"><div class="rg"><b>${sel.length} joueurs</b><span></span></div><label class="j3f">Gardien<select data-mgk>${sel.map((x,i)=>`<option value="${esc3(x.p)}" ${i===0?"selected":""}>${esc3(mtNice(x.p))}</option>`).join("")}</select></label>
+     ${sel.length?`<div class="card"><div class="rg"><b>${sel.length} joueurs</b><span></span></div><label class="j3f">Gardien${f.gkOk?"":` <small style="color:#C77700;font-weight:800">à choisir</small>`}<select data-mgk><option value="" ${f.gkOk?"":"selected"}>— Choisir le gardien —</option>${sel.map((x,i)=>`<option value="${esc3(x.p)}" ${f.gkOk&&i===0?"selected":""}>${esc3(mtNice(x.p))}</option>`).join("")}</select></label>
       <div class="j3f">Temps de jeu</div><div class="j3all"><span>Tout le monde</span><input inputmode="numeric" maxlength="3" placeholder="min" data-mall><button class="btn dkc" data-mallgo>Appliquer</button></div>
-      ${sel.map((x,i)=>`<div class="j3min"><span>${esc3(mtNice(x.p))}${i===0?" <small>gardien</small>":""}</span><input inputmode="numeric" maxlength="3" placeholder="min" value="${esc3(x.m)}" data-mm="${i}"></div>`).join("")}</div>`:""}`}
-  if(s===2){body=sel.length?`<p class="sub">Note sur 5 · touche deux fois le même chiffre pour un demi-point. <b>3 = le match attendu d'un joueur de son groupe.</b></p>${MNSC.replace("<details","<details"+(MW.sc?" open":""))}${sel.map((x,i)=>`<div class="card j3mn"><div class="rg"><b>${esc3(mtNice(x.p))}${i===0?" · gardien":""}</b><span class="pill">${x.m?esc3(x.m)+" min":"min ?"}</span></div>
+      ${sel.map((x,i)=>`<div class="j3min"><span>${esc3(mtNice(x.p))}${f.gkOk&&i===0?" <small>gardien</small>":""}</span><input inputmode="numeric" maxlength="3" placeholder="min" value="${esc3(x.m)}" data-mm="${i}"></div>`).join("")}</div>`:""}`}
+  if(s===2){body=sel.length?`<p class="sub">Note sur 5 · touche deux fois le même chiffre pour un demi-point. <b>3 = le match attendu d'un joueur de son groupe.</b></p>${MNSC.replace("<details","<details"+(MW.sc?" open":""))}${sel.map((x,i)=>`<div class="card j3mn"><div class="rg"><b>${esc3(mtNice(x.p))}${f.gkOk&&i===0?" · gardien":""}</b><span class="pill">${x.m?esc3(x.m)+" min":"min ?"}</span></div>
       <div class="j3n5">${[1,2,3,4,5].map(k=>`<button data-mn="${i}" data-v="${k}" class="${Math.floor(x.note||0)===k?"on":""}${x.note===k+.5?" half":""}">${x.note===k+.5?k+"½":k}</button>`).join("")}</div>${x.note?`<div class="j3nl n${Math.round(x.note)}">${mtN(x.note)} · ${mnLab(x.note)}</div>`:""}
       <textarea class="j3in j3obs" data-mo="${i}" maxlength="250" rows="2" placeholder="Observations / comportement">${esc3(x.o||"")}</textarea>
       <details class="j3d" ${(typeof mtDetHas==="function"&&mtDetHas(x))?"open":""}><summary>Commentaire détaillé · offensif et défensif</summary>${(typeof MTD!=="undefined"?MTD:[]).map(([k,l,ph])=>`<label class="j3f">${l}<textarea data-md="${i}" data-f="${k}" maxlength="200" rows="2" placeholder="${ph}">${esc3((x.d||{})[k]||"")}</textarea></label>`).join("")}</details></div>`).join("")}`:`<div class="card"><p class="sub" style="margin:0">Choisis d'abord les joueurs (étape Composition).</p></div>`}
@@ -5420,7 +5436,7 @@ function vMfiche(){const v=document.getElementById("view-mfiche");if(!MW.f){v.in
   if(s===4){const miss=sel.filter(x=>!x.note||!x.m);const npr=mtPRs().filter((_,i)=>f.pr[i]).length;
     const chk=(ok,t,st)=>`<div class="gi"><span class="gt ${ok?"ok":"w"}">${ok?"✓":"à voir"}</span><div><b>${t}</b></div>${st!=null?`<button class="j3go" data-mstep="${st}">›</button>`:""}</div>`;
     body=`<div class="card"><div class="eb" style="margin-top:0">${esc3(f.adv||"Adversaire ?")} · ${esc3(String(f.date).split("-").reverse().join("/"))}</div>
-      ${chk(!!f.adv,f.adv?"Adversaire et date":"Adversaire à renseigner",0)}${chk(sel.length>0,`${sel.length} joueurs`,1)}${chk(!miss.length,miss.length?`${miss.length} joueur${miss.length>1?"s":""} sans note ou sans minutes`:"Tous notés, temps de jeu remplis",miss.length?2:null)}${(()=>{const ns=sel.filter(x=>x.note).map(x=>+x.note);if(ns.length<3)return "";const m=ns.reduce((a,b)=>a+b,0)/ns.length;return m<2||m>4?`<div class="gi"><span class="gt w">à voir</span><div><b>Moyenne de ce match : ${String(Math.round(m*10)/10).replace(".",",")}</b><small>Rappel : 3 = le match attendu d'un joueur de son groupe. Si c'était vraiment un match à part, tu peux envoyer.</small></div><button class="j3go" data-mstep="2">›</button></div>`:""})()}${chk(npr===mtPRs().length,`Principes de jeu : ${npr}/${mtPRs().length}`,3)}${chk(!!(f.forts||f.axes),f.forts||f.axes?"Bilan écrit":"Bilan écrit à compléter",3)}</div>
+      ${chk(!!f.adv,f.adv?"Adversaire et date":"Adversaire à renseigner",0)}${chk(sel.length>0,`${sel.length} joueurs`,1)}${sel.length?chk(!!f.gkOk,f.gkOk?`Gardien : ${esc3(mtNice(sel[0].p))}`:"Gardien à choisir",1):""}${chk(!miss.length,miss.length?`${miss.length} joueur${miss.length>1?"s":""} sans note ou sans minutes`:"Tous notés, temps de jeu remplis",miss.length?2:null)}${(()=>{const ns=sel.filter(x=>x.note).map(x=>+x.note);if(ns.length<3)return "";const m=ns.reduce((a,b)=>a+b,0)/ns.length;return m<2||m>4?`<div class="gi"><span class="gt w">à voir</span><div><b>Moyenne de ce match : ${String(Math.round(m*10)/10).replace(".",",")}</b><small>Rappel : 3 = le match attendu d'un joueur de son groupe. Si c'était vraiment un match à part, tu peux envoyer.</small></div><button class="j3go" data-mstep="2">›</button></div>`:""})()}${chk(npr===mtPRs().length,`Principes de jeu : ${npr}/${mtPRs().length}`,3)}${chk(!!(f.forts||f.axes),f.forts||f.axes?"Bilan écrit":"Bilan écrit à compléter",3)}</div>
      <button class="btn yb" data-msend>${MW.was?"Renvoyer la fiche modifiée au RTJ":"Envoyer la fiche"} · PDF</button><button class="btn dkc" data-mpdf style="margin-top:8px">Voir le PDF</button>
      ${mtAll(cat)[f.id]?`<button class="btn dkc" data-mdel style="margin-top:8px;color:#FFB4B4">Supprimer cette fiche</button>`:""}<p class="cap">Le PDF est le même que d'habitude : il part au RTJ avec la fiche.</p>`}
   v.innerHTML=dk(`<div class="j3fh"><button class="j3back" data-mwback>‹ Matchs</button><span></span><span class="j3cnt">${s+1}/${MSTEPS.length}</span></div>
@@ -5431,9 +5447,9 @@ function vMfiche(){const v=document.getElementById("view-mfiche");if(!MW.f){v.in
   v.querySelectorAll("[data-mstep]").forEach(b=>b.onclick=()=>{MW.step=+b.dataset.mstep;mwSave();vMfiche();scrollTo(0,0)});
   v.querySelectorAll("[data-k]").forEach(e=>e.oninput=e.onchange=()=>{f[e.dataset.k]=e.value;mwSave()});
   v.querySelectorAll("[data-a]").forEach(e=>e.oninput=()=>{f.advp[+e.dataset.a][+e.dataset.c]=e.value;mwSave()});
-  v.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>{const p=b.dataset.mp;const cur=mwSel().map(x=>x.p);mwSetSel(cur.includes(p)?cur.filter(x=>x!==p):cur.concat([p]));rer()});
+  v.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>{const p=b.dataset.mp;const cur=mwSel().map(x=>x.p);if(cur.includes(p)){if(MW.f.gkOk&&cur[0]===p)MW.f.gkOk=false;mwSetSel(cur.filter(x=>x!==p))}else{let g=false;try{g=!MW.f.gkOk&&!MW.f.gkMan&&isGK(cat,p)}catch(e){}if(g){MW.f.gkOk=true;mwSetSel([p].concat(cur))}else mwSetSel(cur.concat([p]))}rer()});
   const mc=v.querySelector("[data-mcompo]");if(mc)mc.onclick=()=>{const cf=compoGet(cat,f.date);const eqn=(()=>{try{return mtEq(f,cat)}catch(e){return cat}})();mwSetSel(compoTeam(cf,eqn).slice());rer()};
-  const gk=v.querySelector("[data-mgk]");if(gk)gk.onchange=()=>{const cur=mwSel().map(x=>x.p).filter(x=>x!==gk.value);mwSetSel([gk.value].concat(cur));rer()};
+  const gk=v.querySelector("[data-mgk]");if(gk)gk.onchange=()=>{MW.f.gkMan=true;if(!gk.value){MW.f.gkOk=false;mwSave();rer();return}MW.f.gkOk=true;const cur=mwSel().map(x=>x.p).filter(x=>x!==gk.value);mwSetSel([gk.value].concat(cur));rer()};
   const ag=v.querySelector("[data-mallgo]");if(ag)ag.onclick=()=>{const m=v.querySelector("[data-mall]").value.trim();if(!m)return;mwSel().forEach(x=>x.m=m);rer()};
   v.querySelectorAll("[data-mm]").forEach(e=>e.oninput=()=>{mwSel()[+e.dataset.mm].m=e.value;mwSave()});
   {const sc=v.querySelector(".j3sc");if(sc)sc.ontoggle=()=>{MW.sc=sc.open}}
@@ -5444,7 +5460,7 @@ function vMfiche(){const v=document.getElementById("view-mfiche");if(!MW.f){v.in
   v.querySelectorAll("[data-mpr]").forEach(b=>b.onclick=()=>{const i=b.dataset.mpr;f.pr[i]=f.pr[i]===b.dataset.v?null:b.dataset.v;rer()});
   v.querySelectorAll("[data-mprn]").forEach(e=>e.oninput=()=>{f.prn[e.dataset.mprn]=e.value;mwSave()});
   const pd=v.querySelector("[data-mpdf]");if(pd)pd.onclick=()=>{try{const dp=mtPDF(f);const u=URL.createObjectURL(dp.output("blob"));window.open(u,"_blank")}catch(e){toast("PDF impossible : "+e.message)}};
-  const sd=v.querySelector("[data-msend]");if(sd)sd.onclick=()=>{const miss=mwSel().filter(x=>!x.note||!x.m).length;if(miss&&MW.warn!==miss){MW.warn=miss;toast(`${miss} joueur(s) sans note ou sans minutes · touche encore pour envoyer`);return}
+  const sd=v.querySelector("[data-msend]");if(sd)sd.onclick=()=>{if(mwSel().length&&!MW.f.gkOk){toast("Choisis d'abord le gardien (étape Composition)");MW.step=1;rer();return}const miss=mwSel().filter(x=>!x.note||!x.m).length;if(miss&&MW.warn!==miss){MW.warn=miss;toast(`${miss} joueur(s) sans note ou sans minutes · touche encore pour envoyer`);return}
     let blob=null,b64=null;try{const dp=mtPDF(f);blob=dp.output("blob");b64=String(dp.output("datauristring")).split(",")[1]||null}catch(e){}mtSend(f,b64);try{set("n3mw_"+cat,null)}catch(e){}if(blob)try{mtShare(blob,f)}catch(e){}MW.f=null;EV3="matchs";go("view-evaluer")};
   const dl=v.querySelector("[data-mdel]");if(dl)dl.onclick=()=>{if(MW.del!==f.id){MW.del=f.id;dl.textContent="Touche encore pour supprimer définitivement";return}mtDelete(f);MW.f=null;toast("Fiche supprimée");EV3="matchs";go("view-evaluer")}}
 
