@@ -113,7 +113,9 @@ const TEST_PERIODS=[1];const TP={1:"Session du 7/12"};
 const PROTO_ENDU=14,PROTO_NO_TETE=["U9","U10"];
 const PASS_BONUS={cone:[{b:3,l:"Plot tombé"},{b:1,l:"Mini-but, plot debout"},{b:0,l:"Manquée"}],carre:[{b:3,l:"Arrêté dans le carré"},{b:1,l:"Traverse le carré"},{b:0,l:"Manquée"}]};
 const PROTO_J={U9:30,U10:30,U11:40,U12:45,U13:50,U14:60,U15:70},PROTO_JT={U9:20,U10:20,U11:20,U12:25,U13:30,U14:40,U15:40},PROTO_PASS={U9:10,U10:10,U11:10,U12:12,U13:12,U14:14,U15:16};
-function clubTests(c){const n=parseInt(c.slice(1),10);const j=PROTO_J[c],jt=PROTO_JT[c],d=PROTO_PASS[c];
+/* 7/12 : ce soir ni vitesse ni VMA (demande de Benjamin) */
+function clubTests(c){return clubTests0(c).filter(t=>!/^(v10|v20|v30|vma3015)$/.test(t.id))}
+function clubTests0(c){const n=parseInt(c.slice(1),10);const j=PROTO_J[c],jt=PROTO_JT[c],d=PROTO_PASS[c];
   const J="Jonglerie",C="Conduite de balle",P="Précision de passe",V="Vitesse";
   const L=[{id:"jd",cat:J,name:"Jonglerie pied droit",unit:"touches",kind:"count",target:j},{id:"jg",cat:J,name:"Jonglerie pied gauche",unit:"touches",kind:"count",target:j},{id:"ja",cat:J,name:"Jonglerie libre (alterné)",unit:"touches",kind:"count",target:j},{id:"jt",cat:J,name:"Jonglerie tête",unit:"touches",kind:"count",target:jt},
     {id:"slalom10",cat:C,name:"Grand slalom",unit:"s",kind:"time",lower:true},{id:"huit5",cat:C,name:"Figure en 8",unit:"s",kind:"time",lower:true},
