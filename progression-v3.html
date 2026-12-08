@@ -5133,7 +5133,8 @@ function vJoueurs(){mtLoad();pull([cat]);const v=document.getElementById("view-j
   bindJ(v,L)}
 function bindJ(v,L){const ef=v.querySelector("[data-jeff]");if(ef)ef.onclick=()=>{try{effSheet()}catch(e){}};v.querySelectorAll("[data-jv]").forEach(b=>b.onclick=()=>{JV=b.dataset.jv;vJoueurs();scrollTo(0,0)});
   v.querySelectorAll("[data-jp]").forEach(b=>b.onclick=()=>{JP=b.dataset.jp;JV="fiche";/* 1/12 : on arrive sur le détail du tri choisi */const so_=!JSORT||JSORT==="az"?"et":JSORT;JF=b.dataset.jpf||(so_==="def"?"tests":so_==="mt"?"matchs":"etoiles");vJoueurs();scrollTo(0,0)});
-  v.querySelectorAll("[data-jnote]").forEach(b=>b.onclick=e=>{e.stopPropagation();try{openNoter(b.dataset.jnote,+b.dataset.jnn||lastPer())}catch(x){toast("Ouvre Évaluer pour le noter")}});
+  v.querySelectorAll("[data-jnote]").forEach(b=>b.onclick=e=>{e.stopPropagation();try{openNoter(b.dataset.jnote,+b.dataset.jnn||lastPer(),"bilan")}catch(x){toast("Ouvre Évaluer pour le noter")}});
+  v.querySelectorAll("[data-jtests]").forEach(b=>b.onclick=e=>{e.stopPropagation();EV3="tests";go("view-evaluer")});
   v.querySelectorAll("[data-j5leg]").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=v.querySelector("#j5leg");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
   v.querySelectorAll("[data-jb]").forEach(b=>b.onclick=()=>{JB=b.dataset.jb;vJoueurs()});v.querySelectorAll("[data-jbt]").forEach(b=>b.onclick=()=>{JBT=b.dataset.jbt;JBO=true;vJoueurs()});
   v.querySelectorAll("[data-jbp]").forEach(b=>b.onclick=()=>{JBP=+b.dataset.jbp;vJoueurs()});
@@ -5282,7 +5283,7 @@ function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;
     if(TI.P0!=null){const tm=TI.T.filter(t=>TI.val(p,t)==null);if(tm.length)m.push(["te",`🎯 ${tm.length>1?tm.length+" tests à rattraper":"1 test : "+tname(tm[0])}`])}return [p,m]}).filter(x=>x[1].length);
   const nE=MQ.filter(x=>x[1].some(y=>y[0]==="et")).length,nT=MQ.filter(x=>x[1].some(y=>y[0]==="te")).length;
   const todo=MQ.length?`<div class="card j5todo"><div class="rg"><b>À compléter · période ${n}</b><small>${MQ.length} enfant${MQ.length>1?"s":""} · touche pour compléter</small></div><div class="j3cnts">${nE?`<span class="o"><b>${nE}</b> fiche${nE>1?"s":""} d'étoiles</span>`:""}${nT?`<span class="o"><b>${nT}</b> enfant${nT>1?"s":""} à repasser aux tests</span>`:""}</div>
-    ${MQ.map(([p,m])=>`<div class="j5row"><button class="j5who" data-jp="${esc3(p)}" data-jpf="${m[0][0]==="te"?"tests":"etoiles"}"><span class="j5av">${esc3((shn(p)||"?").slice(0,1))}</span>${esc3(shn(p))}${gk(p)?" 🧤":""}</button><div class="j5cs">${m.map(([k,t])=>k==="et"?`<button class="j5c" data-jnote="${esc3(p)}" data-jnn="${n}">${esc3(t)} ›</button>`:`<button class="j5c" data-jp="${esc3(p)}" data-jpf="tests">${esc3(t)} ›</button>`).join("")}</div></div>`).join("")}</div>`:"";
+    ${MQ.map(([p,m])=>`<div class="j5row"><button class="j5who" data-jp="${esc3(p)}" data-jpf="${m[0][0]==="te"?"tests":"etoiles"}"><span class="j5av">${esc3((shn(p)||"?").slice(0,1))}</span>${esc3(shn(p))}${gk(p)?" 🧤":""}</button><div class="j5cs">${m.map(([k,t])=>k==="et"?`<button class="j5c" data-jnote="${esc3(p)}" data-jnn="${n}">${esc3(t)} ›</button>`:`<button class="j5c" data-jtests="1">${esc3(t)} ›</button>`).join("")}</div></div>`).join("")}</div>`:"";
   return `${per}${todo}
    ${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}
    ${n===nmax?conseilsHtml():look}
@@ -5366,7 +5367,7 @@ function vEvaluer(){mtLoad();pull([cat]);const v=document.getElementById("view-e
 /* ---------- Noter un enfant : un écran, une fiche ---------- */
 let NP=null,NPER=null;
 function noterPer(){const P=perNow(today());let dp=null;try{dp=defPer();if(dp&&typeof dp==="object")dp=dp.n}catch(e){}return +dp||P.n}
-function openNoter(p,n){NP=p;NPER=n||noterPer();go("view-noter")}
+let NRET=null;function openNoter(p,n,ret){NRET=ret||null;NP=p;NPER=n||noterPer();go("view-noter")}
 const LEG=()=>{try{return STAR_LEGEND}catch(e){return [{name:"Je découvre"},{name:"Je progresse"},{name:"Je sais faire"},{name:"Je maîtrise"}]}};
 function vNoter(){const v=document.getElementById("view-noter");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
   if(!NP||!L.includes(NP)){const n0=NPER||noterPer();NP=L.find(p=>!filled(evR(cat,p,n0)))||L[0]}const n=NPER||noterPer();const p=NP,i=L.indexOf(p);try{const f_=p+"|"+n;if(f_!==vNoter.ul){vNoter.ul=f_;ulog("f:noter="+ulN(p)+"|P"+n)}}catch(e){}
@@ -5378,7 +5379,7 @@ function vNoter(){const v=document.getElementById("view-noter");const L=(players
   const row=l=>{const x=r.f?r.f[l.id]||0:0;const pvx=pv&&pv.f?pv.f[l.id]:0;return `<div class="j3crit${x?" on":nf?" miss":""}" id="crit-${esc3(l.id)}"><div class="j3q">${esc3(l.name)}</div>
     <div class="j3st" data-l="${esc3(l.id)}">${[1,2,3,4].map(k=>`<button class="${x>=k?"on":x===k-.5?"half":""}" data-k="${k}" ${can?"":"disabled"} aria-label="${k} sur 4">★</button>`).join("")}</div>
     <div class="j3lv"><b>${esc3(lvl(x))}</b>${pvx?`<small>P${n-1} : ${String(pvx).replace(".",",")}</small>`:""}</div>${AV.length?`<div class="j3av2">${AV.map(a=>{const y=(a.a.f||{})[l.id];return y?`<span>👤 ${esc3(a.w)} ${String(y).replace(".",",")}</span>`:""}).join("")}</div>`:""}</div>`};
-  v.innerHTML=dk(`<div class="j3fh"><button class="j3back" data-nback>‹ Évaluer</button><span></span><button class="j3nb" data-nj="-1">‹</button><span class="j3cnt">${i+1}/${L.length}</span><button class="j3nb" data-nj="1">›</button></div>
+  v.innerHTML=dk(`<div class="j3fh"><button class="j3back" data-nback>‹ ${NRET==="bilan"?"Bilan du groupe":"Évaluer"}</button><span></span><button class="j3nb" data-nj="-1">‹</button><span class="j3cnt">${i+1}/${L.length}</span><button class="j3nb" data-nj="1">›</button></div>
    <div class="j3id"><div class="j3av big${gk(p)?" gk":""}">${esc3(ini3(p))}</div><div><div class="h" style="font-size:28px">${esc3(shn(p))}</div><p class="sub" style="margin:2px 0 0">Période ${n}${gk(p)?" · grille des gardiens":""} · ${nf}/${lines.length} critères ${stTag}</p></div></div>
    <div class="j3tr" style="margin:0 0 12px"><i style="width:${lines.length?Math.round(nf/lines.length*100):0}%"></i></div>${ADJ?`<div class="card"><p class="sub" style="margin:0">✏️ <b style="color:#fff">Ton avis personnel</b> : le référent le voit à côté de ses étoiles. Seule sa fiche part au RTJ.</p></div>`:AV.length?`<p class="cap" style="margin:-4px 0 10px">👤 Sous chaque critère : l'avis de ${AV.map(a=>esc3(a.w)).join(", ")}.</p>`:""}
    ${nf&&nf<lines.length?`<div class="card j3missc"><b>Il manque ${lines.length-nf} critère${lines.length-nf>1?"s":""}</b>${lines.filter(l=>!(r.f&&r.f[l.id])).map(l=>`<button data-jump="${esc3(l.id)}">${esc3(l.short||l.name)} ›</button>`).join("")}</div>`:""}
@@ -5388,7 +5389,7 @@ function vNoter(){const v=document.getElementById("view-noter");const L=(players
    <div class="card"><div class="eb" style="margin-top:0">Le mot de l'éducateur</div><textarea class="j3ta" data-nnote rows="3" placeholder="Un mot pour ${esc3(pre(p))} (repris dans sa fiche)" ${can?"":"disabled"}>${esc3(r.note||"")}</textarea></div>
    ${clBanner(cat,n,true)}
    <button class="btn ${isRtj()?"dkc":"yb"}" data-nj="1">Enfant suivant ›</button>`);
-  v.querySelector("[data-nback]").onclick=()=>{NP=null;go("view-evaluer")};v.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const e=document.getElementById("crit-"+b.dataset.jump);if(e)e.scrollIntoView({behavior:"smooth",block:"center"})});
+  v.querySelector("[data-nback]").onclick=()=>{NP=null;if(NRET==="bilan"){NRET=null;JV="bilan";go("view-joueurs");return}go("view-evaluer")};v.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{const e=document.getElementById("crit-"+b.dataset.jump);if(e)e.scrollIntoView({behavior:"smooth",block:"center"})});
   v.querySelectorAll("[data-nj]").forEach(b=>b.onclick=()=>{NP=L[(i+(+b.dataset.nj)+L.length)%L.length];vNoter();scrollTo(0,0)});
   v.querySelectorAll(".j3st button").forEach(b=>b.onclick=()=>{const id=b.closest("[data-l]").dataset.l,k=+b.dataset.k;const R=rec(cat,p,n);R.f=R.f||{};const cur=R.f[id]||0;
     const nx=typeof halfNext==="function"?halfNext(cur,k):(cur===k?0:k);if(nx)R.f[id]=nx;else delete R.f[id];push(cat,p,n);const y=scrollY;vNoter();scrollTo(0,y)});
