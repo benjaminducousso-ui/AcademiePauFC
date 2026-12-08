@@ -1858,7 +1858,7 @@ function renderFiches(){const v=document.getElementById("view-fiche");if(!v)retu
    page 2 : défis techniques (araignée des classements, points forts / axes de progrès, courbes de répartition)
    page 3 : matchs (courbe des notes, moyenne, zone du groupe, tableau) — seulement s'il y a des fiches match
    Usage interne des éducateurs, jamais de score sur 100. ---------- */
-function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:plist.length>1?"landscape":"portrait"});carnetFonts(doc);
+function fjPDF(plist,O){O=O||{};const K=O.kind||"";/* 8/12 : kind = tests | etoiles | fiches | complet (vide : comme avant) */const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:plist.length>1&&K!=="fiches"?"landscape":"portrait"});carnetFonts(doc);
   const W=210,H=297,M=12;const C={bg:"#0E1B2F",card:"#16263F",line:"#2A3D5C",ink:"#FFFFFF",mut:"#93A4BE",y:"#F2C200",med:"#8C9AB0",ok:"#3DDC97",dn:"#FF9F6B",star0:"#3A4C69"};
   const today=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
   const font=(st,sz,col)=>{doc.setFont("Poppins",st);doc.setFontSize(sz);doc.setTextColor(col||C.ink)};
@@ -1871,7 +1871,7 @@ function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",
   let page=0,npg=0;
   const header=(eyebrow,p)=>{rect(0,0,W,H,C.bg);try{doc.addImage(CREST_PNG,"PNG",M,M-1.5,12,12)}catch(e){}font("bold",6.6,C.mut);txt(eyebrow,M+15,M+2.2,{charSpace:.45});
     const pr=prenom(p),nom=String(p).replace(pr,"").trim();font("bold",20);txt(pr,M+15,M+10.5);const w=doc.getTextWidth(pr+" ");txt(nom.toUpperCase(),M+15+w,M+10.5);doc.setDrawColor(C.line);doc.setLineWidth(.3);doc.line(M,M+15,W-M,M+15)};
-  const footer=(left)=>{page++;font("normal",6,C.mut);txt(left,M,H-7,{maxWidth:150});txt(`Document interne éducateurs · ${page}/${npg}`,W-M,H-7,{align:"right"})};
+  const footer=(left)=>{page++;font("normal",6,C.mut);txt(left,M,H-7,{maxWidth:150});txt(`Document interne éducateurs · ${page}/{nb}`,W-M,H-7,{align:"right"})};
   const title=(t,sub,y)=>{font("bold",11.5);txt(t,M,y);if(sub){font("normal",7,C.mut);const L=doc.splitTextToSize(sub,W-2*M);txt(L,M,y+4.3);return y+4.3+L.length*3}return y+3};
   const radar=(cx,cy,R,lab,val,med,opt)=>{opt=opt||{};const n=lab.length,mx=opt.max||4;const pt=(v,i)=>{const t=-Math.PI/2+i*2*Math.PI/n,rr=R*(v||0)/mx;return [cx+rr*Math.cos(t),cy+rr*Math.sin(t)]};
     doc.setLineWidth(.25);doc.setDrawColor(C.line);for(let l=1;l<=4;l++)poly(lab.map((_,i)=>pt(l*mx/4,i)),"S");lab.forEach((_,i)=>{const [x2,y2]=pt(mx,i);doc.line(cx,cy,x2,y2)});
@@ -1885,19 +1885,21 @@ function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",
   const GRP=plist.length>1;const MA=(typeof mtAll==="function"?Object.values(mtAll(cat)):[]).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const TSG=GRP?fjTests(plist[0]):null;const hasT=!!(TSG&&TSG.P0!=null&&TSG.items.length);const gPages=GRP?(1+(hasT?1:0)+(MA.length?1:0)):0;
   npg=gPages+D3.reduce((a,x)=>a+2+(x.MT_.n?1:0),0);
-  if(GRP){const L=plist,WL=297,HL=210,G={ink:"#1E2430",mut:"#6B7A92",line:"#E2E7EF",head:"#0B2A4A",zebra:"#F5F7FA",ok:"#1F7A4A",dn:"#B4530A",y:"#E0B000",off:"#D5DCE7",band:"#EEF2F8"};
+  let gFresh=true;const nextG=()=>{if(gFresh){gFresh=false;return}doc.addPage("a4","landscape")};let y=0;
+  if(GRP&&K!=="fiches"){const L=plist,WL=297,HL=210,G={ink:"#1E2430",mut:"#6B7A92",line:"#E2E7EF",head:"#0B2A4A",zebra:"#F5F7FA",ok:"#1F7A4A",dn:"#B4530A",y:"#E0B000",off:"#D5DCE7",band:"#EEF2F8"};
     const nm=x=>{const pr=prenom(x);return pr+" "+String(x).replace(pr,"").trim().toUpperCase()};
     const tone=(v,g,lower)=>v==null||g==null?G.ink:Math.abs(v-g)<.05?G.ink:((lower?v<g:v>g)?G.ok:G.dn);
     const gHead=(t,sub)=>{doc.setFillColor("#FFFFFF");doc.rect(0,0,WL,HL,"F");doc.setFillColor(G.head);doc.rect(0,0,WL,17,"F");try{doc.addImage(CREST_PNG,"PNG",M,3,11,11)}catch(e){}
       font("bold",6.2,"#C9D6E8");txt(`PAU FC ACADÉMIE · ${cat} · SAISON ${SEASON} · LE GROUPE`,M+14,7,{charSpace:.4});font("bold",13,"#FFFFFF");txt(t,M+14,13.2);
       font("normal",7,G.mut);const Ls=doc.splitTextToSize(sub,WL-2*M);txt(Ls,M,23);return 24.5+Ls.length*3};
-    const gFoot=s=>{page++;font("normal",6,G.mut);txt(s,M,HL-6,{maxWidth:200});txt(`Document interne éducateurs · ${page}/${npg}`,WL-M,HL-6,{align:"right"})};
+    const gFoot=s=>{page++;font("normal",6,G.mut);txt(s,M,HL-6,{maxWidth:200});txt(`Document interne éducateurs · ${page}/{nb}`,WL-M,HL-6,{align:"right"})};
     const sStar=(cx,cy,r,on)=>{const P=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;P.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}doc.setFillColor(on?G.y:G.off);poly(P,"F")};
     const stars=(x,y,w,v)=>{if(!v){font("normal",6,G.mut);txt("–",x+w/2,y+1,{align:"center"});return}font(v>=4?"bold":"normal",6.6,v>=4?G.ok:v<=1?G.dn:G.ink);txt(stTxt(v),x+w/2,y+1,{align:"center"})};
     /* 1. les étoiles : tous les critères, des chiffres partout */
+    const etPage=(per)=>{nextG();
     const ref=L.find(x=>!isGK(cat,x))||L[0];const DOM=fjCrit(ref,per);const LINES=DOM.flatMap(d=>d.lines.map(l=>({...l,dom:d.name})));
     const field=L.filter(x=>!isGK(cat,x)),gks=L.filter(x=>isGK(cat,x));
-    let y=gHead(`${cat} · les étoiles du groupe · période ${per}`,`Tous les critères de la grille. Note de chaque enfant sur 4 (1 en orange, 4 en vert). Colonne Moy. : moyenne de l'enfant, en vert au-dessus de la moyenne du groupe, en orange en dessous. Dernière ligne : moyenne du groupe sur chaque critère.${gks.length?" Gardiens : grille à part, voir leur fiche.":""}`)+1;
+    y=gHead(`${cat} · les étoiles du groupe · période ${per}`,`Tous les critères de la grille. Note de chaque enfant sur 4 (1 en orange, 4 en vert). Colonne Moy. : moyenne de l'enfant, en vert au-dessus de la moyenne du groupe, en orange en dessous. Dernière ligne : moyenne du groupe sur chaque critère.${gks.length?" Gardiens : grille à part, voir leur fiche.":""}`)+1;
     const nw=38,mw=12,cw=(WL-2*M-nw-mw)/LINES.length,hh=30,rows=field.length+gks.length+1,rh=Math.max(4.6,Math.min(6.4,(HL-14-y-hh-6)/rows));
     /* bandeau des thèmes + noms de critères verticaux */
     let x=M+nw;DOM.forEach((d,di)=>{const w=d.lines.length*cw;doc.setFillColor(di%2?G.band:"#E4EAF3");doc.rect(x,y,w,5,"F");font("bold",5.6,G.head);txt(fit(d.name,w-1.5,"bold",5.6),x+w/2,y+3.4,{align:"center"});x+=w});
@@ -1910,30 +1912,63 @@ function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",
     gks.forEach(p=>{font("normal",6.4,G.ink);txt(fit(nm(p),nw-2,"normal",6.4),M+1.5,y+.4);font("italic",6,G.mut);txt("gardien · grille des gardiens dans sa fiche",M+nw+2,y+.4);font("bold",6.6,G.ink);txt(fjNb(APm[p]),M+nw+LINES.length*cw+mw/2,y+.5,{align:"center"});y+=rh});
     doc.setDrawColor(G.head);doc.setLineWidth(.4);doc.line(M,y-rh*.62,WL-M,y-rh*.62);font("bold",6.4,G.head);txt("Moyenne du groupe",M+1.5,y+.4);x=M+nw;
     LINES.forEach(l=>{const m=fjMean(field.map(p=>{const r=evR(cat,p,per);return r&&r.f&&r.f[l.id]?r.f[l.id]:null}));font("bold",5.8,G.head);txt(m==null?"–":fjNb(m),x+cw/2,y+.4,{align:"center"});x+=cw});font("bold",6.6,G.head);txt(fjNb(gAll),x+mw/2,y+.5,{align:"center"});
-    gFoot("Étoiles de la période "+per+" · 1 = je découvre · 2 = je progresse · 3 = je sais faire · 4 = je maîtrise.");
+    gFoot("Étoiles de la période "+per+" · 1 = je découvre · 2 = je progresse · 3 = je sais faire · 4 = je maîtrise.");};
+    const field0=L.filter(x=>!isGK(cat,x));const NOTED=[1,2,3,4,5].filter(n=>field0.some(p=>fjAvg(p,n)!=null));
+    if(!K)etPage(per);else if(K==="etoiles"||K==="complet"){(NOTED.length?NOTED:[per]).forEach(n=>etPage(n));
+      /* évolution de la saison : moyenne de chaque enfant à chaque période */
+      if(NOTED.length){nextG();y=gHead(`${cat} · les étoiles de la saison · ${NOTED.map(n=>"P"+n).join(" → ")}`,`Moyenne de chaque enfant sur 4, période par période. Évolution : différence entre les deux dernières périodes notées (vert = progrès, orange = recul). Dernière ligne : moyenne du groupe.`)+1;
+        const last=NOTED[NOTED.length-1],prv=NOTED.length>1?NOTED[NOTED.length-2]:null;const pw=Math.min(28,(WL-2*M-48-30)/NOTED.length);
+        const cols=[{l:"Joueur",w:48,a:"l"},...NOTED.map(n=>({l:"P"+n,w:pw})),{l:prv?`Évolution P${prv} → P${last}`:"Évolution",w:30}];
+        const gm=n=>fjMean(field0.map(p=>fjAvg(p,n)));const sorted=field0.slice().sort((p,q)=>(fjAvg(q,last)||0)-(fjAvg(p,last)||0));
+        gTable(y,cols,sorted.map(p=>{const vs=NOTED.map(n=>fjAvg(p,n));const d=prv&&fjAvg(p,last)!=null&&fjAvg(p,prv)!=null?fjAvg(p,last)-fjAvg(p,prv):null;
+          return [nm(p),...NOTED.map((n,k)=>({t:fjNb(vs[k]),c:tone(vs[k],gm(n)),b:n===last?1:0})),{t:d==null?"–":(d>0?"+":"")+fjNb(d),c:d==null||Math.abs(d)<.05?G.ink:d>0?G.ok:G.dn,b:1}]}),
+          ["Moyenne du groupe",...NOTED.map(n=>fjNb(gm(n))),prv&&gm(last)!=null&&gm(prv)!=null?((gm(last)-gm(prv)>0?"+":"")+fjNb(gm(last)-gm(prv))):"–"]);
+        gFoot("Classés selon la dernière période notée. Gardiens : grille à part, voir leur fiche.")}}
+
     /* tableau simple (tests, matchs) */
-    const gTable=(y,cols,rows,foot)=>{const rh=Math.max(4.8,Math.min(6.4,(HL-16-y-10)/(rows.length+1)));let x=M;doc.setFillColor(G.band);doc.rect(M,y,WL-2*M,8.5,"F");font("bold",6,G.head);
+    function gTable(y,cols,rows,foot){const rh=Math.max(4.8,Math.min(6.4,(HL-16-y-10)/(rows.length+1)));let x=M;doc.setFillColor(G.band);doc.rect(M,y,WL-2*M,8.5,"F");font("bold",6,G.head);
       cols.forEach(c=>{const Ls=doc.splitTextToSize(c.l,c.w-1.5).slice(0,2);txt(Ls,x+(c.a==="l"?1.5:c.w/2),y+3.4,{align:c.a==="l"?"left":"center"});x+=c.w});y+=8.5+rh*.75;
       rows.forEach((r,ri)=>{x=M;if(ri%2){doc.setFillColor(G.zebra);doc.rect(M,y-rh*.62,WL-2*M,rh,"F")}r.forEach((v,ci)=>{const c=cols[ci];const cell=typeof v==="object"&&v?v:{t:v};font(cell.b?"bold":"normal",6.6,cell.c||G.ink);txt(ci?String(cell.t??"–"):fit(String(cell.t),c.w-2,"normal",6.6),x+(c.a==="l"?1.5:c.w/2),y+.4,{align:c.a==="l"?"left":"center"});x+=c.w});y+=rh});
       if(foot){doc.setDrawColor(G.head);doc.setLineWidth(.4);doc.line(M,y-rh*.62,WL-M,y-rh*.62);x=M;foot.forEach((v,ci)=>{const c=cols[ci];font("bold",6.6,G.head);txt(String(v??"–"),x+(c.a==="l"?1.5:c.w/2),y+.5,{align:c.a==="l"?"left":"center"});x+=c.w})}};
     /* 2. tests techniques */
-    if(hasT){doc.addPage("a4","landscape");const T=TSG.items;y=gHead(`${cat} · les tests techniques · ${TP_NAME[TSG.P0]}`,`Résultat retenu de chaque enfant (période ${TSG.P0}). En vert : mieux que la moyenne du groupe · en orange : moins bien (pour les temps, plus petit = mieux). Dernière ligne : moyenne du groupe.`)+1;
+    const scOf=x=>{try{const a=fjTests(x).items.filter(i=>i.score!=null).map(i=>i.score);return a.length?a.reduce((u,w)=>u+w,0)/a.length*100:null}catch(e){return null}};
+    if(hasT&&(!K||K==="tests"||K==="complet")&&(K==="tests"||K==="complet")){nextG();const T=TSG.items;const SCs=L.map(p=>[p,scOf(p)]).filter(z=>z[1]!=null).sort((a,b)=>b[1]-a[1]);
+      y=gHead(`${cat} · tests techniques · ${TP_NAME[TSG.P0]} · le récapitulatif`,`${SCs.length}/${L.length} enfants ont passé les tests. Score sur 100 : moyenne de ses places sur chaque test, ramenée sur 100. Règle du RTJ : jonglerie = meilleur essai, autres tests = moyenne des essais (sans le meilleur ni le moins bon à partir de 4 essais).`)+1;
+      gTable(y,[{l:"Test",w:62,a:"l"},{l:"Moyenne du groupe",w:30},{l:"Meilleur",w:26},{l:"Passés",w:20},{l:"1er",w:(WL-2*M-138)/3},{l:"2e",w:(WL-2*M-138)/3},{l:"3e",w:(WL-2*M-138)/3}],T.map(x=>{const R=L.map(p=>[p,tVal(p,TSG.P0,x.t.id)]).filter(z=>z[1]!=null).sort((a,b)=>x.t.lower?a[1]-b[1]:b[1]-a[1]);const u=x.t.unit==="s"?" s":"";const pn=k=>R[k]?prenom(R[k][0])+" ("+fmtN(R[k][1])+")":"–";return [fjShortT(x.t),fmtN(x.t.unit==="s"?Math.round(x.mean*100)/100:Math.round(x.mean*10)/10)+u,{t:R[0]?fmtN(R[0][1])+u:"–",c:G.ok,b:1},R.length+"/"+L.length,pn(0),pn(1),pn(2)]}));
+      gFoot("Récapitulatif des tests techniques passés avec l'appli.");
+      /* classements par atelier */
+      const PER_PG=12;for(let k0=0;k0<T.length;k0+=PER_PG){nextG();y=gHead(`${cat} · tests techniques · les classements par atelier`,`Du meilleur au moins bon sur chaque test. En vert : au-dessus de la moyenne du groupe · en orange : en dessous (pour les temps, plus petit = mieux).`)+1;
+        const TT=T.slice(k0,k0+PER_PG),nc=Math.min(6,Math.max(1,Math.ceil(TT.length/2))),cw=(WL-2*M-(nc-1)*4)/nc,nr=Math.ceil(TT.length/nc),bh=(HL-y-14)/nr;
+        TT.forEach((x,ix)=>{const cx=M+(ix%nc)*(cw+4),cy=y+Math.floor(ix/nc)*bh;const R=L.map(p=>[p,tVal(p,TSG.P0,x.t.id)]).filter(z=>z[1]!=null).sort((a,b)=>x.t.lower?a[1]-b[1]:b[1]-a[1]);const u=x.t.unit==="s"?" s":"";
+          doc.setFillColor(G.head);doc.rect(cx,cy,cw,6,"F");font("bold",6.6,"#FFFFFF");txt(fit(fjShortT(x.t),cw-3,"bold",6.6),cx+1.5,cy+4.1);const rh=Math.min(4.6,(bh-10)/Math.max(1,R.length));
+          R.forEach(([p,v],r)=>{const yy=cy+6+rh*(r+.8);if(r%2){doc.setFillColor(G.zebra);doc.rect(cx,yy-rh*.7,cw,rh,"F")}font("bold",6,G.mut);txt(String(r+1),cx+1.5,yy);font("normal",6.2,G.ink);txt(fit(nm(p),cw-17,"normal",6.2),cx+6,yy);font("bold",6.2,tone(v,x.mean,x.t.lower));txt(fmtN(v)+u,cx+cw-1.5,yy,{align:"right"})})});
+        gFoot("Classements par atelier · tests de "+TP_NAME[TSG.P0]+".")}}
+    if(hasT&&!K){doc.addPage("a4","landscape");const T=TSG.items;y=gHead(`${cat} · les tests techniques · ${TP_NAME[TSG.P0]}`,`Résultat retenu de chaque enfant (période ${TSG.P0}). En vert : mieux que la moyenne du groupe · en orange : moins bien (pour les temps, plus petit = mieux). Dernière ligne : moyenne du groupe.`)+1;
       const nw2=40,tw=(WL-2*M-nw2)/T.length;const cols2=[{l:"Joueur",w:nw2,a:"l"},...T.map(x=>({l:fjShortT(x.t)+(x.t.unit==="s"?" (s)":""),w:tw}))];
       const fmt=(x,v)=>v==null?"–":fmtN(x.t.unit==="s"?Math.round(v*100)/100:Math.round(v*10)/10);
       gTable(y,cols2,L.map(p=>[nm(p),...T.map(x=>{const v=tVal(p,TSG.P0,x.t.id);return {t:fmt(x,v),c:tone(v,x.mean,x.t.lower)}})]),["Moyenne du groupe",...T.map(x=>fmt(x,x.mean))]);
       gFoot("Tests techniques passés avec l'appli · slalom + passe : chrono moins bonus.")}
     /* 3. notes de match */
-    if(MA.length){doc.addPage("a4","landscape");const S=MA.slice(-12);y=gHead(`${cat} · les notes de match`,`Note sur 5 de l'éducateur après chaque match (les ${S.length} derniers). Moy. : moyenne de l'enfant sur tous ses matchs · Min : temps de jeu total. Dernière ligne : moyenne du groupe par match.`)+1;
+    if(MA.length&&(!K||K==="complet")){nextG();const S=MA.slice(-12);y=gHead(`${cat} · les notes de match`,`Note sur 5 de l'éducateur après chaque match (les ${S.length} derniers). Moy. : moyenne de l'enfant sur tous ses matchs · Min : temps de jeu total. Dernière ligne : moyenne du groupe par match.`)+1;
       const nw3=40,sw=14,mw3=(WL-2*M-nw3-2*sw)/S.length;const cols3=[{l:"Joueur",w:nw3,a:"l"},...S.map(f=>({l:fjD(f.date)+" · "+String(f.adv||""),w:mw3})),{l:"Moy.",w:sw},{l:"Min",w:sw}];
       const note=(f,p)=>{const z=(f.j||[]).find(q=>q.p===p);return z&&z.note?z.note:null};const mins=p=>MA.reduce((a,f)=>{const z=(f.j||[]).find(q=>q.p===p);return a+(z?(+z.m||0):0)},0);
       const pav=p=>{const n=MA.map(f=>note(f,p)).filter(v=>v!=null);return n.length?n.reduce((a,b)=>a+b,0)/n.length:null};const gav=fjMean(L.map(pav));const fm=f=>fjMean((f.j||[]).filter(z=>z.p&&z.note).map(z=>z.note));
       gTable(y,cols3,L.map(p=>[nm(p),...S.map(f=>{const v=note(f,p);return {t:v==null?"–":String(v).replace(".",","),c:tone(v,fm(f))}}),{t:fjNb(pav(p)),b:1,c:tone(pav(p),gav)},{t:mins(p)||"–"}]),["Moyenne du groupe",...S.map(f=>fjNb(fm(f))),fjNb(gav),""]);
       gFoot("Notes issues des fiches match envoyées dans l'outil.")}
+    if(K==="complet"){let PA={};try{PA=prAll(cat)||{}}catch(e){}const ses=Object.keys(PA).filter(d=>PA[d]&&!PA[d].del).sort();
+      if(ses.length){nextG();const PS=PERIODS.filter(P=>ses.some(d=>d>=P.from&&d<=P.to));const st=(p,ds)=>{const mine=ds.filter(d=>!(PA[d].nc||[]).includes(p)&&(PA[d].abs||{})[p]!=="bl");const pr=mine.filter(d=>!(PA[d].abs||{})[p]).length;return mine.length?pr/mine.length:null};
+        y=gHead(`${cat} · l'assiduité aux entraînements`,`Part des séances où l'enfant était présent, période par période puis sur la saison. Blessures non comptées. En vert dès 80 %, en orange sous 60 %.`)+1;
+        const pc=v=>v==null?"–":Math.round(v*100)+" %";const tn=v=>v==null?G.ink:v>=.8?G.ok:v<.6?G.dn:G.ink;const pw=Math.min(30,(WL-2*M-48-34)/Math.max(1,PS.length));
+        const R=L.map(p=>[p,st(p,ses)]).sort((a,b)=>(b[1]||0)-(a[1]||0));
+        gTable(y,[{l:"Joueur",w:48,a:"l"},...PS.map(P=>({l:"P"+P.n,w:pw})),{l:"Saison",w:34}],R.map(([p,sv])=>[nm(p),...PS.map(P=>{const v=st(p,ses.filter(d=>d>=P.from&&d<=P.to));return {t:pc(v),c:tn(v)}}),{t:pc(sv),c:tn(sv),b:1}]),["Moyenne du groupe",...PS.map(P=>pc(fjMean(L.map(p=>st(p,ses.filter(d=>d>=P.from&&d<=P.to)))))),pc(fjMean(R.map(z=>z[1])))]);
+        gFoot(ses.length+" séances notées dans l'appli.")}}
   }
-  D3.forEach(({p,AP,TS,MT_,RG,TP},pi)=>{const r=evR(cat,p,per);
+  const SCm={};D3.forEach(z=>{try{const a=z.TS.items.filter(i=>i.score!=null).map(i=>i.score);SCm[z.p]=a.length?a.reduce((u,w)=>u+w,0)/a.length*100:null}catch(e){SCm[z.p]=null}});
+  const SCL=D3.map(z=>SCm[z.p]).filter(v=>v!=null);if(K==="tests")D3.sort((a,b)=>(SCm[b.p]??-1)-(SCm[a.p]??-1));
+  if(K!=="etoiles")D3.forEach(({p,AP,TS,MT_,RG,TP},pi)=>{const r=evR(cat,p,per);const KT=K==="tests";
     /* ===== page 1 : profil + appréciation ===== */
-    if(pi||page)doc.addPage("a4","portrait");header(`PAU FC ACADÉMIE · ${cat} · SAISON ${SEASON} · FICHE JOUEUR COMPLÈTE`,p);
-    let y=title("Son profil en un coup d'œil","Les étoiles de son éducateur, ses tests techniques et ses notes de match.",M+23)+1.5;
+    if(!KT){if(pi||page)doc.addPage("a4","portrait");header(`PAU FC ACADÉMIE · ${cat} · SAISON ${SEASON} · FICHE JOUEUR COMPLÈTE`,p);
+    y=title("Son profil en un coup d'œil","Les étoiles de son éducateur, ses tests techniques et ses notes de match.",M+23)+1.5;
     const done=TS.items.filter(x=>x.v!=null),top3=done.filter(x=>x.rank<=3).length;const K=[[`ÉTOILES · P${per}`,fjNb(AP.avg),AP.avg!=null?`sur 4 · ${fjOrd(AP.rank)} sur ${AP.N} · moyenne du groupe ${fjNb(AP.gavg)}`:"pas encore notée"],
       [`TESTS TECHNIQUES${TS.P0?" · "+TP_NAME[TS.P0].toUpperCase():""}`,TS.P0?`${done.length}/${TS.items.length}`:"–",TS.P0?`tests faits · ${top3} dans le top 3 du groupe`:"pas encore de tests"],
       [`MATCHS · ${MT_.nNote} ÉVALUÉ${MT_.nNote>1?"S":""}`,fjNb(MT_.avg),MT_.n?`sur 5 · moy. groupe ${fjNb(MT_.gavg)} · ${MT_.min} min`:"pas encore de fiche match"]];
@@ -1950,8 +1985,10 @@ function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",
     if(bh>16){box(M,y,bw,bh,"POINTS FORTS",C.ok,RG.F.length?RG.F:["Rien de saillant pour l'instant."]);box(M+bw+6,y,bw,bh,"À TRAVAILLER",C.dn,RG.W.length?RG.W:["Rien de saillant pour l'instant."]);y+=bh+5}
     if(r&&(r.forts||r.axes||r.note)&&y<H-34){const t=[r.forts?"Points forts : "+r.forts:"",r.axes?"Axes de travail : "+r.axes:"",r.note?"Le mot de l'éducateur : "+r.note:""].filter(Boolean);box(M,y,W-2*M,Math.min(H-18-y,12+t.length*7),"LE BILAN ÉCRIT DE L'ÉDUCATEUR",C.y,t)}
     footer(`Étoiles : 1 non acquis · 2 en cours d'acquisition · 3 acquis · 4 maîtrisé.${r&&r.by?" Saisie "+r.by+",":""} période ${per}. Points forts et à travailler : repérés à partir des commentaires, des étoiles, des tests et des matchs, à relire.`);
+    }/* fin page 1 */
     /* ===== page 2 : défis techniques ===== */
     doc.addPage("a4","portrait");header(`PAU FC ACADÉMIE · TESTS TECHNIQUES · ${cat}${TS.P0?" · PÉRIODE "+TS.P0+" · "+TP_NAME[TS.P0].toUpperCase():""}`,p);
+    if(KT&&SCm[p]!=null){const rk=1+SCL.filter(v=>v>SCm[p]+1e-9).length;rect(W-M-44,M-1,44,13,C.y,2.5);font("bold",13,"#14213D");txt(String(Math.round(SCm[p])),W-M-37,M+8.2,{align:"center"});font("bold",5.6,"#14213D");txt("/100",W-M-37,M+10.9,{align:"center"});font("bold",9,"#14213D");txt(fjOrd(rk),W-M-15,M+6,{align:"center"});font("normal",5.6,"#14213D");txt("sur "+SCL.length,W-M-15,M+10,{align:"center"})}
     y=title("Forces et faiblesses",`Chaque branche est un test : plus le point est loin du centre, meilleur est le résultat (du moins bon au meilleur du groupe) ; pointillés = moyenne du groupe`,M+23);
     if(!TS.P0){font("italic",9,C.mut);txt("Pas encore de tests techniques : novembre (P1), février (P3), avril (P4).",M,y+8)}
     else{radar(M+62,y+48,34,TS.items.map(fjRadT),TS.items.map(x=>fjTN4(x,x.v)),TS.items.map(x=>fjTN4(x,x.mean)),{off:TS.items.map(x=>x.v==null),fs:6.6});
@@ -1971,7 +2008,7 @@ function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",
             if(x.t.unit==="s"){const x1=ax-tw/2-1.2;doc.line(x1-4,ay,x1,ay);poly([[x1-4.8,ay],[x1-3.6,ay-.8],[x1-3.6,ay+.8]],"F")}else{const x1=ax+tw/2+1.2;doc.line(x1,ay,x1+4,ay);poly([[x1+4.8,ay],[x1+3.6,ay-.8],[x1+3.6,ay+.8]],"F")}}txt(fmtN(Math.max(...x.vs))+u,cx+cw,top+hh+3.3,{align:"right"})}})}
     footer("Courbe = répartition des résultats du groupe · trait blanc = résultat de l'enfant · pointillés = moyenne du groupe · Top % = classement / nombre de joueurs.");
     /* ===== page 3 : matchs ===== */
-    if(MT_.n){doc.addPage("a4","portrait");header(`PAU FC ACADÉMIE · ${cat} · SAISON ${SEASON} · MATCHS`,p);
+    if(MT_.n&&!KT){doc.addPage("a4","portrait");header(`PAU FC ACADÉMIE · ${cat} · SAISON ${SEASON} · MATCHS`,p);
       y=title("Ses matchs · note de l'éducateur","Note sur 5 donnée après chaque match. Trait jaune = l'enfant · pointillés = moyenne du groupe · zone grise = de la note la plus basse à la plus haute du groupe.",M+23)+4;
       const rows=MT_.rows,gx=M+10,gw=W-2*M-14,gy=y,gh=62,X=i=>rows.length===1?gx+gw/2:gx+6+i*(gw-12)/(rows.length-1),Y=v=>gy+(5-v)/4*gh;
       for(let v=1;v<=5;v++){doc.setDrawColor(C.line);doc.setLineWidth(.2);doc.line(gx,Y(v),gx+gw,Y(v));font("normal",8,C.mut);txt(String(v),gx-4,Y(v)+1.2,{align:"right"})}
@@ -1982,7 +2019,7 @@ function fjPDF(plist){const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",
       y=gy+gh+19;font("bold",6.6,C.mut);const cx=[M,M+20,M+62,M+80,M+96,M+114];["Date","Adversaire","Temps","Note","Moy. groupe","Mot de l'éducateur"].forEach((s,i)=>txt(s,cx[i],y));y+=2;
       rows.slice().reverse().forEach(q=>{if(y>H-22)return;doc.setDrawColor(C.line);doc.setLineWidth(.2);doc.line(M,y,W-M,y);y+=4.6;font("normal",7.2);txt(fjD(q.f.date),cx[0],y);txt(fit(q.f.adv,40,"normal",7.2),cx[1],y);txt((q.x.m||"–")+" min",cx[2],y);font("bold",7.4,C.y);txt((q.x.note?String(q.x.note).replace(".",","):"–")+"/5",cx[3],y);font("normal",7.2,C.mut);txt(fjNb(q.med),cx[4],y);font("normal",7,"#D6DEEA");txt(fit(q.x.o||"",W-M-cx[5],"normal",7),cx[5],y);y+=1.4});
       footer("Notes issues des fiches match de la rubrique Matchs.")}});
-  const name=plist.length===1?`Fiche-complete-${cat}-${String(plist[0]).replace(/[^A-Za-zÀ-ÿ0-9]+/g,"-")}-P${per}.pdf`:`Fiches-completes-${cat}-P${per}.pdf`;doc.save(name)}
+  const KN={tests:"Bilan-tests-techniques",etoiles:"Bilan-appreciations",fiches:"Fiches-joueurs",complet:"Bilan-complet"};const name=K&&KN[K]?`${KN[K]}-${cat}-${new Date().toISOString().slice(0,10)}.pdf`:plist.length===1?`Fiche-complete-${cat}-${String(plist[0]).replace(/[^A-Za-zÀ-ÿ0-9]+/g,"-")}-P${per}.pdf`:`Fiches-completes-${cat}-P${per}.pdf`;try{doc.putTotalPages("{nb}")}catch(e){}doc.save(name)}
 
 /* =====================================================================
    ÉTAPE 1 (15/11/2026) — navigation en 5 entrées, accueil « Joueurs » avec le bandeau « À faire »,
@@ -3195,11 +3232,11 @@ async function bilanXlsx(){await loadXlsx();const X=window.XLSX;const d=bilanDat
     avg:{font:{bold:true,sz:10,color:{rgb:NAVY}},fill:{fgColor:{rgb:"FFF6CC"}},alignment:{horizontal:"center"},border:{...bd,top:{style:"medium",color:{rgb:NAVY}}},numFmt:"0.0"},
     obj:{font:{italic:true,sz:9,color:{rgb:GRAY}},fill:{fgColor:{rgb:"FFFFFF"}},alignment:{horizontal:"center"},border:bd}};
   const C=(v,s)=>v==null||v===""?{v:"",t:"s",s}:{v,t:typeof v==="number"?"n":"s",s};
-  const stars=n=>n?stF(n)+"☆".repeat(4-n):"·";
+  const stars=n=>n?n:"·";/* 8/12 : des chiffres dans le récapitulatif (les étoiles restent à l'évaluation et dans la fiche famille) */
   const sheet=(name,rows,{cols,merges=[],heights={}})=>{const ws=X.utils.aoa_to_sheet([[""]]);rows.forEach((r,ri)=>r.forEach((c,ci)=>{if(c==null)return;ws[X.utils.encode_cell({r:ri,c:ci})]=typeof c==="object"?c:C(c)}));
     const w=Math.max(...rows.map(r=>r.length));ws["!ref"]=X.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:w-1}});ws["!cols"]=cols;ws["!merges"]=merges;ws["!rows"]=rows.map((_,i)=>heights[i]?{hpt:heights[i]}:{});X.utils.book_append_sheet(wb,ws,name.slice(0,31))};
   const titleRows=(t,s)=>[[C(t,S.title)],[C(s,S.sub)],[]];
-  const legend=STAR_LEGEND.map(l=>`${stF(l.n)}${"☆".repeat(4-l.n)} ${l.name.toLowerCase()}`).join("   ·   ");
+  const legend=STAR_LEGEND.map(l=>`${l.n} = ${l.name.toLowerCase()}`).join("   ·   ");
   const domRow=(off,DM=DOM)=>{const r=[C("",S.dom)];const m=[];let c=off;DM.forEach(dd=>{r.push(C(dd.name.toUpperCase(),S.dom));for(let k=1;k<dd.lines.length;k++)r.push(C("",S.dom));m.push({s:{r:3,c},e:{r:3,c:c+dd.lines.length-1}});c+=dd.lines.length});return [r,m]};
   /* 1. étoiles : une feuille par période renseignée */
   const starBlock=(list,lines,DM,nm,tt)=>noted.forEach(P=>{const [dr,dm]=domRow(1,DM);const rows=[...titleRows(`${cat} · ${tt} · Période ${P.n}`,`${g.label} · du ${perDates(P)} · ${legend}`),[...dr,C("",S.dom)],
@@ -5139,7 +5176,7 @@ function bindJ(v,L){const ef=v.querySelector("[data-jeff]");if(ef)ef.onclick=()=
   v.querySelectorAll("[data-jb]").forEach(b=>b.onclick=()=>{JB=b.dataset.jb;vJoueurs()});v.querySelectorAll("[data-jbt]").forEach(b=>b.onclick=()=>{JBT=b.dataset.jbt;JBO=true;vJoueurs()});
   v.querySelectorAll("[data-jbp]").forEach(b=>b.onclick=()=>{JBP=+b.dataset.jbp;vJoueurs()});
   v.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{const k=b.dataset.doc;const er=e=>toast("Document impossible : "+(e&&e.message||e));try{if(b.dataset.dn){per=+b.dataset.dn;set("per",per)}}catch(e){}
-    try{if(k==="pdf")bilanPdf().catch(er);else if(k==="xlsx")bilanXlsx().catch(er);else{toast("Préparation des fiches du groupe…");setTimeout(()=>{try{fjPDF(players(cat))}catch(e){er(e)}},50)}}catch(e){er(e)}})}
+    try{if(k==="pdf")bilanPdf().catch(er);else if(k==="xlsx")bilanXlsx().catch(er);else{const kd=k.startsWith("k:")?k.slice(2):"";toast("Préparation du document…");setTimeout(()=>{try{fjPDF(players(cat),{kind:kd})}catch(e){er(e)}},50)}}catch(e){er(e)}})}
 /* --- fiche joueur plein écran --- */
 let ULF="";function vFiche(v,L){try{const f_=JP+"|"+JF;if(f_!==ULF){ULF=f_;ulog("f:fiche="+ulN(JP)+"|"+JF)}}catch(e){}const p=JP,i=L.indexOf(p),n=lastPer();const AP=fjApp(p,n),TS=fjTests(p),MT_=fjMatchs(p),RG=fjRegards(p,AP,TS,MT_),S=pmS();const r=evR(cat,p,n)||{};
   const pc=pctOf(S,p),gpc=mean(S.rows.map(x=>x.pct));const scT=x=>{try{const a=fjTests(x).items.filter(i=>i.score!=null).map(i=>i.score);return a.length?a.reduce((u,w)=>u+w,0)/a.length:null}catch(e){return null}};const LT=L.filter(x=>!gk(x)===!gk(p)).map(scT).filter(v=>v!=null);const myT=scT(p);const rk=myT==null?null:1+LT.filter(v=>v>myT+1e-9).length;const miss=TS.items.filter(x=>x.v==null).length;const nm=(S.rows.find(x=>x.p===p)||{}).n||0;
@@ -5287,7 +5324,7 @@ function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;
   return `${per}${todo}
    ${seg([["etoiles","Étoiles"],["tests","Tests"],["matchs","Matchs"],["pres","Présences"]],JB,"jb")}${body}
    ${n===nmax?conseilsHtml():look}
-   <div class="card"><div class="eb" style="margin-top:0">Documents</div><div class="j3docs"><button class="btn dkc" data-doc="fiches">🧾 Fiches des joueurs du groupe · PDF</button><button class="btn dkc" data-doc="xlsx">📊 Toute la saison · Excel</button></div><p class="cap">Usage interne : éducateurs et RTJ.</p></div>`}
+   <div class="card"><div class="eb" style="margin-top:0">Documents</div><div class="j3docs"><button class="btn dkc" data-doc="k:complet">📘 Bilan complet du groupe · PDF</button><button class="btn dkc" data-doc="k:tests">🎯 Bilan des tests techniques · PDF</button><button class="btn dkc" data-doc="k:etoiles">⭐ Bilan des appréciations · PDF</button><button class="btn dkc" data-doc="k:fiches">🧾 Fiches des joueurs · PDF</button><button class="btn dkc" data-doc="xlsx">📊 Toute la saison · Excel</button></div><p class="cap">Toujours à jour : toute la saison, avec la progression d'une période à l'autre. Usage interne : éducateurs et RTJ.</p></div>`}
 /* --- l'appel du jour --- */
 let AP3=null;
 function appelDate(){const t=today();if(sched(cat,t))return t;for(let k=1;k<=10;k++){const d=addD(t,-k);if(sched(cat,d)&&!satMatch(cat,d))return d}return t}

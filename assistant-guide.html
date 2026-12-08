@@ -859,7 +859,7 @@ function swapBlock(se,i,want){const b=se.blocks[i];if(!b||b.k!=="lib")return nul
   const th=want&&want.length?want:se.brief.th.length?se.brief.th:cur.th;b.seen=Array.isArray(b.seen)?b.seen:[];if(!b.seen.includes(b.id))b.seen.push(b.id);
   const n=pickOther(se,cur,cur.type,b.seen,th);if(!n)return null;b.id=n.id;b.seen.push(n.id);return n}
 function usedIds(se){const u=[];se.blocks.forEach(x=>{if(x.k==="lib")u.push(x.id);if(x.k==="rot")x.stations.forEach(v=>{if(typeof v==="string")u.push(v)})});return u}
-function swapStation(se,i,j){const b=se.blocks[i];const cur=getL(b.stations[j]);const th=se.brief.th.length?se.brief.th:cur.th;b.seen=Array.isArray(b.seen)?b.seen:[];const v=b.stations[j];if(typeof v==="string"&&!b.seen.includes(v))b.seen.push(v);
+function swapStation(se,i,j,want){const b=se.blocks[i];const cur=getL(b.stations[j]);const th=want&&want.length?want:se.brief.th.length?se.brief.th:cur.th;b.seen=Array.isArray(b.seen)?b.seen:[];const v=b.stations[j];if(typeof v==="string"&&!b.seen.includes(v))b.seen.push(v);
   const n=pickOther(se,cur,"at",b.seen,th);if(!n)return null;b.stations[j]=n.id;b.seen.push(n.id);return n}
 /* atelier créé par l'IA : texte + schéma (plots, joueurs, flèches) animé */
 const escH=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -955,15 +955,18 @@ function posEdit(text){const se=S.se;if(!se)return null;const s=nrm(text);
   /* correction : « non, c'était l'avant-dernier » → on annule et on refait au bon endroit */
   const corr=/^(non|mais non|pas (celui|celle|le|la)|c.?etait|je voulais|je parlais)/.test(s)&&LASTOP;
   const verb=rm?"rm":sw?"sw":corr?LASTOP:null;if(!verb)return null;
+  /* 8/12 : demande double (« change l'atelier 3, plus de duel ») : le thème demandé guide le remplacement ; durée, effectif ou format → l'IA s'en charge */
+  if(/(joueurs|\bmin\b|\d ?h\b|heure|tournant|rotation|a la suite|les uns apres|ajoute|rajoute|plus long|plus court|et (enleve|retire|change|remplace))/.test(s))return null;
+  const want=Object.keys(TH).filter(k=>(TH[k]||[]).some(w=>s.includes(nrm(w))));const wl=want.length?` (côté <b>${want.map(t=>THN[t]||t).join(", ")}</b>)`:"";
   if(corr&&!rm&&!sw)hUndo();
   const t=posTarget(S.se,s,!!corr);if(!t)return corr||rm?(corr?"J'ai annulé ma dernière modification. Dis-moi quel atelier : « le 2e atelier », « l'avant-dernier », ou son nom.":`Je ne trouve pas cet atelier dans la séance. Dis-moi lequel : ${actList(S.se).map(a=>`n°${a.n}${a.j!=null?"ABCD"[a.j]:""} « ${escH(a.nom)} »`).join(" · ")}.`):null;
   if(t.rotSec)return `Le n°${t.n}, ce sont les ateliers tournants : ${t.list.map(a=>`<b>${"ABCD"[a.j]}</b> « ${escH(a.nom)} »`).join(", ")}. Lequel ? Dis par exemple « ${verb==="rm"?"enlève":"change"} l'atelier B ».`;const se2=S.se;const nom=t.nom;
   if(verb==="rm"){if(se2.blocks.filter(b=>["lib","new","rot"].includes(b.k)).length<=1)return "Je garde au moins un atelier dans la séance.";
     const r=removeAct(se2,t);LASTOP="rm";const tot=se2.blocks.reduce((a,x)=>a+x.m,0);
     return `J'ai enlevé <b>« ${escH(nom)} »</b> (${escH(t.lab)}).${r.freed&&r.to?` Ses <b>${r.freed} min</b> passent ${r.to.role==="Match"?"au <b>match</b>":`à « ${escH(blkNom(r.to))} »`} (${r.to.m} min) : la séance dure toujours ${tot} min.`:""} <button class="undo1" data-undo="1">↩ Annuler</button>`}
-  if(t.j!=null){const nw=swapStation(se2,t.i,t.j);LASTOP="sw";return nw?`J'ai remplacé <b>« ${escH(nom)} »</b> (${escH(t.lab)}) par <b>« ${escH(nw.nom)} »</b>. <button class="undo1" data-undo="1">↩ Annuler</button>`:"Je n'ai pas d'autre atelier de ce type pour cette catégorie."}
-  if(!LIB.find(x=>x.id===se2.blocks[t.i].id))return null;const nw=swapBlock(se2,t.i,null);LASTOP="sw";
-  return nw?`J'ai remplacé <b>« ${escH(nom)} »</b> (${escH(t.lab)}) par <b>« ${escH(nw.nom)} »</b>. <button class="undo1" data-undo="1">↩ Annuler</button>`:"Je n'ai pas d'autre atelier de ce type pour cette catégorie."}
+  if(t.j!=null){const nw=swapStation(se2,t.i,t.j,want.length?want:null);LASTOP="sw";return nw?`J'ai remplacé <b>« ${escH(nom)} »</b> (${escH(t.lab)}) par <b>« ${escH(nw.nom)} »</b>${wl}. <button class="undo1" data-undo="1">↩ Annuler</button>`:"Je n'ai pas d'autre atelier de ce type pour cette catégorie."}
+  if(!LIB.find(x=>x.id===se2.blocks[t.i].id))return null;const nw=swapBlock(se2,t.i,want.length?want:null);LASTOP="sw";
+  return nw?`J'ai remplacé <b>« ${escH(nom)} »</b> (${escH(t.lab)}) par <b>« ${escH(nw.nom)} »</b>${wl}. <button class="undo1" data-undo="1">↩ Annuler</button>`:"Je n'ai pas d'autre atelier de ce type pour cette catégorie."}
 function undoCmd(text){if(!S.se)return null;const s=nrm(text);
   const orig=/(origine|du debut|de depart|initiale?|premiere version|il y a (\d+|deux|trois|quelques) ?min|qu.?on avait (fait|au debut))/.test(s);
   const back=/^(annule|annuler|defais)|\b(reviens|revenir|retourne|retour|remets|remet|reprends|reprendre|on revient|recupere)\b.*(avant|precedente?|arriere|origine|debut|depart|initial|qu.?on avait|derniere version|comme c.?etait|il y a)|\b(retour|marche) arriere\b|\bannule\b/.test(s);
