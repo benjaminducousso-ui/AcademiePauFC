@@ -672,6 +672,12 @@ body.n3dark .n3v .n3hero .n3btn.y{background:#fff;color:#0E2440}
 .n3dk .j3call button small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
 .n3dk .j3call button.nex{background:#5A2A33;color:#FFB4B4}.n3dk .j3call button.exc{background:#4A3B1F;color:#FFD48E}.n3dk .j3call button.bl{background:#1F3F5A;color:#9FD4FF}
 .n3dk .j3sum{text-align:center;font-weight:800;color:#DCE5F1;margin:4px 0 0}
+.n3dk .j3call button.na{background:transparent;box-shadow:inset 0 0 0 1.5px #4A6A90;color:#9FB3CC}.n3dk .j3call button.na small{color:#9FB3CC}
+.n3dk .j3gk{background:#17304F;border-radius:12px;padding:10px 12px;font-size:14px;color:#DCE5F1;margin:0 0 10px}
+.n3dk .j3com{background:#17304F;border-radius:14px;padding:12px;margin:12px 0 4px;display:flex;flex-direction:column;gap:10px}.n3dk .j3com>b{font-size:15px}.n3dk .j3com>b small{font-weight:600;color:#9FB3CC;margin-left:4px}
+.n3dk .j3com label{display:flex;flex-direction:column;gap:5px}.n3dk .j3com label span{font-weight:800;font-size:14px}.n3dk .j3com label i{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 6px;margin-left:4px}
+.n3dk .j3com i.nex{background:#5A2A33;color:#FFB4B4}.n3dk .j3com i.exc{background:#4A3B1F;color:#FFD48E}.n3dk .j3com i.bl{background:#1F3F5A;color:#9FD4FF}
+.n3dk .j3com input{width:100%;box-sizing:border-box;margin:0;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid #2A4A70;background:#0E2440;color:#fff}
 @media (min-width:900px){.n3dk .j3call{grid-template-columns:repeat(5,1fr)}#view-joueurs .n3dk,#view-appel .n3dk{max-width:900px;margin:0 auto}}
 .n3dk .j3tbl tr.tap{cursor:pointer}.n3dk .j3tbl td.st{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
 .n3dk .j3tbl td.st.mu{color:#8FA3BD}.n3dk .j3tbl td.st.y{color:#F2C200}.n3dk .j3tbl td.st.b{color:#9FD4FF}.n3dk .j3tbl td.st.g{color:#8FE0B5}
@@ -3963,6 +3969,9 @@ i.gidot{cursor:default;position:absolute;top:50%;width:11px;height:11px;margin:-
 .prdone{font-size:13px;font-weight:700;color:#14915B;padding-bottom:10px}
 .prses{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}.prchip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;color:#33445C;cursor:pointer}.prchip.on{background:#0B2A4A;border-color:#0B2A4A;color:#fff}
 .prlist{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prcom{padding:0 14px 12px 56px}.prcom input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+.prmot button.on.na{background:#64748B}.prrow.na .prck{background:#94A3B8}.prrow.na small{color:#64748B!important}
+.prgk{margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#EEF2F7;font-size:14px}.prcm{display:block;font-size:12.5px;color:#5B6B80;margin-top:3px;font-style:italic}
 .prrow{border-top:1px solid var(--line)}.prrow:first-child{border-top:0}.prrow.off{background:#FFF7F2}
 .prname{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;min-height:52px}.prname span:nth-child(2){flex:1;font-weight:700;color:#0B2A4A;font-size:16px}.prname small{font-size:12px;color:var(--muted)}
 .prck{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#DCF3E6;color:#14915B;font-weight:900;flex:0 0 auto}.prrow.off .prck{background:#C2410C;color:#fff}.prrow.off small{color:#C2410C;font-weight:700}
@@ -3974,7 +3983,7 @@ i.gidot{cursor:default;position:absolute;top:50%;width:11px;height:11px;margin:-
 .prleg .ok{color:#14915B}.prleg .ko{color:#C2410C}
 .prstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 12px}.prstrip>div{background:#F3F5F9;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:1px}.prstrip small{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:800}.prstrip b{font-size:22px;color:#0B2A4A}.prstrip b.ok{color:#14915B}.prstrip b.ko{color:#C2410C}.prstrip span{font-size:12.5px;color:var(--muted)}
 .evseg.ev4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:760px){.prmot{padding-left:14px}.prstrip{grid-template-columns:1fr 1fr}.evseg.ev4 button b{font-size:13.5px}.evseg.ev4 button{padding:7px 4px}}
+@media(max-width:760px){.prmot,.prcom{padding-left:14px}.prstrip{grid-template-columns:1fr 1fr}.evseg.ev4 button b{font-size:13.5px}.evseg.ev4 button{padding:7px 4px}}
 .prt .prs{display:none}
 @media(max-width:760px){.prt .prl{display:none}.prt .prs{display:inline}.prt th,.prt td{padding-left:5px!important;padding-right:5px!important}.prt td.name{font-size:14px;min-width:96px}.prt .prmin{display:none}.prt td.tval small{font-size:10.5px}}
 .prpill.pr-p{background:#FDE4D8;color:#9A3412}
@@ -4411,14 +4420,24 @@ function presDel(c,d,why){const ts=Date.now();prAll(c)[d]={abs:{},nc:[],del:true
   return fetch(API,{method:"POST",body:JSON.stringify(payload),headers:{"Content-Type":"text/plain;charset=utf-8"}}).then(()=>true).catch(()=>false)}
 let PRS={date:null,abs:null,dirty:false,sort:null,last:{}};
 async function presPull(c){try{const r=await fetch(`${API}?prog=${encodeURIComponent(PRES_CAT(c))}`,{cache:"no-store"});const a=await r.json();if(!Array.isArray(a))return false;const A=prAll(c);let n=0;
-  a.forEach(x=>{let f=x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){return}}let d=String(x.player||"");/* le classeur transforme la date en date-heure (ex. 2026-08-26T07:00:00.000Z) */if(/^\d{4}-\d\d-\d\dT/.test(d)){const t=new Date(d);if(!isNaN(t))d=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}if(!/^\d{4}-\d\d-\d\d$/.test(d)||!f)return;const loc=A[d];if(!loc||(x.ts||0)>(loc.ts||0)){A[d]={abs:f.abs||{},nc:Array.isArray(f.nc)?f.nc:[],del:!!f.del,ts:x.ts||0,by:x.by||""};n++}});
+  a.forEach(x=>{let f=x.f;if(typeof f==="string"){try{f=JSON.parse(f)}catch(e){return}}let d=String(x.player||"");/* le classeur transforme la date en date-heure (ex. 2026-08-26T07:00:00.000Z) */if(/^\d{4}-\d\d-\d\dT/.test(d)){const t=new Date(d);if(!isNaN(t))d=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}if(!/^\d{4}-\d\d-\d\d$/.test(d)||!f)return;const loc=A[d];if(!loc||(x.ts||0)>(loc.ts||0)){A[d]={abs:f.abs||{},nc:Array.isArray(f.nc)?f.nc:[],com:f.com&&typeof f.com==="object"?f.com:{},del:!!f.del,ts:x.ts||0,by:x.by||""};n++}});
   if(n)save();return n>0}catch(e){return false}}
 function presPullOnce(c,then){if(Date.now()-(PRS.last[c]||0)<120000)return;PRS.last[c]=Date.now();
   const before=JSON.stringify([Object.keys(prAll(c)).length,...(typeof mtWide==="function"?mtWide(c):[c]).map(x=>{try{return Object.keys(mtAll(x)||{}).length}catch(e){return 0}})]);
   const J=[presPull(c)];if(!MT_NOMATCH.includes(c)&&typeof mtPull==="function")(typeof mtWide==="function"?mtWide(c):[c]).forEach(x=>J.push(Promise.resolve(mtPull(x)).catch(()=>{})));
   Promise.all(J).then(r=>{const after=JSON.stringify([Object.keys(prAll(c)).length,...(typeof mtWide==="function"?mtWide(c):[c]).map(x=>{try{return Object.keys(mtAll(x)||{}).length}catch(e){return 0}})]);if((r[0]||before!==after)&&then)then()}).catch(()=>{})}
-function presSave(c,d,abs){const ts=Date.now();const old=prAll(c)[d];const nc=(old&&old.nc||[]).filter(p=>!abs[p]);prAll(c)[d]={abs:Object.assign({},abs),nc,ts,by:get("who","")};save();
-  const payload={prog:1,cat:PRES_CAT(c),player:d,per:500,f:{abs,nc,nb:players(c).length},t:{},note:"présences entraînement",by:get("who",""),ts};
+/* 9/12 (Seb) : un mot facultatif sur chaque absence (com) ; les gardiens « pas attendus » certains jours vont dans nc (pas comptés) */
+const GK_OFF={U13:[1]};/* gardiens U13 : jamais là le lundi */
+function prGkOff(c,d){const L=(players(c)||[]).filter(p=>{try{return isGK(c,p)}catch(e){return false}});if(!L.length)return [];const w=new Date(d+"T12:00:00").getDay();
+  if((GK_OFF[c]||[]).includes(w))return L;
+  /* appris : pas attendu les 2 dernières séances du même jour de la semaine */
+  const A=prAll(c);const same=Object.keys(A).filter(x=>x<d&&A[x]&&!A[x].del&&new Date(x+"T12:00:00").getDay()===w).sort().slice(-2);
+  return same.length===2?L.filter(p=>same.every(x=>(A[x].nc||[]).includes(p))):[]}
+function prNc0(c,d){const r=prAll(c)[d];return r&&!r.del?(r.nc||[]).slice():prGkOff(c,d)}
+function presSave(c,d,abs,x){x=x||{};const ts=Date.now();const old=prAll(c)[d];const nc=(Array.isArray(x.nc)?x.nc:(old&&old.nc||[])).filter(p=>!abs[p]);
+  const C=x.com||(old&&old.com)||{},com={};Object.keys(abs).forEach(p=>{const t=String(C[p]||"").trim().slice(0,140);if(t)com[p]=t});
+  prAll(c)[d]={abs:Object.assign({},abs),nc,com,ts,by:get("who","")};save();
+  const payload={prog:1,cat:PRES_CAT(c),player:d,per:500,f:{abs,nc,com,nb:players(c).length},t:{},note:"présences entraînement",by:get("who",""),ts};
   return fetch(API,{method:"POST",body:JSON.stringify(payload),headers:{"Content-Type":"text/plain;charset=utf-8"}}).then(()=>true).catch(()=>false)}
 
 /* ---------- chiffres par joueur ---------- */
@@ -4482,8 +4501,9 @@ function renderPres(){const v=document.getElementById("view-pres");if(!v)return;
     while(iso(x)<=T0){const d=iso(x);if(isS(d)&&!A[d]&&!MD.has(d)&&!prVac(d)&&!(PRS.skip||[]).includes(d))todo.push(d);x.setDate(x.getDate()+1)}}
   todo.reverse();
   const open=PRS.open&&PRS.date;const d0=PRS.date;const ex=open?A[d0]:null;const exOk=ex&&!ex.del;
-  if(open&&!PRS.abs)PRS.abs=Object.assign({},exOk&&ex.abs||{});
-  const nA=open?L.filter(p=>PRS.abs[p]).length:0;
+  if(open&&!PRS.abs){PRS.abs=Object.assign({},exOk&&ex.abs||{});PRS.nc=prNc0(c,d0);PRS.com=Object.assign({},exOk&&ex.com||{})}
+  const isNa=p=>!PRS.abs[p]&&(PRS.nc||[]).includes(p);const isG=p=>{try{return isGK(c,p)}catch(e){return false}};
+  const nA=open?L.filter(p=>PRS.abs[p]).length:0,nN=open?L.filter(isNa).length:0;
   const byM=o=>{const m={};o.forEach(d=>{const k=d.slice(0,7);(m[k]=m[k]||[]).push(d)});return m};
   const mName=k=>{const [y,m]=k.split("-").map(Number);return new Date(y,m-1,1).toLocaleDateString("fr-FR",{month:"long"})};
   const TM=byM(todo),DM=byM(all.slice().reverse());
@@ -4491,8 +4511,9 @@ function renderPres(){const v=document.getElementById("view-pres");if(!v)return;
   const list=open?`<div class="prpanel" id="prpanel">
      <div class="prph"><div><small>Séance du</small><b>${esc(prDayL(d0))}</b></div><button class="prx" id="prclose" type="button" aria-label="Fermer">✕ Fermer</button></div>
      <div class="prstate ${exOk?"ok":"no"}">${exOk?`✓ Déjà enregistrée${ex.by?` par ${esc(ex.by)}`:""} · tu peux corriger puis mettre à jour`:`Touche les absents, puis enregistre. Tous les autres sont comptés présents.`}</div>
-     <div class="prlist">${L.map(p=>{const k=PRS.abs[p];return `<div class="prrow${k?" off":""}"><button class="prname" data-p="${esc(p)}"><span class="prck">${k?"✕":"✓"}</span><span>${esc(mtNice(p))}</span><small>${k?"absent":"présent"}</small></button>${k?`<div class="prmot">${MT_ABS.map(([kk,l])=>`<button class="${k===kk?"on "+kk:""}" data-m="${kk}" data-p="${esc(p)}">${l}</button>`).join("")}</div>`:""}</div>`}).join("")}</div>
-     <div class="prsave"><button class="mtbtn" id="prgo">${exOk?"Mettre à jour":"Enregistrer"} les présences<small>${esc(prDayL(d0))} · ${L.length-nA} présent${L.length-nA>1?"s":""} · ${nA} absent${nA>1?"s":""}</small></button></div>
+     ${nN?`<div class="prgk">🧤 ${nN>1?"Les gardiens ne sont pas attendus":"Le gardien n'est pas attendu"} ce jour-là : ${nN>1?"ils ne comptent":"il ne compte"} pas. Touche-le${nN>1?"s":""} s'${nN>1?"ils sont venus":"il est venu"}.</div>`:""}
+     <div class="prlist">${L.map(p=>{const k=PRS.abs[p],na=isNa(p);return `<div class="prrow${k||na?" off":""}${na?" na":""}"><button class="prname" data-p="${esc(p)}"><span class="prck">${na?"–":k?"✕":"✓"}</span><span>${esc(mtNice(p))}${isG(p)?" 🧤":""}</span><small>${na?"pas attendu":k?"absent":"présent"}</small></button>${k||na?`<div class="prmot">${MT_ABS.map(([kk,l])=>`<button class="${k===kk?"on "+kk:""}" data-m="${kk}" data-p="${esc(p)}">${l}</button>`).join("")}${isG(p)||na?`<button class="${na?"on na":""}" data-m="na" data-p="${esc(p)}">pas attendu</button>`:""}</div>${k?`<div class="prcom"><input data-pc="${esc(p)}" maxlength="140" enterkeyhint="done" placeholder="Un mot ? ex. a oublié son sac (facultatif)" value="${esc(PRS.com[p]||"")}"></div>`:""}`:""}</div>`}).join("")}</div>
+     <div class="prsave"><button class="mtbtn" id="prgo">${exOk?"Mettre à jour":"Enregistrer"} les présences<small>${esc(prDayL(d0))} · ${L.length-nA-nN} présent${L.length-nA-nN>1?"s":""} · ${nA} absent${nA>1?"s":""}${nN?` · ${nN} pas attendu${nN>1?"s":""}`:""}</small></button></div>
      <div class="prdx">${exOk?`<button class="lnk" id="prchg" type="button">changer la date de cette séance</button><button class="lnk" id="prdel" type="button">supprimer cette séance</button>`:`<button class="lnk" id="prmatch" type="button">⚽ ${MT_NOMATCH.includes(c)?"c'était un plateau":"c'était un jour de match"}</button><button class="lnk" id="prskip" type="button">pas d'entraînement ce jour-là</button>`}</div>
      <label class="prchgd" id="prchgd" hidden>Nouvelle date<input type="date" id="prnd" max="${T0}"></label></div>`:"";
   v.innerHTML=`<div class="prw"><div class="mthd"><h2>Présences · ${esc(c)}</h2></div>
@@ -4511,14 +4532,16 @@ function renderPres(){const v=document.getElementById("view-pres");if(!v)return;
   const pi=v.querySelector("#prodi");if(pi)pi.onchange=e=>{if(e.target.value)go(e.target.value)};
   if(!open){presBind(v.querySelector("#prTab"),()=>prRe("#prTab","pres"));presPullOnce(c,()=>{if(get("tab")==="view-pres"&&!PRS.dirty&&!PRS.open)renderPres()});if(typeof mtBandPull==="function")mtBandPull();return}
   v.querySelector("#prclose").onclick=()=>{if(PRS.dirty&&!confirm("Fermer sans enregistrer ?"))return;close()};
-  v.querySelectorAll(".prname").forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(PRS.abs[p])delete PRS.abs[p];else PRS.abs[p]="exc";PRS.dirty=true;const y=scrollY;renderPres();scrollTo(0,y)});
-  v.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{PRS.abs[b.dataset.p]=b.dataset.m;PRS.dirty=true;const y=scrollY;renderPres();scrollTo(0,y)});
-  v.querySelector("#prgo").onclick=()=>{const d=d0,abs=Object.assign({},PRS.abs);const n=Object.keys(abs).length;presSave(c,d,abs).then(ok=>toast(ok?`✓ ${prDayL(d)} enregistré · ${n} absent${n>1?"s":""}`:"Présences gardées sur l'appareil : pas de réseau"));close()};
+  const ncOff=p=>{PRS.nc=(PRS.nc||[]).filter(x=>x!==p)};
+  v.querySelectorAll(".prname").forEach(b=>b.onclick=()=>{const p=b.dataset.p;if(PRS.abs[p])delete PRS.abs[p];else if(isNa(p))ncOff(p);else{PRS.abs[p]="exc";ncOff(p)}PRS.dirty=true;const y=scrollY;renderPres();scrollTo(0,y)});
+  v.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const p=b.dataset.p,m=b.dataset.m;if(m==="na"){delete PRS.abs[p];if(!(PRS.nc||[]).includes(p))PRS.nc=(PRS.nc||[]).concat(p)}else{PRS.abs[p]=m;ncOff(p)}PRS.dirty=true;const y=scrollY;renderPres();scrollTo(0,y)});
+  v.querySelectorAll("[data-pc]").forEach(i=>{i.oninput=()=>{PRS.com[i.dataset.pc]=i.value;PRS.dirty=true};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i.blur()}}});
+  v.querySelector("#prgo").onclick=()=>{const d=d0,abs=Object.assign({},PRS.abs);const n=Object.keys(abs).length;presSave(c,d,abs,{nc:PRS.nc,com:PRS.com}).then(ok=>toast(ok?`✓ ${prDayL(d)} enregistré · ${n} absent${n>1?"s":""}`:"Présences gardées sur l'appareil : pas de réseau"));close()};
   const sk=v.querySelector("#prskip");if(sk)sk.onclick=()=>{PRS.skip=(PRS.skip||[]).concat(d0);try{set("prskip_"+c,PRS.skip)}catch(e){}presDel(c,d0);toast("Noté : pas d'entraînement ce jour-là");close()};
   const pm=v.querySelector("#prmatch");if(pm)pm.onclick=()=>{PRS.skip=(PRS.skip||[]).concat(d0);try{set("prskip_"+c,PRS.skip)}catch(e){}presDel(c,d0,"match");toast("Noté : jour de match. La présence vient de la fiche de match, l'assiduité ne compte que les entraînements");close()};
   const pd=v.querySelector("#prdel");if(pd)pd.onclick=()=>{if(pd.dataset.armed!=="1"){pd.dataset.armed="1";pd.textContent="confirmer la suppression ?";pd.classList.add("warn");return}presDel(c,d0).then(ok=>toast(ok?`Séance du ${prDayL(d0)} supprimée`:"Suppression gardée sur l'appareil : pas de réseau"));close()};
   const pg=v.querySelector("#prchg");if(pg)pg.onclick=()=>{const b=v.querySelector("#prchgd");b.hidden=!b.hidden;if(!b.hidden){const i=b.querySelector("input");i.focus();try{i.showPicker&&i.showPicker()}catch(e){}}};
-  const nd=v.querySelector("#prnd");if(nd)nd.onchange=e=>{const n=e.target.value;if(!n||n===d0)return;if(A[n]&&!A[n].del){toast("Il y a déjà une séance ce jour-là");return}const abs=Object.assign({},PRS.abs);presSave(c,n,abs).then(()=>presDel(c,d0));toast(`Séance déplacée au ${prDayL(n)}`);close()}}
+  const nd=v.querySelector("#prnd");if(nd)nd.onchange=e=>{const n=e.target.value;if(!n||n===d0)return;if(A[n]&&!A[n].del){toast("Il y a déjà une séance ce jour-là");return}const abs=Object.assign({},PRS.abs);presSave(c,n,abs,{nc:PRS.nc,com:PRS.com}).then(()=>presDel(c,d0));toast(`Séance déplacée au ${prDayL(n)}`);close()}}
 
 
 /* ---------- dans la fiche du joueur (onglet Matchs) ---------- */
@@ -4576,10 +4599,10 @@ function synBilan(){const v=document.getElementById("view-bilan");if(!v)return;c
 function presFicheHTML(p){const c=cat;const S=pmStats(c);const r=S.rows.find(x=>x.p===p);const A=prAll(c);const all=Object.keys(A).filter(d=>A[d]&&!A[d].del).sort();
   if(!all.length&&!(r&&r.ev))return `<p class="note">Pas encore de présences saisies pour ${esc(c)}. Elles se remplissent dans Évaluer › Présences.</p><button class="btn" data-go="view-pres">Saisir les présences ›</button>`;
   const L={exc:"excusé",nex:"non excusé",bl:"blessé"};const rows=[];
-  all.forEach(d=>{if((A[d].nc||[]).includes(p))return;const k=(A[d].abs||{})[p];if(k)rows.push({d,k,t:"Entraînement"})});
+  all.forEach(d=>{if((A[d].nc||[]).includes(p))return;const k=(A[d].abs||{})[p];if(k)rows.push({d,k,t:"Entraînement",m:(A[d].com||{})[p]||""})});
   (S.F||[]).forEach(x=>{const k=x.f.abs&&x.f.abs[p];if(k)rows.push({d:String(x.f.date||""),k,t:"Match"+(x.f.adv?" · "+x.f.adv:"")})});
   rows.sort((a,b)=>b.d.localeCompare(a.d));
-  return `${presStrip(p,"pres")}<h4 class="prfh">Ses absences${rows.length?` (${rows.length})`:""}</h4>${rows.length?`<div class="tbl-wrap"><table class="fjt prft"><thead><tr><th>Date</th><th>Séance</th><th>Motif</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(prDay(x.d))}</td><td>${esc(x.t)}</td><td><i class="prmotif ${x.k}">${L[x.k]||x.k}</i></td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Aucune absence sur les ${all.length} séances saisies.</p>`}<p class="note">Une absence pour blessure ne compte pas dans l'assiduité. Pour corriger : Évaluer › Présences, puis la date.</p><button class="btn" data-go="view-pres">Présences du groupe ›</button>`}
+  return `${presStrip(p,"pres")}<h4 class="prfh">Ses absences${rows.length?` (${rows.length})`:""}</h4>${rows.length?`<div class="tbl-wrap"><table class="fjt prft"><thead><tr><th>Date</th><th>Séance</th><th>Motif</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(prDay(x.d))}</td><td>${esc(x.t)}</td><td><i class="prmotif ${x.k}">${L[x.k]||x.k}</i>${x.m?`<small class="prcm">${esc(x.m)}</small>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">Aucune absence sur les ${all.length} séances saisies.</p>`}<p class="note">Une absence pour blessure ne compte pas dans l'assiduité. Pour corriger : Évaluer › Présences, puis la date.</p><button class="btn" data-go="view-pres">Présences du groupe ›</button>`}
 </script><script>/* =====================================================================
    PROTOTYPE V2 (16/11, demande de Benjamin) : autre façon d'entrer dans l'outil.
    4 onglets : Fiches joueurs · Bilan du groupe · Évaluer (Étoiles / Tests techniques / Notes de match) · Rencontres famille.
@@ -4887,7 +4910,7 @@ function week(c,t,sel){let h="";for(let k=-7;k<=21;k++){const d=addD(t,k);const 
 function mtDone(c,d){try{const A=Object.values(mtAll(c)||{});if(A.some(f=>f&&!f.del&&String(f.date).slice(0,10)===d&&f.sent))return "sent";const S=pmS();if((S.F||[]).some(x=>String(x.f.date).slice(0,10)===d))return "sent";const dr=get("n3mw_"+c,null);if(dr&&dr.date===d)return "draft";return ""}catch(e){return ""}}
 function mtDue(c,d){/* un match à remplir : au calendrier du club, ou une compo faite ce jour-là */if(typeof MT_NOMATCH!=="undefined"&&MT_NOMATCH.includes(c))return false;if(calOf(c,d).length)return true;try{const cf=compoGet(c,d);return !!(cf&&cf.m&&cf.m.some(x=>x.players.length&&(x.team===c||!x.team)))}catch(e){return false}}
 function nextSeance(c,from){for(let k=1;k<=40;k++){const d=addD(from,k);if(sched(c,d)&&!satMatch(c,d))return d}return null}
-function openAppel(d){const L=players(cat)||[];let A={};try{A=prAll(cat)||{}}catch(e){}AP3={c:cat,d,abs:Object.assign({},(A[d]&&A[d].abs)||{}),done:!!A[d]};go("view-appel")}
+function openAppel(d){const L=players(cat)||[];let A={};try{A=prAll(cat)||{}}catch(e){}AP3={c:cat,d,abs:Object.assign({},(A[d]&&A[d].abs)||{}),nc:prNc0(cat,d),com:Object.assign({},(A[d]&&A[d].com)||{}),done:!!A[d]};go("view-appel")}
 let HEDIT=null,HEDF=false;
 function heroFor(c,d,t){const h=heroFor0(c,d,t);try{return h.replace(/<\/div>$/,heroEdit(c,d,t)+"</div>")}catch(e){return h}}
 function heroEdit(c,d,t){const x=cpRead()[c+"|"+d];const xo=x&&!x.del?x:null;const real=(CAL||[]).some(r=>rowIs(c,r)&&String(r.date).slice(0,10)===d);
@@ -5329,17 +5352,23 @@ function bilanHtml(L,S,TI){const nmax=lastPer();const n=JBP&&JBP<=nmax?JBP:nmax;
 let AP3=null;
 function appelDate(){const t=today();if(sched(cat,t))return t;for(let k=1;k<=10;k++){const d=addD(t,-k);if(sched(cat,d)&&!satMatch(cat,d))return d}return t}
 function vAppel(){const v=document.getElementById("view-appel");const L=(players(cat)||[]).slice().sort((a,b)=>shn(a).localeCompare(shn(b),"fr"));
-  if(!AP3||AP3.c!==cat){const d=appelDate();let A={};try{A=prAll(cat)||{}}catch(e){}AP3={c:cat,d,abs:Object.assign({},(A[d]&&A[d].abs)||{}),done:!!A[d]}}
-  const LAB={nex:"absent",exc:"excusé",bl:"blessé"},NX={undefined:"nex",nex:"exc",exc:"bl",bl:undefined};
-  const a=Object.values(AP3.abs);const na=a.filter(x=>x==="nex"||x==="exc").length,nb=a.filter(x=>x==="bl").length;
+  if(!AP3||AP3.c!==cat){const d=appelDate();let A={};try{A=prAll(cat)||{}}catch(e){}AP3={c:cat,d,abs:Object.assign({},(A[d]&&A[d].abs)||{}),nc:prNc0(cat,d),com:Object.assign({},(A[d]&&A[d].com)||{}),done:!!A[d]}}
+  if(!AP3.nc)AP3.nc=prNc0(AP3.c,AP3.d);if(!AP3.com)AP3.com={};
+  const LAB={nex:"absent",exc:"excusé",bl:"blessé",na:"pas attendu"},NX={undefined:"nex",nex:"exc",exc:"bl",bl:undefined},NXG={undefined:"nex",nex:"exc",exc:"bl",bl:"na",na:undefined};
+  const isG=p=>{try{return isGK(cat,p)}catch(e){return false}};const st=p=>AP3.abs[p]||(AP3.nc.includes(p)?"na":undefined);
+  const a=Object.values(AP3.abs);const na=a.filter(x=>x==="nex"||x==="exc").length,nb=a.filter(x=>x==="bl").length,nn=L.filter(p=>st(p)==="na").length;
+  const absL=L.filter(p=>AP3.abs[p]);
   v.innerHTML=dk(`<div class="eb">${AP3.d===today()?"Séance d'aujourd'hui":"Séance du "+dLong(AP3.d).replace(/\.$/,"")} · ${esc3(cat)}</div><div class="h">Présences</div>
-   <p class="sub">Tout le monde est présent. Touche un enfant : absent, puis excusé, puis blessé.</p>
-   <div class="j3call">${L.map(p=>{const k=AP3.abs[p];return `<button data-ap="${esc3(p)}" class="${k||""}">${esc3(pre2(p,L))}${k?`<small>${LAB[k]}</small>`:""}</button>`}).join("")}</div>
-   <div class="j3sum">${L.length-na-nb} présent${L.length-na-nb>1?"s":""}${na?` · ${na} absent${na>1?"s":""}`:""}${nb?` · ${nb} blessé${nb>1?"s":""}`:""}</div>
+   <p class="sub">Tout le monde est présent. Touche un enfant : absent, puis excusé, puis blessé.${L.some(isG)&&!nn?" Gardien 🧤 : un 4e toucher le met « pas attendu » (il ne compte pas).":""}</p>
+   ${nn?`<p class="j3gk">🧤 ${nn>1?"Les gardiens ne sont pas attendus":"Le gardien n'est pas attendu"} ce jour-là. Touche-le${nn>1?"s":""} s'${nn>1?"ils sont venus":"il est venu"}.</p>`:""}
+   <div class="j3call">${L.map(p=>{const k=st(p);return `<button data-ap="${esc3(p)}" class="${k||""}">${esc3(pre2(p,L))}${isG(p)?" 🧤":""}${k?`<small>${LAB[k]}</small>`:""}</button>`}).join("")}</div>
+   <div class="j3sum">${L.length-na-nb-nn} présent${L.length-na-nb-nn>1?"s":""}${na?` · ${na} absent${na>1?"s":""}`:""}${nb?` · ${nb} blessé${nb>1?"s":""}`:""}${nn?` · ${nn} pas attendu${nn>1?"s":""}`:""}</div>
+   ${absL.length?`<div class="j3com"><b>Un mot sur une absence ? <small>facultatif</small></b>${absL.map(p=>`<label><span>${esc3(pre2(p,L))} <i class="${AP3.abs[p]}">${LAB[AP3.abs[p]]}</i></span><input data-apc="${esc3(p)}" maxlength="140" enterkeyhint="done" placeholder="ex. a oublié son sac" value="${esc3(AP3.com[p]||"")}"></label>`).join("")}</div>`:""}
    <button class="btn yb" data-apsave>${AP3.done?"Mettre à jour les présences":"Enregistrer les présences"}</button>
    <button class="btn dkc" data-apother style="margin-top:8px">Une autre séance ›</button>`);
-  v.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const p=b.dataset.ap;const n=NX[AP3.abs[p]];if(n)AP3.abs[p]=n;else delete AP3.abs[p];vAppel()});
-  v.querySelector("[data-apsave]").onclick=()=>{const c=AP3.c,d=AP3.d,abs=Object.assign({},AP3.abs);const bk=AP3.back;presSave(c,d,abs).then(ok=>{toast(ok?"Présences enregistrées":"Présences gardées sur ce téléphone : l'envoi au club sera retenté");AP3=null;if(bk){EV3="pres";go("view-evaluer")}else go("view-home")})};
+  v.querySelectorAll("[data-ap]").forEach(b=>b.onclick=()=>{const p=b.dataset.ap;const k=st(p);const n=(isG(p)||k==="na"?NXG:NX)[k];AP3.nc=AP3.nc.filter(x=>x!==p);delete AP3.abs[p];if(n==="na")AP3.nc.push(p);else if(n)AP3.abs[p]=n;const y=scrollY;vAppel();scrollTo(0,y)});
+  v.querySelectorAll("[data-apc]").forEach(i=>{i.oninput=()=>{AP3.com[i.dataset.apc]=i.value};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i.blur()}}});
+  v.querySelector("[data-apsave]").onclick=()=>{const c=AP3.c,d=AP3.d,abs=Object.assign({},AP3.abs);const bk=AP3.back;presSave(c,d,abs,{nc:AP3.nc,com:AP3.com}).then(ok=>{toast(ok?"Présences enregistrées":"Présences gardées sur ce téléphone : l'envoi au club sera retenté");AP3=null;if(bk){EV3="pres";go("view-evaluer")}else go("view-home")})};
   v.querySelector("[data-apother]").onclick=()=>{AP3=null;EV3="pres";go("view-evaluer")}}
 
 /* 29/11 : toutes les séances de la saison, chacune se corrige dans l'écran Présences (plus d'ancien écran) */
@@ -6104,6 +6133,7 @@ body.n3 .prname span:nth-child(2){color:#F3F6FA}
 body.n3 .prck{background:#1E575A;color:#71F4BB}
 body.n3 .prrow.off small{color:#FE9367}
 body.n3 .prmot button{background:#17304F;color:#F3F6FA}
+body.n3 .prcom input{background:#0E2440;border-color:#2A4A70;color:#fff}body.n3 .prgk{background:#17304F;color:#DCE5F1}body.n3 .prcm{color:#9FB3CC}body.n3 .prmot button.on.na{background:#4A6A90}body.n3 .prrow.na .prck{background:#4A6A90}body.n3 .prrow.na small{color:#9FB3CC!important}
 body.n3 .prt .tval b.ok,body.n3 .prt td.ok b{color:#71F4BB}
 body.n3 .prt td.ko b{color:#FE9367}
 body.n3 .prpill{background:#1D3A5E;color:#FFD266;box-shadow:inset 0 0 0 1.5px rgba(242,194,0,.75)}
