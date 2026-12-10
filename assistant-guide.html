@@ -169,6 +169,7 @@ body:not(.m-ch) #wiz{display:none}
 #altd .al-c{margin:4px 0 8px;color:var(--mut);font-size:14px}#altd .al-l{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--y);text-transform:uppercase;letter-spacing:.08em}
 #altd .al-it{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;min-height:52px;margin:0 0 6px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#fff;padding:8px 12px;font:inherit;cursor:pointer}
 #altd .al-it b{font-size:15px}#altd .al-it small{color:var(--mut);font-size:12.5px}
+.al-f{display:flex;gap:6px;margin:0 0 8px}.al-sc{overflow-x:auto;scrollbar-width:none;margin:8px -12px 0;padding:0 12px}.al-sc::-webkit-scrollbar{display:none}.al-sc button{flex:0 0 auto!important;padding:0 12px}.al-th button{font-weight:600;min-height:34px;font-size:13.5px}.al-tg{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:3px;margin:4px 0 2px}.al-tg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:700;padding:7px 4px;border-radius:8px;cursor:pointer}.al-tg button.on{background:var(--card2,#2A4A70);color:#fff}.al-more{width:100%;min-height:42px;border-radius:12px;border:1px dashed rgba(255,255,255,.25);background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:2px}.al-f button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.al-f button.on{background:var(--y);color:#0E2440;border-color:var(--y)}
 #altd input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid var(--line);background:#0E2440;color:#fff;padding:0 12px;font:inherit;font-size:16px;margin-bottom:8px}
 #altd .al-cr{width:100%;min-height:50px;margin-top:10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .grp{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
@@ -277,6 +278,7 @@ details.lib2{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}d
 .dh-cta{min-height:58px;border:0;border-radius:16px;background:var(--y);color:#0E2440;font:800 23px "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer;width:100%}
 .dh-alt{min-height:58px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:25px;cursor:pointer}
 .dh-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:12px}.dh-links button{border:0;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:40px}
+.dh-sep{color:var(--mut);align-self:center}
 .dh-ready{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(126,224,168,.12);border:1px solid rgba(126,224,168,.4);border-radius:16px;padding:12px 14px;margin-bottom:8px}.dh-ready b{display:block;color:#7EE0A8;font-size:15.5px}.dh-ready small{color:#DCE5F1;font-size:14px}.dh-ready button{border:0;border-radius:12px;background:#7EE0A8;color:#0E2440;font:inherit;font-weight:800;padding:10px 14px;cursor:pointer}
 .dh-or{font-size:14.5px;color:var(--mut);margin:4px 0 8px}
 .dh-shim::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);animation:dhs 1s infinite}@keyframes dhs{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
@@ -1118,19 +1120,47 @@ function xpAlts(i,j){const se=S.se;const x=se.blocks[i];const curId=j==null?x.id
   const th=se.brief.th&&se.brief.th.length?se.brief.th:(cur.th||[]);const used=usedIds(se);
   const pool=LIB.filter(l=>inPlay(l,cat)&&l.type===type&&l.id!==curId&&!used.includes(l.id)&&l.id!=="match").sort((p,q)=>score(q,th)-score(p,th));const out=[];
   for(const l of pool){if(out.length>=4)break;if(sameFam(l.nom,cur.nom)||out.some(o=>sameFam(o.nom,l.nom)))continue;out.push(l)}return out}
+/* 10/12 : changer d'atelier = un seul écran : recherche, catégorie, d'où vient l'atelier (club, FFF, académies, entraîneurs) et thème. Sans filtre : les plus proches d'abord */
+const AF={o:"all",th:"",allc:false,moi:false};
+const SRCD={"La Masia (Espagne)":"La Masia · Barça"};
+function srcOf(l){if(l.club)return {f:"club",n:l.by?"par "+l.by:"créé au club"};const m=String(l.html||"").match(/class="fs">Source : ([^<]+)</);const n=m?m[1].trim():"";
+  if(/Pau FC/i.test(n))return {f:"club",n:"Pau FC Academy"};if(/FFF|Équipe de France/i.test(n))return {f:"fff",n};if(/Guardiola|Klopp|Luis Enrique|Simeone|Boothroyd|Mourinho|Ancelotti|Bielsa/i.test(n))return {f:"coach",n};
+  if(!n||/classique|francophone/i.test(n))return {f:"autre",n};return {f:"acad",n:SRCD[n]||n}}
+const AFO=[["all","Tous"],["club","Club"],["fff","FFF"],["acad","Académies"],["coach","Entraîneurs"]];
+let ALF="cat";
 function xpSheet(i,j){/* 1/12 soir : plus de fenêtre, le choix s'ouvre sous l'atelier */const host=j==null?out.querySelector(`#b${i} .alt`):out.querySelector(`[data-st="${i}-${j}"] .alt`);if(!host)return;const ex=out.querySelector(".altin");if(ex){const same=ex.dataset.k===i+"-"+j;ex.remove();if(same)return}const dlg=document.createElement("div");dlg.id="altd";dlg.className="altin";dlg.dataset.k=i+"-"+j;dlg.close=()=>dlg.remove();host.insertAdjacentElement("afterend",dlg);
-  const se=S.se;const x=se.blocks[i];const cur=getL(j==null?x:x.stations[j]);const cat=se.brief.cat;const alts=xpAlts(i,j);
-  const row=l=>`<button class="al-it" data-alpick="${escH(l.id)}"><b>${escH(l.nom||(l.at&&l.at.nom)||"")}</b><small>${escH((l.th||[]).map(t=>THN[t]||t).slice(0,3).join(" · "))}</small></button>`;
+  const se=S.se;const x=se.blocks[i];const cur=getL(j==null?x:x.stations[j]);const cat=se.brief.cat;const alts=xpAlts(i,j);const curId=cur&&cur.id;
+  const me=(()=>{try{return JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").who||""}catch(e){return ""}})();
+  const sth=(se.brief.th&&se.brief.th.length?se.brief.th:(cur&&cur.th)||[]);
+  const row=l=>{const o=srcOf(l);return `<button class="al-it" data-alpick="${escH(l.id)}"><b>${escH(l.nom||"")}</b><small>${escH([o.n,(l.th||[]).map(t=>THN[t]||t).slice(0,2).join(" · ")].filter(Boolean).join(" · "))}${AF.allc&&!inPlay(l,cat)?" · "+escH((l.cats||[]).join(" "))  :""}</small></button>`};
+  const pool=()=>{const used=usedIds(se);const okC=l=>AF.allc||inPlay(l,cat);return LIB.filter(l=>l.id!=="match"&&l.id!==curId&&!used.includes(l.id)&&okC(l)).concat(CLUB.filter(c=>c&&c.at&&c.id!==curId&&!used.includes(c.id)&&okC(c)).map(c=>({id:c.id,nom:c.at.nom,th:c.at.th||[],cats:c.cats||[],club:true,by:c.by||""})))};
+  const thAll=()=>{const n={};pool().forEach(l=>(l.th||[]).forEach(t=>n[t]=(n[t]||0)+1));return sth.filter(t=>n[t]).concat(Object.keys(n).filter(t=>!sth.includes(t)).sort((a,b)=>n[b]-n[a]))};
   dlg.innerHTML=`<div class="al-h"><b>Changer d'atelier</b><button class="al-x" aria-label="Fermer">✕</button></div><p class="al-c">Remplace « ${escH(cur?cur.nom:"")} » · ${escH(x.role||"Atelier tournant")}</p>
-   <div class="al-l">Ateliers proches</div>${alts.map(row).join("")||`<p class="al-c">Pas d'autre atelier proche pour ${escH(cat)}.</p>`}
-   <div class="al-l">Chercher dans la bibliothèque</div><input id="alq" type="search" placeholder="ex. rondo, 1 contre 1, frappe" autocomplete="off"><div id="alr"></div>
-   <button class="al-cr" data-alcr="1">＋ Créer un atelier</button>`;
+   <input id="alq" type="search" placeholder="Chercher : rondo, 1 contre 1, frappe…" autocomplete="off">
+   <div class="al-f al-sc" id="alfo"></div><div class="al-f al-sc al-th" id="alft"></div>
+   <div class="al-tg"><button data-alc="0" class="${AF.allc?"":"on"}">Pour ${escH(cat)}</button><button data-alc="1" class="${AF.allc?"on":""}">Toutes catégories</button></div>
+   <div id="alr"></div><button class="al-cr" data-alcr="1">＋ Créer un atelier</button>`;
   const pick=id=>{if(j==null){x.k="lib";x.id=id;delete x.at;x.seen=(x.seen||[]).concat(id)}else x.stations[j]=id;dlg.close();const y=scrollY;save();render([i]);scrollTo(0,y);const L=findId(id);bubble(`J'ai mis <b>« ${escH(L?L.nom:"")} »</b> à la place.`)};
-  const bind=()=>dlg.querySelectorAll("[data-alpick]").forEach(b=>b.onclick=()=>pick(b.dataset.alpick));bind();
+  const q=dlg.querySelector("#alq");
+  const draw=()=>{const v=nrm(q.value.trim());const P=pool();
+    dlg.querySelector("#alfo").innerHTML=AFO.map(([k,l])=>`<button data-alo="${k}" class="${AF.o===k?"on":""}">${l}</button>`).join("")+(AF.o==="club"?`<button data-alm="1" class="${AF.moi?"on":""}">Les miens</button>`:"");
+    dlg.querySelector("#alft").innerHTML=`<button data-alt="" class="${AF.th?"":"on"}">Tous les thèmes</button>`+thAll().map(t=>`<button data-alt="${t}" class="${AF.th===t?"on":""}">${escH(THN[t]||t)}${sth.includes(t)?" ★":""}</button>`).join("");
+    const plain=AF.o==="all"&&!AF.th&&v.length<2&&!AF.allc;let L=P.filter(l=>(AF.o==="all"||srcOf(l).f===AF.o)&&(!AF.moi||AF.o!=="club"||(l.club&&me&&nrm(l.by||"")===nrm(me)))&&(!AF.th||(l.th||[]).includes(AF.th))&&(v.length<2||nrm(l.nom).includes(v)));
+    const th=AF.th?[AF.th]:sth;L.sort((a,b)=>score(b,th)-score(a,th)||ownCat(b,cat)-ownCat(a,cat));
+    let h="";if(plain&&alts.length){h+=`<div class="al-l">Les plus proches</div>${alts.map(row).join("")}`;const ids=alts.map(a=>a.id);L=L.filter(l=>!ids.includes(l.id));h+=`<div class="al-l">Tous les ateliers pour ${escH(cat)} · ${L.length}</div>`}
+    else h+=`<div class="al-l">${L.length} atelier${L.length>1?"s":""}</div>`;
+    const N=AF.lim||12;h+=L.slice(0,N).map(row).join("")||`<p class="al-c">${AF.moi?"Tu n'as pas encore créé d'atelier.":"Rien pour ces filtres."} ${!AF.allc?"Essaie « Toutes catégories », ou crée-le.":"Crée-le avec « Créer un atelier »."}</p>`;
+    if(L.length>N)h+=`<button class="al-more" data-almore>Voir ${Math.min(20,L.length-N)} de plus</button>`;
+    dlg.querySelector("#alr").innerHTML=h;bind()};
+  const bind=()=>{dlg.querySelectorAll("[data-alpick]").forEach(b=>b.onclick=()=>pick(b.dataset.alpick));
+    dlg.querySelectorAll("[data-alo]").forEach(b=>b.onclick=()=>{AF.o=b.dataset.alo;if(AF.o!=="club")AF.moi=false;AF.lim=0;draw();try{n3ev("atelier:filtre:"+AF.o)}catch(e){}});
+    dlg.querySelectorAll("[data-alm]").forEach(b=>b.onclick=()=>{AF.moi=!AF.moi;AF.lim=0;draw()});
+    dlg.querySelectorAll("[data-alt]").forEach(b=>b.onclick=()=>{AF.th=b.dataset.alt;AF.lim=0;draw()});
+    dlg.querySelectorAll("[data-almore]").forEach(b=>b.onclick=()=>{AF.lim=(AF.lim||12)+20;draw()})};
+  dlg.querySelectorAll("[data-alc]").forEach(b=>b.onclick=()=>{AF.allc=b.dataset.alc==="1";dlg.querySelectorAll("[data-alc]").forEach(y=>y.classList.toggle("on",y===b));AF.lim=0;draw()});
+  q.oninput=()=>{AF.lim=0;draw()};AF.lim=0;draw();
   dlg.querySelector(".al-x").onclick=()=>dlg.close();dlg.querySelector("[data-alcr]").onclick=()=>{dlg.close();CRTGT={i,j};libOpen("cr");try{$("libs").innerHTML="Une fois créé, il prendra sa place dans ta séance."}catch(e){}};
-  const q=dlg.querySelector("#alq");q.oninput=()=>{const v=nrm(q.value.trim());const r=$("alr");if(v.length<2){r.innerHTML="";return}
-    const L=LIB.filter(l=>inPlay(l,cat)&&l.id!=="match"&&nrm(l.nom).includes(v)).concat(CLUB.filter(c=>inPlay(c,cat)&&nrm(c.at.nom).includes(v)).map(c=>({id:c.id,nom:c.at.nom,th:c.at.th||[]}))).slice(0,8);
-    r.innerHTML=L.length?L.map(row).join(""):`<p class="al-c">Rien trouvé. Crée-le avec « Créer un atelier ».</p>`;bind()};
+  try{const pr=clubLoad();if(pr&&pr.then)pr.then(()=>{if(dlg.isConnected)draw()})}catch(e){}
   setTimeout(()=>dlg.scrollIntoView({block:"nearest",behavior:"smooth"}),30);n3ev("atelier:plus")}
 /* ateliers tournants : groupes de niveau proposés par Progression */
 /* 1/12 soir : groupes d'enfants sur toute séance (tournants = groupes des ateliers ; sinon groupes du jour) */
@@ -1550,7 +1580,7 @@ function libShow(id){const box=document.querySelector(`[data-li="${id}"] .lv`);i
   const d=box.querySelector("[data-ld]");d.onclick=async()=>{if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Sûr ? Touche encore pour retirer";return}CLUB=CLUB.filter(x=>x.id!==id);saveClub();libList();try{await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({ai:1,act:"del",id})})}catch(e){}}}
 function crTab(t){CRTAB=t;document.querySelectorAll("#crtab [data-crt]").forEach(b=>b.classList.toggle("on",b.dataset.crt===t));document.querySelectorAll("#libd [data-crp]").forEach(d=>d.hidden=d.dataset.crp!==t);$("libn").hidden=t==="txt"}let CRTAB="txt";
 $("crtab").onclick=e=>{const b=e.target.closest("[data-crt]");if(b)crTab(b.dataset.crt)};
-function libOpen(m){try{crFff()}catch(e){}$("libh").textContent=m==="list"?"Les ateliers du club":"Créer un atelier";LIBO();$("libdet").open=m==="list";if(m!=="list")crTab(m==="lnk"||m==="fic"?m:CRTAB);try{n3ev("atelier:ouvre:"+m)}catch(e){}if(m==="list")setTimeout(()=>{try{$("libdet").scrollIntoView({block:"start"})}catch(e){}},60)}
+function libOpen(m){try{crFff()}catch(e){}$("libh").textContent=m==="list"?"Les ateliers du club":"Créer un atelier";LIBO();/* 10/12 (Kylian) : en mode liste, la liste des ateliers du club passe en premier, la création en dessous */try{const d=$("libdet"),hd=document.querySelector("#libd .lh");if(m==="list"){hd.after(d);d.querySelector("summary").innerHTML='📚 Les ateliers du club <span id="libcount"></span>';libList(true)}else{$("libd").appendChild(d)}}catch(e){}$("libdet").open=m==="list";if(m!=="list")crTab(m==="lnk"||m==="fic"?m:CRTAB);try{n3ev("atelier:ouvre:"+m)}catch(e){}if(m==="list")setTimeout(()=>{try{$("libd").scrollTop=0}catch(e){}},60)}
 $("libb").onclick=()=>{const c=(S.se&&S.se.brief.cat)||grpCat()||(()=>{try{return JSON.parse(localStorage.getItem("paufc-tests-app")||"{}").cat}catch(e){return ""}})();$("libc").innerHTML=["U7","U8","U9","U10","U11","U12","U13","U14","U15","U16","U17","U18"].map(x=>`<button data-c="${x}" class="${x===c?"on":""}">${x}</button>`).join("");$("libc").querySelectorAll("button").forEach(b=>b.onclick=()=>b.classList.toggle("on"));crDraw();libList();if(!$("libd").open)$("libd").showModal();clubLoad()};
 const LIBO=$("libb").onclick;$("libb").onclick=()=>libOpen("list");$("hcr").onclick=()=>libOpen("cr");
 $("libx").onclick=()=>{CRTGT=null;$("libd").close()};
