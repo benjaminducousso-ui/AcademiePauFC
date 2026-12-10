@@ -858,10 +858,11 @@ body.n3 #bilanPer .btn[aria-pressed="true"]{background:#F2C200!important;color:#
 #n3view .eqr{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}#n3view .eqr>b{display:block}#n3view .eqr>small{display:block;color:#AFC0D6;font-size:13px}#n3view .eqr small.w{color:#FFB870;margin-top:6px}
 #n3view .eqr .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#n3view .eqr .vchips button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#fff;border-radius:999px;padding:7px 12px;font:600 14px inherit;min-width:52px}#n3view .eqr .vchips button.on{background:#F5C400;color:#0E2440;border-color:#F5C400}
 
+/* 10/12 soir : détail de « Ma semaine » */
+.n3wl{margin:-4px 0 12px}.n3wr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#17304F;color:#fff;border-radius:12px;padding:9px 12px;margin:0 0 6px;font:inherit;cursor:pointer}.n3wr span{width:24px;text-align:center;font-size:16px}.n3wr b{font-size:14.5px}.n3wr small{flex:1;color:#AFC0D6;font-size:13px;text-align:right}.n3wr i{font-style:normal;color:#8FA6C4;font-size:18px}.n3wr.ok{background:transparent;border:1px solid #23446B}.n3wr.ok span{color:#8FE0B5;font-weight:900}
+.n3wd>summary{cursor:pointer;color:#AFC0D6;font-size:13.5px;font-weight:700;padding:6px 2px;list-style:none}.n3wd>summary::before{content:"▸ "}.n3wd[open]>summary::before{content:"▾ "}
 /* 10/12 soir : carte du jour en carrousel */
-.n3car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}.n3car::-webkit-scrollbar{display:none}
-.n3cs{flex:0 0 calc(100% - 26px);scroll-snap-align:center;display:flex}.n3cs>.n3hero{margin:0;width:100%;box-sizing:border-box}
-.n3dots{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px 0 12px}.n3dots i{width:7px;height:7px;border-radius:50%;background:#2A4A70}.n3dots i.on{background:#F2C200;width:18px;border-radius:4px}.n3dots span{font-size:12px;color:#8FA6C4;margin-left:6px}
+.n3also{margin-top:12px;border-top:1px solid rgba(14,36,64,.18);padding-top:8px}.n3also>b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A4600;margin-bottom:4px}.n3also button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:rgba(255,255,255,.45);border-radius:12px;padding:9px 12px;margin:6px 0 0;color:#0E2440;font:inherit;cursor:pointer}.n3also span{flex:1;font-weight:800;font-size:15px}.n3also small{display:none}.n3also i{font-style:normal;font-size:20px;font-weight:800}
 /* 10/12 : match et temps de jeu */
 .n3wkw{display:flex;align-items:stretch;gap:6px;margin:6px -16px 12px 0}.n3wkw>#n3wk{flex:1;min-width:0;margin:0 0 0 -16px;padding-right:4px}
 .n3add{flex:0 0 52px;border:2px dashed #F2C200;background:#0E2440;color:#F2C200;border-radius:12px;font:inherit;font-size:24px;font-weight:900;line-height:1;cursor:pointer;margin-right:16px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.n3add small{font-size:10px;font-weight:800;color:#F2C200}.n3add.on{background:#F2C200;color:#0E2440}.n3add.on small{color:#0E2440}
@@ -5024,7 +5025,9 @@ function prepBtns(c,d){const o=draftOf(c);if(!o)return `<div class="n3pw"><butto
 /* 10/12 : la carte du jour (aujourd'hui) choisit seule la chose à faire maintenant, selon l'heure, la séance, les matchs et ce qui est en retard (toujours en jaune) */
 /* 10/12 soir (Benjamin) : la carte du jour montre jusqu'à 3 choses à faire, dans l'ordre, et on glisse de l'une à l'autre (toujours en jaune) */
 const compoOK=f=>!!(f&&(f.m||[]).some(x=>x.players&&x.players.length)&&f.sentRtj&&(f.ts||0)<=f.sentRtj+3000);
-function heroCar(C){C=C.slice(0,3);if(C.length<2)return C[0]||"";return `<div class="n3car" id="n3car">${C.map((x,i)=>`<div class="n3cs">${i===0?x.replace(/<\/div>$/,"<!--HE--></div>"):x}</div>`).join("")}</div><div class="n3dots">${C.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}<span>${C.length} choses à faire · glisse</span></div>`}
+var HCARI=0;function heroCar(C){C=C.slice(0,3);if(C.length<2)return C[0]||"";const k=Math.min(HCARI,C.length-1);const tx=x=>{const h=(x.match(/<h2>([\s\S]*?)<\/h2>/)||[])[1]||"";const e=(x.match(/<div class="n3eb"[^>]*>([\s\S]*?)<\/div>/)||[])[1]||"";return [h.replace(/<[^>]+>/g,""),e.replace(/<[^>]+>/g,"")]};
+  const others=C.map((x,i)=>i).filter(i=>i!==k);const list=`<div class="n3also"><b>Aussi à faire</b>${others.map(i=>{const [h,e]=tx(C[i]);return `<button data-hcar="${i}"><span>${h}</span><small>${e}</small><i>›</i></button>`}).join("")}</div>`;
+  return C[k].replace(/<\/div>$/,list+"<!--HE--></div>")}
 function heroToday(c,t,K,thL){const hr=new Date().getHours();const P=perNow(t);const dm=d=>dLong(d).split(" ").slice(0,2).join(" ");
   const F1='<span class="n3flag">⚠️ À faire en priorité</span>',F2='<span class="n3flag">✓ Tout est à jour</span>';
   const C=[];const card=(fl,eb,h,p,btns)=>{const x=`<div class="n3hero">${fl||""}<div class="n3eb" style="margin:0;color:#5A4600">${eb}</div><h2>${h}</h2>${p?`<p>${p}</p>`:""}${btns}</div>`;C.push(x);return x};
@@ -5075,16 +5078,16 @@ function mtCard(x,t){const m=x.r;return `<div class="n3card j3mrem"><div class="
 function mtBind(v,c,after){v.querySelectorAll("[data-mtx]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sûr ? La fiche ne sera pas faite";return}set("n3mtx_"+c+"_"+b.dataset.mtx,1);after()});
   v.querySelectorAll("[data-mfd]").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.dataset.mfd;const dr=get("n3mw_"+c,null);if(dr&&dr.date===d)mwOpen(dr);else mwNew(d,b.dataset.mtm||null)})}
 /* 10/12 : accueil éducateur modernisé (choix de Benjamin) : sous la carte du moment, « Ma semaine » en anneau, 4 tuiles (Séance, Présences, Match, Étoiles), puis le groupe en 3 chiffres, UN conseil et les enfants à surveiller */
-function homeWeek(c,t,P,st,MT2,miss){const mon=weekKey(t),T=[];const dm=d=>dLong(d).split(" ").slice(0,2).join(" ");
+function homeWeek(c,t,P,st,MT2,miss){const mon=weekKey(t),T=[],IT=[];const dm=d=>dLong(d).split(" ").slice(0,2).join(" ");
   const noM=typeof MT_NOMATCH!=="undefined"&&MT_NOMATCH.includes(c);const vac=d=>typeof prVac==="function"&&prVac(d);
   /* séances de la semaine encore à venir (aujourd'hui compris) : préparées ou non */
   const sd=[];for(let k=0;k<7;k++){const d=addD(mon,k);if(d>=t&&sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!vac(d))sd.push(d)}
-  sd.forEach(d=>T.push(!!seOf(c,d)));
+  sd.forEach(d=>{const se=seOf(c,d);T.push(!!se);IT.push([!!se,"🎤",`Séance ${d===t?"d'aujourd'hui":dm(d)}`,se?esc3(se.title):"à préparer",`data-thd="${d}"`])});
   /* appels des séances passées de la semaine */
-  for(let k=0;k<7;k++){const d=addD(mon,k);if(d<t&&sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!vac(d))T.push(presDone(c,d))}
+  for(let k=0;k<7;k++){const d=addD(mon,k);if(d<t&&sched(c,d)&&!satMatch(c,d)&&!calOf(c,d).length&&!vac(d)){const ok=presDone(c,d);T.push(ok);IT.push([ok,"📋",`Présences ${dm(d)}`,ok?"notées":"pas notées",`data-prd="${d}"`])}}
   /* match : compo du prochain match (7 jours), fiches à remplir */
   const md=noM?null:nextMatchDay(c,t);const mdOk=md&&(new Date(md)-new Date(t))/864e5<=7;const cf0=mdOk?compoGet(c,md):null;const cDone=mdOk&&compoOK(cf0);const cSt=!!(cf0&&(cf0.m||[]).some(x=>x.players.length));
-  if(mdOk)T.push(!!cDone);(MT2||[]).forEach(()=>T.push(false));
+  if(mdOk){T.push(!!cDone);IT.push([!!cDone,"⚽",`Compo ${dm(md)}`,cDone?"validée":cSt?"commencée, à valider":"à faire",`data-tcompo="${md}"`])}(MT2||[]).forEach(x=>{T.push(false);IT.push([false,"⚽",`Fiche de match ${dm(x.d)}`,"à remplir",`data-mfd="${x.d}"`])});
   const tot=T.length,dn=T.filter(Boolean).length;
   const r=26,C=2*Math.PI*r,pc=tot?dn/tot:1;
   const ring=`<div class="n3wk2"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="#1D3A5E" stroke-width="8"/>${pc>0?"":"<!--"}<circle cx="32" cy="32" r="${r}" fill="none" stroke="#F2C200" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*pc).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/>${pc>0?"":"-->"}<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${tot?dn+"/"+tot:"✓"}</text></svg><div><b>${tot?`Ma semaine : ${dn} sur ${tot}`:"Ma semaine"}</b><small>${!tot?"Rien de prévu cette semaine":dn===tot?"Tout est à jour ✓":`Encore ${tot-dn} chose${tot-dn>1?"s":""} à faire`}</small></div></div>`;
@@ -5103,11 +5106,16 @@ function homeWeek(c,t,P,st,MT2,miss){const mon=weekKey(t),T=[];const dm=d=>dLong
     let av=null,avp=null;try{const lp=lastPerC(c);if(lp){const G=catFam(c,lp);if(G.avg!=null){av=G.avg;avp=lp}}}catch(e){}
     const L=players(c)||[];const sw=[];S.rows.filter(x=>x.flagP).forEach(x=>sw.push(["🟠",`${pre2(x.p,L)} · ${Math.round(x.pct*100)} % de présence`,`${x.ab.nex+x.ab.exc} absence${x.ab.nex+x.ab.exc>1?"s":""} sur la période`]));
     const A=prAll(c);const last=Object.keys(A).filter(d=>A[d]&&!A[d].del&&d>=addD(t,-21)).sort().slice(-3);L.forEach(p=>{if(last.length&&last.some(d=>(A[d].abs||{})[p]==="bl")&&!sw.some(x=>x[1].startsWith(pre2(p,L)+" ")))sw.push(["🩹",`${pre2(p,L)} · blessé`,"Ne compte pas dans l'assiduité"])});
+    /* 10/12 soir : temps de jeu (nettement moins que les autres) et étoiles pas encore notées */
+    try{const pv=S.rows.filter(x=>x.ptn>=2&&x.ptp!=null);const pm=pv.length?pv.reduce((a,x)=>a+x.ptp,0)/pv.length:null;pv.filter(x=>pm!=null&&x.ptp<pm-.15).sort((a,b)=>a.ptp-b.ptp).slice(0,2).forEach(x=>sw.push(["⏱",`${pre2(x.p,L)} · joue ${Math.round(x.ptp*100)} % du temps`,`Moyenne du groupe : ${Math.round(pm*100)} % · à regarder pour les prochaines rotations`]))}catch(e){}
+    try{const nn=L.filter(p=>!filled(store.evals[key(c,p,P.n)]));const left=Math.round((new Date(P.to)-new Date(t))/864e5);if(nn.length&&nn.length<L.length&&left<=45)sw.push(["⭐",nn.length<=3?nn.map(p=>pre2(p,L)).join(", "):`${nn.length} enfants`,`Pas encore noté${nn.length>1?"s":""} en P${P.n} · fin le ${dLong(P.to).split(" ").slice(1,3).join(" ")}`,`data-tev="etoiles"`])}catch(e){}
     let tip="";try{const Cn=conseils();const o=Cn.out.find(x=>x.k==="prio")||Cn.out.find(x=>x.k==="niv")||Cn.out.find(x=>x.k==="grp");if(o)tip=`<div class="n3tip1"><span class="eb2">Le conseil de la semaine</span><b>${esc3(o.h)}</b><small>${esc3(o.s)}</small>${o.q?`<button class="n3btn y" data-prep="${Cn.out.indexOf(o)}">🎤 Ma prochaine séance là-dessus</button>`:""}</div>`}catch(e){}
     grp=`<div class="n3eb">Mon groupe</div><div class="n3card"><div class="n3kpi2"><div><b>${as!=null?as+" %":"–"}</b><small>présence</small></div><div><b>${av!=null?fr1(av)+" ★":"–"}</b><small>étoiles${avp?" P"+avp:""}</small></div><div><b>${noM?"–":S.Ncat}</b><small>match${S.Ncat>1?"s":""}</small></div></div>${tip}<button class="n3btn gh" data-hbil style="margin-top:8px">Bilan du groupe et tous les conseils ›</button></div>
-    ${sw.length?`<div class="n3eb">À surveiller</div><div class="n3card">${sw.slice(0,3).map(x=>`<div class="n3row n3sw tap" data-go="view-joueurs"><div class="ic">${x[0]}</div><div><b>${esc3(x[1])}</b><small>${esc3(x[2])}</small></div><span class="go">›</span></div>`).join("")}</div>`:""}`}catch(e){console.error(e)}
+    <div class="n3eb">À surveiller</div><div class="n3card">${sw.slice(0,4).map(x=>`<div class="n3row n3sw tap" ${x[3]||'data-go="view-joueurs"'}><div class="ic">${x[0]}</div><div><b>${esc3(x[1])}</b><small>${esc3(x[2])}</small></div><span class="go">›</span></div>`).join("")||`<div class="n3row"><div class="ic">✓</div><div><b>Rien à signaler</b><small>Présence, blessures, temps de jeu et étoiles : tout va bien.</small></div></div>`}</div>`}catch(e){console.error(e)}
+  const row=x=>`<button class="n3wr${x[0]?" ok":""}" ${x[4]}><span>${x[0]?"✓":x[1]}</span><b>${x[2]}</b><small>${x[3]}</small><i>›</i></button>`;const todo=IT.filter(x=>!x[0]),dn2=IT.filter(x=>x[0]);
+  const wl=IT.length?`<div class="n3wl">${todo.map(row).join("")}${dn2.length?`<details class="n3wd"${todo.length?"":" open"}><summary>Fait cette semaine (${dn2.length})</summary>${dn2.map(row).join("")}</details>`:""}</div>`:"";
   return `${ring}<div class="n3tiles">${tS}${tP}${tM}${tE}</div>${grp}`}
-function vHome(){pull([cat]);try{mtLoad()}catch(e){}sePull(cat);const c=cat,t=today(),P=perNow(t);if(HCAT!==c){HCAT=c;HSEL=null}
+function vHome(){pull([cat]);try{mtLoad()}catch(e){}sePull(cat);const c=cat,t=today(),P=perNow(t);if(HCAT!==c){HCAT=c;HSEL=null;HCARI=0}
   if(!HSEL)HSEL=t;/* 10/12 : la carte d'aujourd'hui choisit elle-même quoi montrer (prochaine séance comprise) */
   const hero=heroFor(c,HSEL,t);
   /* rappels */
@@ -5127,7 +5135,7 @@ function vHome(){pull([cat]);try{mtLoad()}catch(e){}sePull(cat);const c=cat,t=to
   {const ab=v.querySelector("[data-addev]");if(ab)ab.onclick=()=>{ADDEV=ADDEV?null:{typ:null,d:HSEL&&HSEL>=t?HSEL:t};HEDIT=null;try{ulog("c:addev")}catch(e){}vHome()}}
   v.querySelectorAll(".n3tiles [data-live]").forEach(b=>b.onclick=()=>{const i=b.dataset.live.indexOf("|");openLive(b.dataset.live.slice(0,i),b.dataset.live.slice(i+1))});
   const bindHero=()=>{const H=v.querySelector("#n3hero");
-    {const cr=H.querySelector("#n3car");if(cr){const D=H.querySelectorAll(".n3dots i");cr.addEventListener("scroll",()=>{const k=Math.round(cr.scrollLeft/Math.max(1,cr.firstElementChild.offsetWidth+10));D.forEach((x,i)=>x.classList.toggle("on",i===k))},{passive:true})}}
+    H.querySelectorAll("[data-hcar]").forEach(b=>b.onclick=()=>{HCARI=+b.dataset.hcar;pickDay(HSEL||t,false);try{window.scrollTo({top:H.getBoundingClientRect().top+scrollY-80,behavior:"smooth"})}catch(e){}});
     H.querySelectorAll("[data-live]").forEach(b=>b.onclick=()=>{const i=b.dataset.live.indexOf("|");openLive(b.dataset.live.slice(0,i),b.dataset.live.slice(i+1))});
     H.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{addSync();ADDEV.typ=b.dataset.at;pickDay(ADDEV.d,false)});
     H.querySelectorAll("[data-afe]").forEach(b=>b.onclick=()=>{addSync();ADDEV.ext=b.dataset.afe==="1";pickDay(ADDEV.d,false)});
