@@ -1249,7 +1249,9 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.sedel!=null){if(!delArm(t,"Effacer ? Touche encore pour confirmer"))return;const se=S.se;if(!se)return;const h=(S.xhist||[]).find(x=>x.id===S.seKey)||null;S.xhist=(S.xhist||[]).filter(x=>x.id!==S.seKey);let plan=null;
     try{const pd=(typeof PLAN_MINE!=="undefined"&&PLAN_MINE)||planOf();if(pd){plan=pd;planDel(se.brief.cat,pd);PLAN_MINE=null}}catch(_){}
     DELTRASH={se,h,key:S.seKey,plan};if(S.last===se)S.last=null;S.se=null;hNewSeance();save();try{n3ev("seance:effacee")}catch(_){}render();scrollTo(0,0);
-    bubble(`🗑 Séance effacée${plan?` et retirée du calendrier du ${escH(dLab(plan))}`:""}. <button class="undo1" data-delundo="1">↩ Annuler</button>`)}},true);
+    let more="";if(!plan){try{const nx=dhNext();if(nx&&nx.d&&nx.se)more=`<br>📅 La séance rangée le <b>${escH(dLab(nx.d))}</b> (${escH(nx.se.title||"")}) est toujours au calendrier. <button class="undo1" data-unpl="${escH(se.brief.cat)}|${escH(nx.d)}">La retirer aussi</button>`}catch(_){}}
+    bubble(`🗑 Séance effacée${plan?` et retirée du calendrier du ${escH(dLab(plan))}`:""}. <button class="undo1" data-delundo="1">↩ Annuler</button>${more}`,!!more)}},true);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-unpl]");if(!t)return;e.preventDefault();const [c,d]=t.dataset.unpl.split("|");try{planDel(c,d)}catch(_){}try{if(DELTRASH)DELTRASH.plan=null}catch(_){}render();scrollTo(0,0);bubble(`📅 Retirée du calendrier du ${escH(dLab(d))}.`)},true);
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bkundo]");if(!t)return;e.preventDefault();const se=blkUndo();if(!se)return;const y=scrollY;if(t.dataset.bkundo==="dh"){dhOpenAll();dhRender()}else{save();render()}scrollTo(0,y);bubble("↩ L'atelier est revenu.")},true);
 /* ===== 1/12 soir : accueil « ta séance est déjà prête » (version D validée par Benjamin) ===== */
 const DH={open:[],edit:false,teams:null,dur:null,eff:null,effSet:false,th:null,fmt:null,alt:0,prop:null,prev:[],forceD:null};
@@ -1391,7 +1393,9 @@ function dhAct(a){
   if(a==="mes")return xpMode("choisir","mes");
   if(a==="lib")return libOpen("list");
   if(a==="cr")return libOpen("cr");
-  if(a==="openready"){const nx=dhNext();const h=nx&&nx.se&&String(nx.se.url||"").split("#")[1];if(h){location.replace(location.pathname+"#"+h);location.reload()}}}
+  if(a==="openready"){const nx=dhNext();const h=nx&&nx.se&&String(nx.se.url||"").split("#")[1];if(h){try{sessionStorage.setItem("n3or",nx.d)}catch(e){}location.replace(location.pathname+"#"+h);location.reload()}}}
+/* 11/12 : une séance rouverte depuis « déjà rangée » est bien celle de ce jour-là : l'effacer la retire du calendrier */
+try{const d_=sessionStorage.getItem("n3or");if(d_){sessionStorage.removeItem("n3or");setTimeout(()=>{try{if(S.se){PLAN_MINE=d_;PLAN_D=d_;PLAN_AUTO=S.se.brief.cat}}catch(e){}},400)}}catch(e){}
 function dhAdopt(){const se=DH.prop||dhCompose();const cats=se.brief.cats||[se.brief.cat];S.wzp=S.wzp||{};S.wzp[cats.join("+")]={dur:DH.dur,eff:DH.eff};remember();if(S.se)S.last=S.se;hNewSeance();S.se=se;SEOK=se;REQOK=REQ;PLAN_ASK=null;
   const nx=dhNext();if(nx&&nx.d&&!PLAN_D){PLAN_D=nx.d;PLAN_AUTO=grpCat()||""}save();return se}
 async function dhGo(){const se=dhAdopt();const cats=se.brief.cats||[se.brief.cat];
