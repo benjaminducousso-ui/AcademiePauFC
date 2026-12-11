@@ -836,9 +836,12 @@ function playUp(cat){const n=CAT_NEXT[cat];if(!n)return null;if(cat==="U7"){let 
 /* 11/12 (Benjamin) : les enfants du Pau FC sont souvent en avance : on voit aussi les ateliers des deux catégories au-dessus (U7 → U8, U9 ; U9 → U10, U11…). Ceux de la catégorie passent devant. */
 const inPlay=(x,cat)=>{const c=x&&x.cats||[];if(c.includes(cat))return true;const u=CAT_NEXT[cat],u2=u&&CAT_NEXT[u];return (!!u&&c.includes(u))||(!!u2&&c.includes(u2))};
 const ownCat=(x,cat)=>(x&&x.cats||[]).includes(cat)?0.6:0;
-function compose(b){const lib=LIB.filter(x=>inPlay(x,b.cat));if(!b.th.length){const T=themePer(b.cat);b.th=T?T.th.slice():["conduite","duel"]}const th=b.th;
+function compose(b){/* proposition automatique : sa catégorie et celle juste au-dessus (le choix à la main va jusqu'à deux au-dessus) */const up1=CAT_NEXT[b.cat];const lib=LIB.filter(x=>(x.cats||[]).includes(b.cat)||(up1&&(x.cats||[]).includes(up1)));if(!b.th.length){const T=themePer(b.cat);b.th=T?T.th.slice():["conduite","duel"]}const th=b.th;
   const rec=new Set(b.exclude||[]);const J={};const jit=x=>J[x.id]!=null?J[x.id]:(J[x.id]=Math.random()*1.2);const srt=a=>a.sort((p,q)=>(score(q,th)+ownCat(q,b.cat)+jit(q))-(score(p,th)+ownCat(p,b.cat)+jit(p)));
-  const pick=(type,n,avoid)=>{const l=lib.filter(x=>x.type===type&&!(avoid||[]).includes(x.id));const fresh=srt(l.filter(x=>!rec.has(x.id)&&score(x,th)>0));return fresh.concat(srt(l.filter(x=>!fresh.includes(x)))).slice(0,n)};
+  /* 11/12 (Benjamin : « il me propose les mêmes en boucle ») : quand les ateliers du thème jamais vus sont épuisés, on repart au hasard parmi les autres du thème, sans reprendre ceux de la proposition d'avant, puis les autres ateliers de la catégorie */
+  const last=new Set(b.last||[]);
+  const pick=(type,n,avoid)=>{const l=lib.filter(x=>x.type===type&&!(avoid||[]).includes(x.id));const fresh=srt(l.filter(x=>!rec.has(x.id)&&score(x,th)>0));if(fresh.length>=n)return fresh.slice(0,n);
+    const rest=l.filter(x=>!fresh.includes(x));const rk=x=>(last.has(x.id)?-100:0)+(score(x,th)>0?10:0)+(!rec.has(x.id)?5:0)+ownCat(x,b.cat)+jit(x)*4;return fresh.concat(rest.sort((p,q)=>rk(q)-rk(p))).slice(0,n)};
   const mt=pick("mt",1)[0];const nAt=b.dur>=70?3:b.dur>=55?2:1;
   /* 2/12 : les ateliers suivent la progression FFF — un exercice (analytique ou adaptatif), puis une situation, puis un jeu ou un autre atelier ;
      et quand les thèmes visent la défense, on préfère les ateliers des phases défensives (s'opposer à la progression, protéger son but) */
@@ -1261,7 +1264,7 @@ function dhTiles(){W.cats=xpSort(DH.teams);return xpTiles(W.cats[0])}
 function dhInit(force){if(DH.teams&&!force)return;const c=dhCat0();DH.teams=[c];const d=xpDefaults([c]);DH.dur=d.dur;DH.eff=d.eff;DH.effSet=false;const tl=dhTiles();DH.th=tl.filter(t=>t.id==="periode"||t.id==="prio").map(t=>t.id);if(!DH.th.length&&tl[0])DH.th=[tl[0].id];DH.fmt=S.fmt==="rot"?"rot":"suite";DH.alt=0;DH.prop=null;DH.prev=[]}
 function dhSel(){const tl=dhTiles();return tl.filter(t=>DH.th.includes(t.id))}
 function dhCompose(){DH.open=[];const cats=xpSort(DH.teams),cat=cats[0];const sel=dhSel();const th=[...new Set(sel.flatMap(t=>t.th||[]))];
-  const b={cat,cats,dur:DH.dur,eff:DH.eff,th,rot:DH.fmt==="rot",exclude:(S.recent||[]).concat(DH.prev)};const se=compose(b);se.id=Date.now()+Math.random();
+  const b={cat,cats,dur:DH.dur,eff:DH.eff,th,rot:DH.fmt==="rot",exclude:(S.recent||[]).concat(DH.prev),last:DH.last||[]};const se=compose(b);se.id=Date.now()+Math.random();
   const P=periodeOf();se.brief.per=sel.map(t=>t.id==="periode"?`Thème de la période ${P.n} : ${t.sub}`:t.id==="prio"?`Priorité du groupe : ${t.sub}`:t.name).join(" + ");DH.prop=se;dhOpenAll(se);return se}
 /* 11/12 (Benjamin) : la proposition s'affiche dépliée, comme une séance dictée */
 function dhOpenAll(se){se=se||DH.prop;DH.open=se?se.blocks.map((x,i)=>i).filter(i=>/^(lib|rot|new)$/.test(se.blocks[i].k)):[]}
@@ -1388,7 +1391,7 @@ function dhMount(box,L){if(!box||!L)return;if(L.sc){box.innerHTML=`<div class="f
 function dhShim(fn,msg){const c=$("dhcard");if(c)c.classList.add("dh-shim");setTimeout(()=>{fn();DH.prop=null;dhRender(true);if(msg)bubble(msg)},550)}
 function dhAct(a){
   if(a==="go")return dhGo();
-  if(a==="alt"){DH.prev=DH.prev.concat(usedIds(DH.prop||dhCompose()));DH.alt++;try{n3ev("accueil:autre")}catch(e){}return dhShim(()=>{},"Autre proposition, mêmes réglages.")}
+  if(a==="alt"){DH.last=usedIds(DH.prop||dhCompose());DH.prev=DH.prev.concat(DH.last);DH.alt++;try{n3ev("accueil:autre")}catch(e){}return dhShim(()=>{},"Autre proposition, mêmes réglages.")}
   if(a==="sheet")return dhSheet();
   if(a==="mes")return xpMode("choisir","mes");
   if(a==="lib")return libOpen("list");
