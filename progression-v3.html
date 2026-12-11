@@ -5237,7 +5237,14 @@ function fitFrame(){try{const f=document.querySelector("#view-seance .n3frame");
 function navFix(){try{const n=document.getElementById("n3nav");const vv=window.visualViewport;if(!n||!vv)return;if(innerWidth>=900){n.style.transform="";n.style.visibility="";return}
   const ae=document.activeElement;const typing=ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable)&&vv.height<innerHeight-120;
   n.style.visibility=typing?"hidden":"";if(typing||vv.scale>1.02){n.style.transform="";return}
-  const d=Math.round(vv.height+vv.offsetTop-innerHeight);n.style.transform=Math.abs(d)>1?`translateY(${d}px)`:""}catch(e){}}
+  /* pendant le geste « tirer pour rafraîchir » (page tirée vers le bas), on ne touche à rien : c'est l'animation de l'iPhone */if(scrollY<0||vv.offsetTop<0)return;
+  let d=Math.round(vv.height+vv.offsetTop-innerHeight);
+  /* appli sur l'écran d'accueil : après un rafraîchissement, iOS donne parfois une hauteur d'écran trop petite. On garde la plus grande hauteur vue (par orientation) et on recale la barre dessus */
+  if(navigator.standalone){const o=innerWidth>innerHeight?"l":"p";let H={};try{H=JSON.parse(localStorage.getItem("n3vh")||"{}")||{}}catch(e){}const sh=o==="p"?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+    if(innerHeight<=sh+2&&innerHeight>(H[o]||0)){H[o]=innerHeight;try{localStorage.setItem("n3vh",JSON.stringify(H))}catch(e){}}
+    const good=Math.min(H[o]||innerHeight,sh);if(good-innerHeight>60)d=good-innerHeight}
+  n.style.transform=Math.abs(d)>1?`translateY(${d}px)`:""}catch(e){}}
+["load","pageshow"].forEach(ev=>window.addEventListener(ev,()=>{[100,400,1200,2500].forEach(ms=>setTimeout(()=>{try{if(ms===400&&scrollY>0){scrollBy(0,1);scrollBy(0,-1)}}catch(e){}navFix()},ms))}));
 try{if(window.visualViewport){visualViewport.addEventListener("resize",navFix);visualViewport.addEventListener("scroll",navFix)}window.addEventListener("scroll",navFix,{passive:true});
   document.addEventListener("focusin",()=>setTimeout(navFix,300));document.addEventListener("focusout",()=>{setTimeout(()=>{try{if(!document.activeElement||document.activeElement===document.body)window.scrollTo(window.scrollX,window.scrollY)}catch(e){}navFix()},120);setTimeout(navFix,500)});
   document.addEventListener("visibilitychange",()=>setTimeout(navFix,200));setInterval(()=>{if(document.visibilityState==="visible")navFix()},1500)}catch(e){}try{window.visualViewport&&visualViewport.addEventListener("resize",()=>setTimeout(fitFrame,60))}catch(e){}
